@@ -1,0 +1,29 @@
+# Project-local Python runtime and environment
+.python/
+.python-bin/
+.venv/
+.cache/
+.uv-cache/
+
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build and packaging outputs
+build/
+dist/
+*.egg-info/
+
+# Large packet captures can be stored outside Git; manifests, labels, fixtures,
+# and experiment measurements remain eligible for version control.
+data/raw/**/*.pcap
+data/raw/**/*.pcapng
+
+# Disposable work products only
+experiments/.tmp/
+experiments/figures/generated/
+AGENTS.md
+docs

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "portscan-lab"
+version = "0.1.0"
+description = "Offline PCAP analysis project for TCP SYN vertical scan experiments."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "scapy>=2.6,<3",
+]
+
+[project.optional-dependencies]
+web = ["streamlit>=1.40,<2", "pandas>=2.2,<4"]
+plots = ["matplotlib>=3.9,<4"]
+benchmark = ["psutil>=6,<8"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<9"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/portscan_lab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
