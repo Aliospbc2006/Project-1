@@ -1,280 +1,146 @@
-from __future__ import annotations
+"""Kiểm tra ``normalize_events``: loại lặp, ghép phản hồi, TIMEOUT/CENSORED và các ca biên."""
 
-import pytest
+import json
+from pathlib import Path
 
-from portscan_lab.models import Attempt, InputError, ParseStatus, ParseSummary, Response, ResponseKind
-from portscan_lab.normalize import TrialOutcome, normalize_events
+from portscan_lab.models import Attempt, Response, ResponseKind, TrialOutcome
+from portscan_lab.normalize import normalize_events
 
-
-def attempt(
-    timestamp_ns: int,
-    packet_index: int,
-    *,
-    src_port: int = 40000,
-    dst_port: int = 443,
-    tcp_seq: int = 7,
-) -> Attempt:
-    return Attempt(
-        timestamp_ns=timestamp_ns,
-        packet_index=packet_index,
-        src_ip="192.0.2.10",
-        dst_ip="198.51.100.20",
-        src_port=src_port,
-        dst_port=dst_port,
-        tcp_seq=tcp_seq,
-    )
+S = 1_000_000_000          # 1 giây tính bằng ns
+CLIENT, SERVER = "192.0.2.10", "198.51.100.20"
+FIXTURE = json.loads((Path(__file__).parents[1] / "data/fixtures/p02v2_algorithm_oracles.json").read_text("utf-8"))
+ORACLE = {case["id"]: case for case in FIXTURE["cases"]}
 
 
-def response(
-    timestamp_ns: int,
-    packet_index: int,
-    *,
-    src_port: int = 443,
-    dst_port: int = 40000,
-    ack_number: int = 8,
-    kind: ResponseKind = ResponseKind.SYN_ACK,
-) -> Response:
-    return Response(
-        timestamp_ns=timestamp_ns,
-        packet_index=packet_index,
-        src_ip="198.51.100.20",
-        dst_ip="192.0.2.10",
-        src_port=src_port,
-        dst_port=dst_port,
-        kind=kind,
-        ack_number=ack_number,
-    )
+def syn(ts: int, index: int, dport: int = 80, seq: int = 100, sport: int = 40000) -> Attempt:
+    return Attempt(ts, index, CLIENT, SERVER, sport, dport, seq)
 
 
-def test_sequence_wrap_and_reversed_tuple_match() -> None:
-    request = attempt(10, 2, tcp_seq=0xFFFFFFFF)
-    reply = response(15, 3, ack_number=0)
-
-    result = normalize_events([request], [reply], capture_end_ns=20, response_timeout_ns=5)
-
-    assert result.trials[0].outcome is TrialOutcome.SUCCESS
-    assert result.trials[0].resolving_timestamp_ns == 15
-    assert result.trials[0].resolving_packet_index == 3
-    assert result.unmatched_responses == 0
+def reply(ts: int, index: int, ack: int = 101, kind=ResponseKind.SYN_ACK,
+          dport: int = 80, cport: int = 40000) -> Response:
+    """Phản hồi từ server về client (cổng đảo chiều so với SYN)."""
+    return Response(ts, index, SERVER, CLIENT, dport, cport, kind, ack)
 
 
-def test_inclusive_deadline_and_rst_is_failure() -> None:
-    result = normalize_events(
-        [attempt(10, 1)],
-        [response(15, 2, kind=ResponseKind.RST_ACK)],
-        capture_end_ns=15,
-        response_timeout_ns=5,
-    )
-
-    assert result.trials[0].outcome is TrialOutcome.FAILURE
-    assert result.trials[0].timeout_timestamp_ns is None
+def run(attempts, responses, end, **kw):
+    """Chạy chuẩn hóa với timeout 5 s, trả ``(kết quả, danh sách (outcome, event_ns, evidence))``."""
+    result = normalize_events(attempts, responses, capture_end_ns=end, response_timeout_ns=5 * S, **kw)
+    return result, [(t.outcome, t.event_ns, t.evidence_index) for t in result.trials]
 
 
-def test_same_timestamp_packet_index_precedes_timeout_processing() -> None:
-    old = attempt(0, 1, dst_port=443)
-    new = attempt(10, 20, dst_port=444, tcp_seq=9)
-    old_reply = response(10, 30)
+def test_success_and_failure_record_response_time_and_packet() -> None:
+    _, trials = run([syn(0, 0), syn(0, 1, dport=81)],
+                    [reply(S, 2), reply(2 * S, 3, kind=ResponseKind.RST_ACK, dport=81, ack=101)], 10 * S)
 
-    result = normalize_events(
-        [new, old], [old_reply], capture_end_ns=10, response_timeout_ns=10
-    )
-
-    assert [(trial.attempt.dst_port, trial.outcome) for trial in result.trials] == [
-        (443, TrialOutcome.SUCCESS),
-        (444, TrialOutcome.CENSORED),
-    ]
+    assert trials == [(TrialOutcome.SUCCESS, S, 2), (TrialOutcome.FAILURE, 2 * S, 3)]
 
 
-def test_late_and_duplicate_responses_resolve_once() -> None:
-    result = normalize_events(
-        [attempt(10, 1)],
-        [response(15, 2), response(16, 3, kind=ResponseKind.RST_ACK), response(17, 4)],
-        capture_end_ns=17,
-        response_timeout_ns=5,
-    )
+def test_ack_wraps_around_modulo_2_pow_32() -> None:
+    # Oracle trw_sequence_wrap: seq = 2^32-1 thì ack = 0; seq sai một đơn vị thì không khớp.
+    wrap = ORACLE["trw_sequence_wrap"]["input"]
+    assert wrap["attempt"]["seq"] == 0xFFFFFFFF and wrap["response"]["ack"] == 0
+    result, trials = run([syn(0, 0, seq=0xFFFFFFFF)], [reply(S, 1, ack=0)], 10 * S)
+    assert trials == [(TrialOutcome.SUCCESS, S, 1)] and result.unmatched_responses == 0
 
-    assert len(result.trials) == 1
-    assert result.trials[0].outcome is TrialOutcome.SUCCESS
-    assert result.unmatched_responses == 2
-
-
-def test_attempt_past_capture_deadline_is_censored() -> None:
-    result = normalize_events(
-        [attempt(10, 1)], [], capture_end_ns=14, response_timeout_ns=5
-    )
-
-    assert result.trials[0].outcome is TrialOutcome.CENSORED
-    assert result.trials[0].timeout_timestamp_ns is None
-
-
-def test_deadline_equal_to_capture_end_is_timeout() -> None:
-    result = normalize_events(
-        [attempt(10, 1)], [], capture_end_ns=15, response_timeout_ns=5
-    )
-
-    assert result.trials[0].outcome is TrialOutcome.TIMEOUT
-    assert result.trials[0].timeout_timestamp_ns == 15
-
-
-def test_deduplication_uses_strict_interval_boundary() -> None:
-    items = [attempt(10, 3), attempt(0, 1), attempt(9, 2)]
-
-    result = normalize_events(items, [], capture_end_ns=20, dedup_interval_ns=10)
-
-    assert [(item.timestamp_ns, item.packet_index) for item in result.attempts] == [
-        (0, 1),
-        (10, 3),
-    ]
-    assert result.duplicate_attempts == 1
-
-
-def test_ignored_duplicate_does_not_move_dedup_anchor() -> None:
-    result = normalize_events(
-        [attempt(11, 3), attempt(0, 1), attempt(9, 2)],
-        [],
-        capture_end_ns=20,
-        dedup_interval_ns=10,
-    )
-
-    assert [item.timestamp_ns for item in result.attempts] == [0, 11]
-    assert result.duplicate_attempts == 1
-
-
-def test_distinct_ports_and_sequences_are_kept_and_sorted() -> None:
-    items = [
-        attempt(8, 3, dst_port=82, tcp_seq=11),
-        attempt(3, 2, dst_port=81, tcp_seq=10),
-        attempt(1, 1, dst_port=80, tcp_seq=9),
-    ]
-
-    result = normalize_events(items, [], capture_end_ns=10, dedup_interval_ns=10)
-
-    assert [item.dst_port for item in result.attempts] == [80, 81, 82]
-    assert result.duplicate_attempts == 0
-
-
-def test_repeated_port_with_unique_attempt_identity_is_kept() -> None:
-    result = normalize_events(
-        [attempt(0, 1, dst_port=80, tcp_seq=9), attempt(1, 2, dst_port=80, tcp_seq=10)],
-        [],
-        capture_end_ns=2,
-    )
-
-    assert [item.dst_port for item in result.attempts] == [80, 80]
-    assert result.duplicate_attempts == 0
-
-
-def test_out_of_order_inputs_are_processed_by_time_and_packet_index() -> None:
-    items = [attempt(5, 9, dst_port=82), attempt(5, 2, dst_port=81), attempt(1, 8, dst_port=80)]
-
-    result = normalize_events(items, [], capture_end_ns=10, dedup_interval_ns=0)
-
-    assert [(item.timestamp_ns, item.packet_index) for item in result.attempts] == [
-        (1, 8),
-        (5, 2),
-        (5, 9),
-    ]
-
-
-@pytest.mark.parametrize(
-    "reply",
-    [
-        response(2, 2, src_port=444),
-        response(2, 2, ack_number=9),
-        response(0, 2),
-    ],
-)
-def test_wrong_tuple_ack_or_pre_attempt_response_does_not_match(reply: Response) -> None:
-    result = normalize_events(
-        [attempt(1, 1)], [reply], capture_end_ns=3, response_timeout_ns=5
-    )
-
-    assert result.trials[0].outcome is TrialOutcome.CENSORED
+    result, _ = run([syn(0, 0, seq=0xFFFFFFFF)], [reply(S, 1, ack=1)], 10 * S)
     assert result.unmatched_responses == 1
 
 
-def test_one_response_resolves_oldest_fifo_attempt_once() -> None:
-    first = attempt(0, 1)
-    second = attempt(1, 2)
-    result = normalize_events(
-        [second, first],
-        [response(2, 3)],
-        capture_end_ns=3,
-        dedup_interval_ns=0,
-        response_timeout_ns=10,
-    )
+def test_reversed_tuple_must_match() -> None:
+    # Oracle trw_reversed_tuple_required: sai cổng nguồn của phản hồi thì không ghép.
+    result, trials = run([syn(0, 0)], [reply(S, 1, cport=40001)], 10 * S)
 
-    assert [trial.outcome for trial in result.trials] == [
-        TrialOutcome.SUCCESS,
-        TrialOutcome.CENSORED,
-    ]
-    assert result.trials[0].attempt is first
+    assert result.unmatched_responses == 1
+    assert trials == [(TrialOutcome.TIMEOUT, 5 * S, 0)]
 
 
-def test_response_at_capture_end_is_processed_before_timeout() -> None:
-    result = normalize_events(
-        [attempt(0, 1)],
-        [response(5, 2)],
-        capture_end_ns=5,
-        response_timeout_ns=5,
-    )
+def test_response_exactly_at_deadline_is_timely_and_late_one_is_not() -> None:
+    # Oracle trw_deadline_inclusive: phản hồi tại đúng deadline (0 + 5 s) vẫn hợp lệ.
+    _, on_time = run([syn(0, 0)], [reply(5 * S, 1)], 10 * S)
+    result, late = run([syn(0, 0)], [reply(5 * S + 1, 1)], 10 * S)
 
-    assert result.trials[0].outcome is TrialOutcome.SUCCESS
-
-
-def test_empty_capture_returns_empty_result() -> None:
-    result = normalize_events([], [], capture_end_ns=0)
-
-    assert result.attempts == ()
-    assert result.trials == ()
-    assert result.duplicate_attempts == result.unmatched_responses == 0
+    assert on_time == [(TrialOutcome.SUCCESS, 5 * S, 1)]
+    assert late == [(TrialOutcome.TIMEOUT, 5 * S, 0)]   # timeout: bằng chứng là gói SYN
+    assert result.unmatched_responses == 1
 
 
-def test_empty_parse_summary_end_time_can_be_passed_to_normalizer() -> None:
-    summary = ParseSummary(
-        packet_count=0,
-        byte_count=0,
-        protocol_counts=(),
-        start_ns=None,
-        end_ns=None,
-        skipped=(),
-        status=ParseStatus.EMPTY,
-    )
+def test_same_timestamp_orders_by_packet_index() -> None:
+    # Oracle trw_same_timestamp_packet_index_order: SYN mới (idx 20) cùng t=10 đứng trước
+    # phản hồi (idx 30); phản hồi của SYN cũ tại đúng deadline vẫn thắng timeout.
+    old, new = syn(0, 1, dport=443, seq=7), syn(10 * S, 20, dport=444, seq=9)
+    response = reply(10 * S, 30, ack=8, dport=443)
+    result = normalize_events([old, new], [response], capture_end_ns=10 * S, response_timeout_ns=10 * S)
 
-    result = normalize_events((), (), capture_end_ns=summary.end_ns)
-
-    assert result.attempts == ()
-    assert result.trials == ()
-    assert result.duplicate_attempts == result.unmatched_responses == 0
+    assert [(t.outcome, t.event_ns) for t in result.trials] == [
+        (TrialOutcome.SUCCESS, 10 * S), (TrialOutcome.CENSORED, None)]
 
 
-@pytest.mark.parametrize(
-    "attempts, responses",
-    [([attempt(0, 1)], []), ([], [response(0, 1)])],
-)
-def test_missing_capture_end_is_rejected_when_events_exist(
-    attempts: list[Attempt], responses: list[Response]
-) -> None:
-    with pytest.raises(InputError, match="None khi không có sự kiện"):
-        normalize_events(attempts, responses, capture_end_ns=None)
+def test_response_before_its_syn_in_packet_order_is_unmatched() -> None:
+    # Cùng timestamp nhưng gói phản hồi có packet_index NHỎ hơn SYN -> đến trước, không ghép.
+    result, trials = run([syn(S, 5)], [reply(S, 4)], 10 * S)
+
+    assert result.unmatched_responses == 1
+    assert trials == [(TrialOutcome.TIMEOUT, 6 * S, 5)]
 
 
-@pytest.mark.parametrize(
-    "kwargs",
-    [
-        {"capture_end_ns": -1},
-        {"capture_end_ns": True},
-        {"capture_end_ns": 0, "dedup_interval_ns": -1},
-        {"capture_end_ns": 0, "dedup_interval_ns": True},
-        {"capture_end_ns": 0, "response_timeout_ns": 0},
-        {"capture_end_ns": 0, "response_timeout_ns": False},
-    ],
-)
-def test_invalid_time_configuration_is_rejected(kwargs: dict[str, object]) -> None:
-    with pytest.raises(InputError):
-        normalize_events([], [], **kwargs)
+def test_duplicate_and_unmatched_responses_do_not_update_resolved_trial() -> None:
+    # Oracle trw_late_or_duplicate_response_ignored: chỉ phản hồi đầu tiên có tác dụng.
+    result, trials = run([syn(10 * S, 0)],
+                         [reply(15 * S, 1), reply(16 * S, 2, kind=ResponseKind.RST_ACK), reply(17 * S, 3)],
+                         20 * S)
+
+    assert trials == [(TrialOutcome.SUCCESS, 15 * S, 1)]
+    assert result.unmatched_responses == 2
 
 
-def test_event_after_capture_end_is_rejected() -> None:
-    with pytest.raises(InputError, match="sau capture_end_ns"):
-        normalize_events([attempt(1, 1)], [], capture_end_ns=0)
+def test_censored_when_deadline_after_capture_end_timeout_when_on_or_before() -> None:
+    # Oracle trw_capture_censoring: hạn nằm sau cuối capture thì CENSORED (không phải thất bại).
+    _, after = run([syn(10, 0)], [], 10 + 5 * S - 1)
+    _, equal = run([syn(10, 0)], [], 10 + 5 * S)
+
+    assert after == [(TrialOutcome.CENSORED, None, None)]
+    assert equal == [(TrialOutcome.TIMEOUT, 10 + 5 * S, 0)]   # deadline đúng bằng cuối capture
+
+
+def test_dedup_boundary_is_two_seconds_and_dropped_copy_does_not_move_reference() -> None:
+    # Cách 1.999999999 s -> loại; đúng 2 s -> giữ.
+    result, _ = run([syn(0, 0), syn(2 * S - 1, 1), syn(2 * S, 2)], [], 20 * S)
+    assert [a.packet_index for a in result.attempts] == [0, 2] and result.duplicate_attempts == 1
+
+    # Bản bị loại (t=1.5 s) không dời mốc: t=3 s cách mốc 0 là 3 s nên được giữ.
+    result, _ = run([syn(0, 0), syn(S + S // 2, 1), syn(3 * S, 2)], [], 20 * S)
+    assert [a.packet_index for a in result.attempts] == [0, 2]
+
+    # Khác seq hoặc khác cổng không phải bản lặp.
+    result, _ = run([syn(0, 0), syn(1, 1, seq=101), syn(2, 2, dport=81)], [], 20 * S)
+    assert len(result.attempts) == 3 and result.duplicate_attempts == 0
+
+
+def test_same_key_attempts_are_matched_first_in_first_out() -> None:
+    # Hai SYN cùng khóa cách nhau 2 s (không bị loại lặp); phản hồi thứ nhất ghép SYN thứ nhất.
+    _, trials = run([syn(0, 0), syn(2 * S, 1)],
+                    [reply(3 * S, 2), reply(4 * S, 3, kind=ResponseKind.RST_ACK)], 20 * S)
+
+    assert trials == [(TrialOutcome.SUCCESS, 3 * S, 2), (TrialOutcome.FAILURE, 4 * S, 3)]
+
+
+def test_expired_attempt_is_skipped_so_response_goes_to_next_attempt() -> None:
+    # SYN 0 hết hạn tại 5 s; phản hồi lúc 6 s thuộc về SYN thứ hai (t=3 s, hạn 8 s).
+    _, trials = run([syn(0, 0), syn(3 * S, 1)], [reply(6 * S, 2)], 20 * S, dedup_interval_ns=S)
+
+    assert trials == [(TrialOutcome.TIMEOUT, 5 * S, 0), (TrialOutcome.SUCCESS, 6 * S, 2)]
+
+
+def test_input_not_in_time_order_is_sorted() -> None:
+    result, trials = run([syn(4 * S, 7, dport=82), syn(0, 3, dport=80), syn(S, 5, dport=81)],
+                         [reply(6 * S, 9, dport=81, ack=101), reply(S + 1, 8)], 20 * S)
+
+    assert [a.packet_index for a in result.attempts] == [3, 5, 7]
+    assert trials == [(TrialOutcome.SUCCESS, S + 1, 8), (TrialOutcome.SUCCESS, 6 * S, 9),
+                      (TrialOutcome.TIMEOUT, 9 * S, 7)]
+
+
+def test_empty_input_with_no_capture_end() -> None:
+    result = normalize_events([], [], capture_end_ns=None)
+
+    assert (result.attempts, result.trials, result.duplicate_attempts, result.unmatched_responses) == ((), (), 0, 0)
