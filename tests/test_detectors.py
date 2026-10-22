@@ -236,9 +236,9 @@ def test_trw_pairs_are_independent_sorted_and_scores_are_float() -> None:
 
 # ------------------------------------------------------------------ Cấu hình
 def test_detector_config_requires_own_fields_and_rejects_foreign_ones() -> None:
-    with pytest.raises(ConfigError, match="requires window_ns"):
+    with pytest.raises(ConfigError, match="SW cần tham số window_ns"):
         DetectorConfig(Algorithm.SW, threshold=2)
-    with pytest.raises(ConfigError, match="does not use kappa"):
+    with pytest.raises(ConfigError, match="SW không dùng tham số kappa"):
         DetectorConfig(Algorithm.SW, threshold=2, window_ns=10, kappa=1)
-    with pytest.raises(ConfigError, match="requires p_detect"):
+    with pytest.raises(ConfigError, match="TRW cần tham số p_detect"):
         DetectorConfig(Algorithm.TRW, theta_normal=0.9, theta_scan=0.2, p_false_alarm=0.05, response_timeout_ns=5)

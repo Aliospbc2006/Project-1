@@ -76,6 +76,37 @@ def test_timestamp_units_micro_and_nano() -> None:
     assert nano.timestamp_ns == 5_000_250_000           # 250 000 nano-giây
 
 
+@pytest.mark.parametrize("magic, expected_ns", [
+    (b"\xa1\xb2\xc3\xd4", 5_250_000_000),   # big-endian, micro-giây: 250 000 us = 0,25 s
+    (b"\xa1\xb2\x3c\x4d", 5_000_250_000),   # big-endian, nano-giây: 250 000 ns
+])
+def test_big_endian_magic_micro_and_nano(magic: bytes, expected_ns: int) -> None:
+    summary, attempts, _ = read_pcap(make_pcap([(5, 250_000, syn())], magic=magic, endian=">"))
+
+    assert attempts[0].timestamp_ns == expected_ns
+    assert (summary.start_ns, summary.end_ns) == (expected_ns, expected_ns)
+    assert (attempts[0].src_port, attempts[0].dst_port, attempts[0].tcp_seq) == (40000, 80, 100)
+
+
+@pytest.mark.parametrize("tags", [
+    (0x88A8, 0x8100),   # QinQ: thẻ ngoài 802.1ad rồi thẻ trong 802.1Q
+    (0x9100,),          # chỉ một thẻ QinQ kiểu cũ
+])
+def test_stacked_vlan_tags_are_skipped(tags: tuple[int, ...]) -> None:
+    summary, attempts, _ = read_pcap(make_pcap([(1, 0, tcp_frame(SYN, dport=81, tags=tags))]))
+
+    assert [a.dst_port for a in attempts] == [81]
+    assert count(summary.skipped, "malformed_frame") == 0
+
+
+def test_byte_count_sums_caplen_not_wirelen() -> None:
+    frame = syn()
+    # Gói thứ hai bị cắt lúc capture: wirelen lớn hơn nhiều so với caplen.
+    summary, _, _ = read_pcap(make_pcap([(1, 0, frame), (2, 0, frame, len(frame) + 1000)]))
+
+    assert summary.byte_count == 2 * len(frame)
+
+
 def test_unsorted_timestamps_give_min_and_max() -> None:
     summary, attempts, _ = read_pcap(make_pcap([(9, 0, syn()), (3, 0, syn(dport=81))]))
 
@@ -94,6 +125,7 @@ def test_header_only_file_is_empty_not_error() -> None:
 @pytest.mark.parametrize("data, message", [
     (b"", "rỗng"),                                           # tệp rỗng
     (b"\x00" * 40, "magic"),                                 # sai magic
+    (make_pcap([])[:20], "thiếu hoặc bị cắt"),               # magic đúng nhưng header chỉ 20 byte
     (b"\x0a\x0d\x0d\x0a" + b"\x00" * 40, "PCAPNG"),          # PCAPNG
     (make_pcap([], link_type=113), "Link type"),             # Linux cooked, không phải Ethernet
     (make_pcap([(1, 0, syn())])[:-5], "thiếu dữ liệu gói"),  # dữ liệu gói bị cắt

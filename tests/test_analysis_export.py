@@ -11,7 +11,7 @@ import pytest
 from pcap_builder import ACK, RST, SYN, make_pcap, reply, syn
 from portscan_lab.analysis import analyze_pcap, read_git_commit
 from portscan_lab.export import export_csv, export_json
-from portscan_lab.models import Algorithm, DetectorConfig, InputError
+from portscan_lab.models import Algorithm, ConfigError, DetectorConfig, InputError
 
 NOW = datetime(2026, 10, 21, 12, 0, 0, tzinfo=timezone.utc)
 SW = DetectorConfig(Algorithm.SW, threshold=3, window_ns=10_000_000_000)
@@ -117,6 +117,20 @@ def test_read_git_commit_of_this_project_is_sha_or_none() -> None:
     commit = read_git_commit()
 
     assert commit is None or len(commit.removesuffix("+dirty")) in (40, 64)
+
+
+def test_empty_or_duplicate_configs_are_rejected() -> None:
+    other_sw = DetectorConfig(Algorithm.SW, threshold=5, window_ns=1_000_000_000)
+
+    with pytest.raises(ConfigError, match="ít nhất một cấu hình"):
+        analyze_pcap(scan_pcap(), [], now=NOW, commit="abc")
+    with pytest.raises(ConfigError, match="không trùng"):
+        analyze_pcap(scan_pcap(), [SW, other_sw], now=NOW, commit="abc")
+
+
+def test_naive_now_is_rejected() -> None:
+    with pytest.raises(InputError, match="múi giờ"):
+        analyze_pcap(scan_pcap(), [SW], now=datetime(2026, 10, 21, 12, 0, 0), commit="abc")
 
 
 def test_created_at_is_converted_to_utc() -> None:

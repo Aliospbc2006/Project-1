@@ -103,7 +103,7 @@ def read_pcap(
     """Đọc nội dung một tệp PCAP và trả ``(thống kê, các SYN, các phản hồi)``.
 
     Đầu vào: ``data`` là toàn bộ byte của tệp; ``max_bytes`` là kích thước tối đa cho phép.
-    Lỗi ``InputError``: tệp rỗng/sai magic, PCAPNG, link type khác Ethernet,
+    Lỗi ``InputError``: tệp rỗng/sai magic/header bị cắt, PCAPNG, link type khác Ethernet,
     vượt ``max_bytes`` hoặc record cuối bị cắt.
     Timestamp được đổi sang số nguyên nanosecond để không mất độ chính xác.
     """
@@ -111,8 +111,10 @@ def read_pcap(
         raise InputError(f"PCAP vượt giới hạn {max_bytes} byte.")
     if data[:4] == _PCAPNG_MAGIC:
         raise InputError("Chưa hỗ trợ PCAPNG; hãy dùng tệp PCAP cổ điển.")
-    if len(data) < 24 or data[:4] not in _PCAP_FORMATS:
+    if data[:4] not in _PCAP_FORMATS:  # tệp rỗng/ngắn hơn 4 byte cũng rơi vào đây
         raise InputError("Tệp rỗng hoặc sai magic: không phải PCAP cổ điển.")
+    if len(data) < 24:  # magic đúng nhưng header toàn tệp (24 byte) chưa đủ
+        raise InputError("Header PCAP bị thiếu hoặc bị cắt: cần ít nhất 24 byte.")
 
     endian, ns_per_unit = _PCAP_FORMATS[data[:4]]
     link_type = struct.unpack_from(endian + "I", data, 20)[0]  # 4 byte cuối của header 24 byte

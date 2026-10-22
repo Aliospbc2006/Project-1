@@ -7,7 +7,7 @@ from collections import defaultdict, deque
 from .models import Attempt, NormalizationResult, Response, ResponseKind, Trial, TrialOutcome
 
 
-DEFAULT_DEDUP_INTERVAL_NS = 2_000_000_000     # SYN gửi lại cùng bộ 5 trường trong < 2 giây bị coi là lặp
+DEFAULT_DEDUP_INTERVAL_NS = 2_000_000_000     # SYN gửi lại cùng khóa (src_ip, dst_ip, src_port, dst_port, tcp_seq; không có giao thức) trong < 2 giây bị coi là lặp
 DEFAULT_RESPONSE_TIMEOUT_NS = 5_000_000_000   # chờ phản hồi tối đa 5 giây
 
 

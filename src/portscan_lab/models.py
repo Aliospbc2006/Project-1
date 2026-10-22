@@ -41,7 +41,7 @@ class ResponseKind(str, Enum):
 
 
 class Label(str, Enum):
-    """Nhãn hành vi; luôn do con người gán, không bao giờ lấy từ kết quả detector."""
+    """Nhãn hành vi; do nguồn độc lập gán (kịch bản tạo traffic/log), KHÔNG lấy từ kết quả detector."""
 
     NORMAL = "normal"
     SCAN = "scan"
@@ -172,9 +172,9 @@ class DetectorConfig(_Exportable):
         for name in set().union(*fields_by_algorithm.values()):
             has_value = getattr(self, name) is not None
             if name in needed and not has_value:
-                raise ConfigError(f"{self.algorithm_id.value} requires {name}")
+                raise ConfigError(f"Thuật toán {self.algorithm_id.value} cần tham số {name}.")
             if name not in needed and has_value:
-                raise ConfigError(f"{self.algorithm_id.value} does not use {name}")
+                raise ConfigError(f"Thuật toán {self.algorithm_id.value} không dùng tham số {name}.")
 
 
 @dataclass(frozen=True)
