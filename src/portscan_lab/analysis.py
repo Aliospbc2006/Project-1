@@ -60,16 +60,19 @@ def analyze_pcap(
 
     ``configs``: các ``DetectorConfig``, mỗi thuật toán tối đa một cấu hình (và ít nhất một).
     ``now``/``commit``: để test cố định giờ và commit; mặc định lấy giờ UTC hiện tại
-    và commit Git thật (``read_git_commit``). ``now`` nếu có thì phải kèm múi giờ.
+    và commit Git thật (``read_git_commit``). ``now`` nếu có thì phải kèm múi giờ
+    xác định được (``now.utcoffset()`` khác ``None``).
     Chỉ chạy các thuật toán có trong ``configs``.
     Lỗi: ``ConfigError`` nếu ``configs`` rỗng hoặc trùng thuật toán;
-    ``InputError`` nếu ``now`` không có múi giờ hoặc PCAP không hợp lệ.
+    ``InputError`` nếu ``now`` không có múi giờ (hoặc ``utcoffset()`` là ``None``) hoặc PCAP không hợp lệ.
     """
     configs = tuple(sorted(configs, key=lambda config: config.algorithm_id.value))
     if not configs or len({c.algorithm_id for c in configs}) != len(configs):
         raise ConfigError("Cần ít nhất một cấu hình detector, và mỗi thuật toán "
                           "chỉ được có đúng một cấu hình (không trùng algorithm_id).")
-    if now is not None and now.tzinfo is None:
+    # ``utcoffset() is None`` bao luôn trường hợp ``tzinfo is None`` và cả tzinfo "rỗng"
+    # (có đối tượng múi giờ nhưng không cho biết độ lệch) -> đều bị coi là giờ máy, từ chối.
+    if now is not None and now.utcoffset() is None:
         raise InputError("Thời điểm `now` phải có múi giờ (timezone-aware), "
                          "ví dụ datetime(..., tzinfo=timezone.utc).")
     # Chỉ TRW có timeout trong cấu hình; nếu không có TRW thì dùng timeout mặc định.

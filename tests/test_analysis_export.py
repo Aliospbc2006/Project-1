@@ -1,7 +1,7 @@
 """Kiểm tra chuỗi đầy đủ PCAP -> chuẩn hóa -> detector -> JSON/CSV, và metadata của lần chạy."""
 
 import csv
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 import hashlib
 import io
 import json
@@ -131,6 +131,21 @@ def test_empty_or_duplicate_configs_are_rejected() -> None:
 def test_naive_now_is_rejected() -> None:
     with pytest.raises(InputError, match="múi giờ"):
         analyze_pcap(scan_pcap(), [SW], now=datetime(2026, 10, 21, 12, 0, 0), commit="abc")
+
+
+class _NoOffset(tzinfo):
+    """Múi giờ "rỗng": có đối tượng tzinfo nhưng ``utcoffset()`` trả ``None`` (không biết độ lệch)."""
+
+    def utcoffset(self, dt):
+        return None
+
+
+def test_now_with_unknown_utcoffset_is_rejected() -> None:
+    # ``tzinfo`` không phải None nhưng độ lệch không xác định -> vẫn là giờ máy, phải bị từ chối.
+    now = datetime(2026, 10, 21, 12, 0, 0, tzinfo=_NoOffset())
+
+    with pytest.raises(InputError, match="múi giờ"):
+        analyze_pcap(scan_pcap(), [SW], now=now, commit="abc")
 
 
 def test_created_at_is_converted_to_utc() -> None:
