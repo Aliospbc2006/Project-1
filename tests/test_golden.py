@@ -46,7 +46,7 @@ def assert_same(actual, expected, where="$") -> None:
         for i, (a, e) in enumerate(zip(actual, expected)):
             assert_same(a, e, f"{where}[{i}]")
     elif isinstance(expected, float):
-        assert actual == pytest.approx(expected, rel=1e-12), where
+        assert type(actual) is float and actual == pytest.approx(expected, rel=1e-12), where
     else:
         assert actual == expected and type(actual) is type(expected), where
 

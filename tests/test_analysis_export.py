@@ -1,7 +1,7 @@
 """Kiểm tra chuỗi đầy đủ PCAP -> chuẩn hóa -> detector -> JSON/CSV, và metadata của lần chạy."""
 
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -117,3 +117,10 @@ def test_read_git_commit_of_this_project_is_sha_or_none() -> None:
     commit = read_git_commit()
 
     assert commit is None or len(commit.removesuffix("+dirty")) in (40, 64)
+
+
+def test_created_at_is_converted_to_utc() -> None:
+    # 19:00 ở múi giờ +07:00 là 12:00 UTC; hậu tố "Z" chỉ đúng khi đã đổi sang UTC.
+    local = datetime(2026, 10, 21, 19, 0, 0, tzinfo=timezone(timedelta(hours=7)))
+
+    assert analyze_pcap(scan_pcap(), [SW], now=local, commit="abc").metadata.created_at == "2026-10-21T12:00:00Z"

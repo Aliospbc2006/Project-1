@@ -88,6 +88,7 @@ def analyze_pcap(
         configs=configs,
         runtime=f"Python {platform.python_version()} ({platform.system()} {platform.release()})",
         dependencies=(("portscan-lab", __version__),),
-        created_at=(now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # Đổi sang giờ UTC trước khi ghi hậu tố "Z" (nếu ``now`` có múi giờ khác).
+        created_at=(now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
     return AnalysisRun(summary, normalization, configs, results, metadata)
