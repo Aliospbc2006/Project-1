@@ -163,6 +163,34 @@ def test_ipv4_total_length_larger_than_wire_record_is_skipped() -> None:
     assert attempts == responses == ()
 
 
+def test_ipv4_wirelen_check_includes_ethernet_offset() -> None:
+    # Điều kiện đúng là offset + total_length > wirelen (offset = 14, không VLAN), không phải
+    # total_length > wirelen. SYN 54 byte có total_length = 45 và wirelen = 54: nếu bỏ offset thì
+    # 45 <= 54 (lọt), nhưng 14 + 45 = 59 > 54 nên phải là malformed_frame.
+    summary, attempts, _ = read_pcap(make_pcap([(1, 0, _syn_with_ip_total_length(45))]))
+
+    assert count(summary.skipped, "malformed_frame") == 1
+    assert attempts == ()
+
+
+def test_ipv4_wirelen_check_offset_grows_with_vlan_tag() -> None:
+    # Một thẻ VLAN 0x8100 làm offset = 18 (14 + 4). Khung 58 byte có total_length = wirelen - 18 + 1
+    # = 41, vượt wirelen đúng 1 byte -> malformed. Nếu dùng hằng 14 thì 14 + 41 = 55 <= 58 (lọt sai).
+    frame = bytearray(tcp_frame(SYN, vlan=True))
+    wirelen = len(frame)
+    struct.pack_into("!H", frame, 18 + 2, wirelen - 18 + 1)
+    summary, attempts, _ = read_pcap(make_pcap([(1, 0, bytes(frame))]))
+
+    assert count(summary.skipped, "malformed_frame") == 1
+    assert attempts == ()
+
+    # Đối chứng: total_length = wirelen - 18 (vừa khít) thì hợp lệ.
+    struct.pack_into("!H", frame, 18 + 2, wirelen - 18)
+    summary, attempts, _ = read_pcap(make_pcap([(1, 0, bytes(frame))]))
+    assert count(summary.skipped, "malformed_frame") == 0
+    assert len(attempts) == 1
+
+
 def test_snaplen_truncated_ipv4_is_allowed_when_headers_are_present() -> None:
     # total_length = 100 -> 14 + 100 = 114 byte trên dây; capture chỉ giữ 54 byte (snaplen cắt payload).
     # total_length lớn hơn caplen nhưng không vượt wirelen (114) nên vẫn hợp lệ.

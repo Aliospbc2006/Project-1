@@ -230,6 +230,32 @@ def test_trw_tie_at_exact_lower_threshold_keeps_original_rounding() -> None:
     assert result.max_score == 0.3336769053306731
 
 
+def test_trw_tie_at_exact_upper_threshold_keeps_original_log_formula() -> None:
+    # Ca "hòa" ngưỡng TRÊN: với 0.25/0.2/0.8/0.75 thì một thất bại cho điểm = log(0.8/0.75),
+    # về lý thuyết bằng ngưỡng trên nên phải báo động. Nhưng bản gốc tính ngưỡng trên bằng
+    # công thức log1p, còn công thức `log` thuần của ``upper`` cho giá trị làm tròn khác nên
+    # báo động. Kỳ vọng khớp mã gốc fcaa963: KHÔNG có alert, max_score = 0.06453852113757116.
+    config = trw(theta_normal=0.25, theta_scan=0.2, p_detect=0.8, p_false_alarm=0.75)
+    result = detect_trw([fail(0, 1, 80, 1, 10)], config)[0]
+
+    assert result.first_alert is None
+    assert result.max_score == 0.06453852113757116
+
+
+def test_trw_lower_threshold_keeps_original_log1p_formula() -> None:
+    # Khóa công thức ngưỡng DƯỚI ``lower = -log1p(...)``. Với 0.02/0.01/0.52/0.04, thành công
+    # đầu tiên cho điểm -0.6931471805599453 còn ``lower`` của bản gốc là -0.6931471805599454
+    # (thấp hơn 1 ULP do làm tròn) nên điểm KHÔNG chạm ngưỡng, không reset: điểm giữ âm, thất bại
+    # kế tiếp cộng vào vẫn chưa dương, nên max_score = 0.0 (khớp mã gốc fcaa963). Nếu ``lower``
+    # đổi sang `log` thuần thì ngưỡng bằng đúng điểm -> reset về 0, thất bại cộng từ 0 và
+    # max_score ra 0.010152371464018007.
+    config = trw(theta_normal=0.02, theta_scan=0.01, p_detect=0.52, p_false_alarm=0.04)
+    result = detect_trw([ok(0, 1, 80, 1, 10), fail(2, 2, 81, 3, 11)], config)[0]
+
+    assert result.first_alert is None
+    assert result.max_score == 0.0
+
+
 def test_trw_only_first_observation_per_port_counts_even_if_censored() -> None:
     trials = [trial(0, 1, 80, TrialOutcome.CENSORED), fail(1, 2, 80, 2, 20)]
     result = detect_trw(trials, trw())[0]
