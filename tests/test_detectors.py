@@ -214,6 +214,22 @@ def test_trw_resets_and_keeps_monitoring_after_lower_boundary() -> None:
     assert alert_at(result) == 21
 
 
+def test_trw_tie_at_exact_lower_threshold_keeps_original_rounding() -> None:
+    # Ca "hòa" đúng ngưỡng: với 0.15/0.05/0.75/0.25 thì thành công đầu tiên cho
+    # L = log(0.05/0.15) = log(1/3), về lý thuyết đúng bằng ngưỡng dưới log(0.25/0.75) nên phải
+    # reset về 0. Số thực làm tròn khác nhau giữa log1p(tỉ số - 1) (dạng của bản gốc, được giữ
+    # nguyên) và log(tỉ số) thuần: với log thuần L chênh ngưỡng 1 ULP (-1.0986122886681096 so với
+    # -1.0986122886681098) nên KHÔNG reset và max_score ra 0, khác mã gốc. Kỳ vọng ở đây khớp
+    # mã gốc fcaa963: có reset, rồi 3 thất bại cộng dồn từ 0 lên max_score = 0.3336769053306731
+    # (chưa đạt ngưỡng báo động nên không có alert).
+    config = trw(theta_normal=0.15, theta_scan=0.05, p_detect=0.75, p_false_alarm=0.25)
+    trials = [ok(0, 1, 80, 1, 10), fail(2, 2, 81, 3, 11), fail(4, 3, 82, 5, 12), fail(6, 4, 83, 7, 13)]
+    result = detect_trw(trials, config)[0]
+
+    assert result.first_alert is None
+    assert result.max_score == 0.3336769053306731
+
+
 def test_trw_only_first_observation_per_port_counts_even_if_censored() -> None:
     trials = [trial(0, 1, 80, TrialOutcome.CENSORED), fail(1, 2, 80, 2, 20)]
     result = detect_trw(trials, trw())[0]

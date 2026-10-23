@@ -9,7 +9,7 @@ Quy ước chung:
 from __future__ import annotations
 
 from collections import Counter, deque
-from math import log
+from math import isfinite, log, log1p
 
 from .models import Alert, Algorithm, DetectorConfig, PairResult, TrialOutcome
 
@@ -129,10 +129,32 @@ def detect_trw(trials, config: DetectorConfig) -> tuple[PairResult, ...]:
     Báo động khi L >= log(p_detect / p_false_alarm); khi L <= log((1-p_detect)/(1-p_false_alarm))
     thì kết luận "bình thường" và reset L về 0 để tiếp tục theo dõi. CENSORED bị bỏ qua.
     """
-    success_inc = log(config.theta_scan / config.theta_normal)
-    failure_inc = log((1 - config.theta_scan) / (1 - config.theta_normal))
-    upper = log(config.p_detect / config.p_false_alarm)
-    lower = log((1 - config.p_detect) / (1 - config.p_false_alarm))
+    # Các hằng số toán học (log-tỉ-số hợp lý và hai ngưỡng Wald):
+    #   success_inc = log(theta_scan / theta_normal)            (< 0)
+    #   failure_inc = log((1-theta_scan) / (1-theta_normal))    (> 0)
+    #   upper       = log(p_detect / p_false_alarm)             (ngưỡng báo động)
+    #   lower       = log((1-p_detect) / (1-p_false_alarm))     (ngưỡng "bình thường")
+    # Code viết các biểu thức đó dưới dạng log1p(tỉ số - 1) y hệt bản đã review trước
+    # khi tinh gọn. Hai dạng bằng nhau về toán học nhưng số thực làm tròn khác nhau ở
+    # vài chữ số cuối; khi điểm L rơi đúng ngưỡng thì chênh lệch đó có thể làm quyết định
+    # (báo động/reset) đổi chiều. Vì vậy giữ nguyên log1p để hành vi không đổi.
+    success_ratio = (config.theta_normal - config.theta_scan) / config.theta_scan
+    success_inc = (
+        -log1p(success_ratio)
+        if isfinite(success_ratio)
+        else log(config.theta_scan) - log(config.theta_normal)  # dự phòng khi tỉ số tràn số
+    )
+    failure_delta = (config.theta_normal - config.theta_scan) / (1 - config.theta_normal)
+    failure_inc = log1p(failure_delta)
+
+    upper_delta = (config.p_detect - config.p_false_alarm) / config.p_false_alarm
+    upper = (
+        log1p(upper_delta)
+        if isfinite(upper_delta)
+        else log(config.p_detect) - log(config.p_false_alarm)  # dự phòng khi tỉ số tràn số
+    )
+    lower_ratio = (config.p_detect - config.p_false_alarm) / (1 - config.p_detect)
+    lower = -log1p(lower_ratio)
 
     seen_ports: set = set()
     pairs: set = set()

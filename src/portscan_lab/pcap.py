@@ -27,10 +27,12 @@ _PCAP_FORMATS = {
 }
 
 
-def _decode_frame(frame: bytes):
+def _decode_frame(frame: bytes, wirelen: int):
     """Phân tích một khung Ethernet.
 
-    Đầu vào: ``frame`` là các byte của khung (đã bỏ header record của PCAP).
+    Đầu vào: ``frame`` là các byte của khung (đã bỏ header record của PCAP);
+    ``wirelen`` là độ dài GỐC của khung trên dây (trường orig_len của record), có thể lớn
+    hơn ``len(frame)`` nếu snaplen đã cắt bớt khi capture.
     Đầu ra: ``(lý_do, lớp, tcp)`` trong đó
       * ``lý_do``: ``"tcp"`` nếu là TCP/IPv4 dùng được; ngược lại là lý do gói bị bỏ qua
         (``malformed_frame``, ``non_ipv4``, ``fragmented_ipv4``, ``non_tcp``);
@@ -67,8 +69,14 @@ def _decode_frame(frame: bytes):
     total_length = struct.unpack_from("!H", frame, offset + 2)[0]
     if total_length < ip_header_len:
         return "malformed_frame", ("ipv4",), None
-    # 14 bit thấp của trường flags/fragment-offset khác 0: gói bị phân mảnh, không
-    # có header TCP đầy đủ để đọc nên bỏ qua.
+    # wirelen gồm cả header Ethernet (và thẻ VLAN), nên so với ``offset + total_length``.
+    # ``total_length`` lớn hơn phần có trong ``frame`` (caplen) vẫn hợp lệ nếu snaplen đã
+    # cắt payload; nhưng lớn hơn cả độ dài thật trên dây (wirelen) thì không thể đúng.
+    if offset + total_length > wirelen:
+        return "malformed_frame", ("ipv4",), None
+    # 14 bit thấp của trường flags/fragment-offset khác 0: gói bị phân mảnh. Dự án không
+    # ráp lại các mảnh IP nên bỏ mọi gói phân mảnh (mảnh đầu có thể có đủ header TCP nhưng
+    # các mảnh sau thì không).
     if struct.unpack_from("!H", frame, offset + 6)[0] & 0x3FFF:
         return "fragmented_ipv4", ("ipv4",), None
 
@@ -132,7 +140,7 @@ def read_pcap(
     while position < len(data):
         if position + 16 > len(data):
             raise InputError("Record cuối bị cắt: thiếu header gói.")
-        seconds, fraction, caplen, _wirelen = struct.unpack_from(endian + "IIII", data, position)
+        seconds, fraction, caplen, wirelen = struct.unpack_from(endian + "IIII", data, position)
         position += 16
         frame = data[position:position + caplen]
         if len(frame) < caplen:
@@ -148,7 +156,7 @@ def read_pcap(
         end_ns = timestamp_ns if end_ns is None else max(end_ns, timestamp_ns)
 
         protocols["ethernet"] += 1
-        reason, layers, tcp = _decode_frame(frame)
+        reason, layers, tcp = _decode_frame(frame, wirelen)
         protocols.update(layers)
         if tcp is None:
             skipped[reason] += 1

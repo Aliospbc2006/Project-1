@@ -1,5 +1,7 @@
 """Kiểm tra ``read_pcap`` bằng PCAP tổng hợp (không phải capture lab thật)."""
 
+import struct
+
 import pytest
 
 from pcap_builder import ACK, FIN, RST, SYN, arp_frame, make_pcap, syn, tcp_frame, udp_frame
@@ -141,3 +143,32 @@ def test_file_larger_than_max_bytes_is_rejected() -> None:
     with pytest.raises(InputError, match="giới hạn"):
         read_pcap(data, max_bytes=len(data) - 1)
     assert read_pcap(data, max_bytes=len(data))[0].packet_count == 1
+
+
+def _syn_with_ip_total_length(total_length: int) -> bytes:
+    """SYN hợp lệ (khung 54 byte) nhưng sửa trường IP total_length (byte 16-17 của khung)."""
+    frame = bytearray(syn())
+    struct.pack_into("!H", frame, 16, total_length)
+    return bytes(frame)
+
+
+def test_ipv4_total_length_larger_than_wire_record_is_skipped() -> None:
+    # total_length = 200 nhưng khung chỉ dài 54 byte trên dây (wirelen = caplen = 54):
+    # gói IPv4 khai báo dài hơn thực tế nên là malformed_frame.
+    data = make_pcap([(1, 0, _syn_with_ip_total_length(200))])
+    summary, attempts, responses = read_pcap(data)
+
+    assert summary.status is ParseStatus.OK
+    assert count(summary.skipped, "malformed_frame") == 1
+    assert attempts == responses == ()
+
+
+def test_snaplen_truncated_ipv4_is_allowed_when_headers_are_present() -> None:
+    # total_length = 100 -> 14 + 100 = 114 byte trên dây; capture chỉ giữ 54 byte (snaplen cắt payload).
+    # total_length lớn hơn caplen nhưng không vượt wirelen (114) nên vẫn hợp lệ.
+    data = make_pcap([(1, 0, _syn_with_ip_total_length(100), 114)])
+    summary, attempts, _ = read_pcap(data)
+
+    assert summary.byte_count == 54
+    assert count(summary.skipped, "malformed_frame") == 0
+    assert len(attempts) == 1

@@ -2,7 +2,8 @@
 
 Golden là fixture TỔNG HỢP, không phải PCAP lab thật. Hai khóa phụ thuộc môi trường
 (``metadata.runtime`` và ``metadata.dependencies``) được bỏ khi so. Số thực so bằng
-``pytest.approx`` (công thức TRW mới có thể lệch 1 ULP); phần còn lại phải bằng nhau chính xác.
+``pytest.approx`` (dung sai nhỏ cho số thực; công thức TRW hiện dùng lại log1p y hệt mã cũ nên
+thực tế khớp từng bit); phần còn lại phải bằng nhau chính xác.
 """
 
 import csv
