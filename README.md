@@ -1,6 +1,6 @@
 # HUST Project I — Port Scan Lab
 
-Đây là dự án cá nhân phân tích PCAP ngoại tuyến cho bài toán TCP SYN vertical scan, sử dụng SW, CUSUM và biến thể TRW dọc, không dùng Machine Learning. P01–P08 đã qua review kỹ thuật (mã do GPT-6 Luna viết, GPT-6.1 Sol review): đọc PCAP classic, chuẩn hóa và ghép phản hồi, ba detector SW/CUSUM/TRW dọc, xuất JSON/CSV. Kiểm tra dùng PCAP và oracle tổng hợp: 186 test toàn bộ đạt trên Windows/Python 3.12.14 (theo PROJECT_PLAN; điều phối viên chạy lại ngày 21/10/2026 và cũng thấy 186 passed khi dùng `--basetemp` có quyền ghi). P08.5 thêm `analyze_pcap` (chạy một PCAP qua cả chuỗi và tạo metadata truy nguyên; Sonnet viết, Opus review PASS), nâng tổng lên 246 test đạt. Chưa có dữ liệu lab, metrics, benchmark hay ứng dụng Web. Nếu pytest báo `PermissionError` ở bước `tmp_path`, thêm `--basetemp=<thư mục có quyền ghi>`. Sản phẩm chỉ có giao diện Web Streamlit; không xây CLI. Test hiện tại không phải PCAP lab hay kết quả thực nghiệm. Comment/docstring trong mã và chữ hiển thị trong Web/TUI dùng tiếng Việt.
+Đây là dự án cá nhân phân tích PCAP ngoại tuyến cho bài toán TCP SYN vertical scan, sử dụng SW, CUSUM và biến thể TRW dọc, không dùng Machine Learning. P01–P08 đã qua review kỹ thuật (mã do GPT-6 Luna viết, GPT-6.1 Sol review): đọc PCAP classic, chuẩn hóa và ghép phản hồi, ba detector SW/CUSUM/TRW dọc, xuất JSON/CSV. Kiểm tra dùng PCAP và oracle tổng hợp: 186 test toàn bộ đạt trên Windows/Python 3.12.14 (theo PROJECT_PLAN; điều phối viên chạy lại ngày 21/10/2026 và cũng thấy 186 passed khi dùng `--basetemp` có quyền ghi). P08.5 thêm `analyze_pcap` (chạy một PCAP qua cả chuỗi và tạo metadata truy nguyên; Sonnet viết, Opus review PASS). P08.6 rút gọn mã nguồn (bỏ Scapy, đầu vào là `bytes`, 1863 → 898 dòng) mà giữ nguyên thuật toán và định dạng xuất; Sonnet viết, Opus review PASS sau 5 vòng, hiện còn 100 test đạt (số test cũ 186/246 không còn áp dụng). Chưa có dữ liệu lab, metrics, benchmark hay ứng dụng Web. Nếu pytest báo `PermissionError` ở bước `tmp_path`, thêm `--basetemp=<thư mục có quyền ghi>`. Sản phẩm chỉ có giao diện Web Streamlit; không xây CLI. Test hiện tại không phải PCAP lab hay kết quả thực nghiệm. Comment/docstring trong mã và chữ hiển thị trong Web/TUI dùng tiếng Việt.
 
 ## Yêu cầu
 
@@ -21,7 +21,7 @@ $taskPythonVersion = (Get-Content -LiteralPath .python-version -Raw).Trim()
 uv python install $taskPythonVersion --no-bin --no-registry
 uv sync --locked --all-extras --dev
 uv sync --locked --offline --all-extras --dev
-uv run --locked --offline --all-extras --dev python -c "import portscan_lab, scapy; print(portscan_lab.__version__, scapy.__version__)"
+uv run --locked --offline --all-extras --dev python -c "import portscan_lab; print(portscan_lab.__version__)"
 uv run --locked --offline --all-extras --dev pytest
 ```
 
@@ -38,7 +38,7 @@ task_python_version="$(cat .python-version)"
 uv python install "$task_python_version" --no-bin
 uv sync --locked --all-extras --dev
 uv sync --locked --offline --all-extras --dev
-uv run --locked --offline --all-extras --dev python -c 'import portscan_lab, scapy; print(portscan_lab.__version__, scapy.__version__)'
+uv run --locked --offline --all-extras --dev python -c 'import portscan_lab; print(portscan_lab.__version__)'
 uv run --locked --offline --all-extras --dev pytest
 ```
 
