@@ -1957,15 +1957,44 @@ def test_normal_burst_description_marks_rate_as_estimate(sandbox: dict) -> None:
     assert retry[2] == "2" and retry[4] == "mixed" and retry[6] == "80,20000" and "20000" in retry[7]
 
 
+# Bốn thư mục dữ liệu có mã băm (sha256) phải giữ nguyên byte (``-text``), không bị Git đổi cuối dòng.
+EXPECTED_NO_EOL_CONVERSION_RULES = {
+    "data/labels/** -text",
+    "data/raw/lab/** -text",
+    "data/fixtures/** -text",
+    "experiments/results/** -text",
+}
+
+
+def check_gitattributes_text(text: str) -> None:
+    """Kiểm nội dung ``.gitattributes``: quy tắc LF cho ``*.sh`` + đúng 4 quy tắc ``-text``, có comment giải thích."""
+    assert chr(13) not in text
+    lines = [line for line in text.splitlines() if line.strip()]
+    rules = [line.strip() for line in lines if not line.startswith("#")]
+    comments = [line for line in lines if line.startswith("#")]
+    assert "*.sh text eol=lf" in rules
+    # Ngoài quy tắc *.sh, tập quy tắc còn lại phải đúng bằng 4 dòng ``-text`` (so bằng tập, không phụ thuộc thứ tự, không trùng lặp).
+    others = [rule for rule in rules if rule != "*.sh text eol=lf"]
+    assert set(others) == EXPECTED_NO_EOL_CONVERSION_RULES and len(others) == len(EXPECTED_NO_EOL_CONVERSION_RULES)
+    assert comments and any("autocrlf" in line for line in comments)
+    assert any("-text" in line or "sha256" in line for line in comments)
+
+
 def test_gitattributes_forces_lf_for_shell_scripts() -> None:
     path = h.EXPERIMENTS_DIR.parent / ".gitattributes"
-    data = path.read_bytes()
-    assert b"\r" not in data
-    lines = [line for line in data.decode("utf-8").splitlines() if line.strip()]
-    assert "*.sh text eol=lf" in lines
-    comments = [line for line in lines if line.startswith("#")]
-    assert comments and any("autocrlf" in line for line in comments)
-    assert len([line for line in lines if not line.startswith("#")]) == 1
+    check_gitattributes_text(path.read_bytes().decode("utf-8"))
+
+
+def test_gitattributes_check_rejects_unknown_rule_or_missing_rule() -> None:
+    """Chứng minh test trên đủ chặt: thêm quy tắc lạ, bớt quy tắc, hoặc có CR đều làm phép kiểm thất bại."""
+    good = (h.EXPERIMENTS_DIR.parent / ".gitattributes").read_bytes().decode("utf-8")
+    check_gitattributes_text(good)                                                # bản thật phải qua
+    with pytest.raises(AssertionError):
+        check_gitattributes_text(good + "*.json -text" + chr(10))                  # quy tắc lạ
+    with pytest.raises(AssertionError):
+        check_gitattributes_text(good.replace("experiments/results/** -text", ""))   # thiếu một quy tắc
+    with pytest.raises(AssertionError):
+        check_gitattributes_text(good.replace(chr(10), chr(13) + chr(10)))          # có CR
 
 
 @needs_bash

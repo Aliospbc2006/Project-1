@@ -27,3 +27,6 @@ experiments/.tmp/
 experiments/figures/generated/
 AGENTS.md
 docs
+# Thư mục tạm của bộ điều phối thu dữ liệu lab (experiments/lab_drive.py); không đưa vào Git.
+# Lưu ý: drive_log.jsonl (nhật ký điều phối) KHÔNG bị ignore.
+data/raw/lab/.drive_tmp/

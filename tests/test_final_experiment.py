@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -822,14 +824,40 @@ def test_main_survives_cp1252_stdout(tmp_path: Path, monkeypatch) -> None:
     assert "Đã ghi kết quả vào" in raw.getvalue().decode("utf-8")
 
 
-def test_default_paths_point_inside_repo_and_do_not_exist_at_import() -> None:
+def test_default_paths_point_inside_repo_and_import_creates_nothing(tmp_path: Path) -> None:
+    """Năm đường dẫn mặc định nằm trong repo; import module KHÔNG tự tạo tệp/thư mục nào.
+
+    Test không phụ thuộc việc ``data/labels/`` của repo thật đã có dữ liệu (``frozen_params.json``...) hay chưa: nó chép
+    các tệp ``experiments/*.py`` sang một "repo giả" trong ``tmp_path`` (chưa có ``data/`` hay ``experiments/results/``),
+    import bản sao đó trong một tiến trình con sạch (``python -I``) rồi khẳng định cây thư mục không có thêm gì.
+    """
     repo = h.EXPERIMENTS_DIR.parent
     assert fe.DEFAULT_TEST_MANIFEST_PATH == repo / "data" / "labels" / "test_manifest.json"
     assert fe.DEFAULT_FROZEN_PARAMS_PATH == repo / "data" / "labels" / "frozen_params.json"
     assert fe.DEFAULT_DEV_MANIFEST_PATH == repo / "data" / "labels" / "dev_manifest.json"
     assert fe.DEFAULT_PCAP_BASE_DIR == repo / "data" / "raw" / "lab"
     assert fe.DEFAULT_OUTPUT_ROOT == repo / "experiments" / "results" / "final"
-    assert not fe.DEFAULT_TEST_MANIFEST_PATH.exists() and not fe.DEFAULT_FROZEN_PARAMS_PATH.exists()
+
+    fake_repo = tmp_path / "fake_repo"
+    fake_experiments = fake_repo / "experiments"
+    fake_experiments.mkdir(parents=True)
+    for source in h.EXPERIMENTS_DIR.glob("*.py"):
+        shutil.copy(source, fake_experiments / source.name)
+
+    def tree() -> set[str]:
+        return {str(path.relative_to(fake_repo)) for path in fake_repo.rglob("*")}
+
+    before = tree()
+    code = ("import sys; sys.dont_write_bytecode = True; "
+            f"sys.path.insert(0, {str(fake_experiments)!r}); "
+            "import final_experiment; "
+            f"assert str(final_experiment.DEFAULT_OUTPUT_ROOT).startswith({str(fake_repo)!r}), final_experiment.DEFAULT_OUTPUT_ROOT; "
+            f"assert str(final_experiment.DEFAULT_FROZEN_PARAMS_PATH).startswith({str(fake_repo)!r}); "
+            f"assert str(final_experiment.DEFAULT_TEST_MANIFEST_PATH).startswith({str(fake_repo)!r})")
+    done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=120)
+    assert done.returncode == 0, done.stderr
+    assert tree() == before                                    # không thư mục/tệp mới (data/, results/, __pycache__...)
+    assert not (fake_repo / "data").exists() and not (fake_experiments / "results").exists()
 
 
 def test_module_docstring_documents_protocol() -> None:
