@@ -1,2 +1,12 @@
 # Git trên Windows đang bật core.autocrlf=true: nếu thiếu dòng dưới thì script .sh checkout ra CRLF và bash trên Kali lỗi 'set -euo pipefail' kèm ký tự CR cuối dòng.
 *.sh text eol=lf
+
+# Dữ liệu có mã băm (sha256) trong manifest/scanner.json/frozen_params.json: KHÔNG được chuyển đổi cuối dòng.
+# Với core.autocrlf=true trên Windows, Git sẽ đổi LF thành CRLF khi checkout/clone, làm lệch sha256
+# và hỏng các kiểm tra toàn vẹn (manifest_sha256, command_log_sha256, content_sha256).
+# `-text` nghĩa là coi tệp như nhị phân về cuối dòng: giữ nguyên byte, không đổi LF/CRLF.
+# Chỉ áp dụng cho các thư mục dữ liệu, không dùng `*.json -text` toàn cục.
+data/labels/** -text
+data/raw/lab/** -text
+data/fixtures/** -text
+experiments/results/** -text
