@@ -1,0 +1,325 @@
+{
+  "search_schema_version": 1,
+  "run_id": "20261103T021521Z",
+  "created_at": "2026-11-03T02:15:21Z",
+  "set_name": "dev",
+  "manifest": {
+    "path": "data/labels/dev_manifest.json",
+    "sha256": "afc301a9a3c476fe8eaab6547eab0d1cee8972ed5b4a78acf9e4c42a50e9eb4c",
+    "created_at": "2026-11-03T01:52:32Z",
+    "label_source": "Nhãn lấy từ kịch bản và log phiên do người chạy ghi lại (scanner.json, target.json, command.log do scanner_session.sh/target_capture.sh sinh ra), KHÔNG lấy từ output của detector. Mỗi run chỉ có nhãn cho cặp 192.168.56.10 -> 192.168.56.20. Cặp nguồn nhiễu như 192.168.56.1 chỉ là UDP SSDP, không có SYN nên không có nhãn."
+  },
+  "pcap_base_dir": "data/raw/lab",
+  "inputs": [
+    {
+      "run_id": "dev_normal-burst_a",
+      "pcap": "dev/dev_normal-burst_a.pcap",
+      "sha256": "c099c047bb1cf8cc55f23832fad07b52c6f3a7ae4a3db031ee8877ebe6260f07",
+      "bytes": 259546,
+      "packet_count": 2087,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:02:26Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 20,
+        "port_state": "open"
+      }
+    },
+    {
+      "run_id": "dev_normal-multi-fast_a",
+      "pcap": "dev/dev_normal-multi-fast_a.pcap",
+      "sha256": "2494f09290db6365a9816ace90ad2535569e5cda1dd847eeee7842d9c2161753",
+      "bytes": 16087,
+      "packet_count": 128,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T15:17:47Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 12,
+        "port_state": "open"
+      }
+    },
+    {
+      "run_id": "dev_normal-multi-slow_d",
+      "pcap": "dev/dev_normal-multi-slow_d.pcap",
+      "sha256": "f882091acaf6c18d8bf5c699af999a25abe8b069772952190623ff64b5a89c84",
+      "bytes": 16055,
+      "packet_count": 127,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T15:10:08Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 1,
+        "port_state": "open"
+      }
+    },
+    {
+      "run_id": "dev_normal-retry-closed_a",
+      "pcap": "dev/dev_normal-retry-closed_a.pcap",
+      "sha256": "fb96fb3423330aed3de798e80a6f94ed34ee89a46bed87a54683a4eb10d47c78",
+      "bytes": 23118,
+      "packet_count": 193,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:19:44Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 1,
+        "port_state": "mixed"
+      }
+    },
+    {
+      "run_id": "dev_normal-services_a",
+      "pcap": "dev/dev_normal-services_a.pcap",
+      "sha256": "1cc4cfb684ef877c641f9a69f1c83c05639c51ea6ccba531c156b6487aed00ee",
+      "bytes": 63729,
+      "packet_count": 549,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:33:09Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 3,
+        "rate_pps": 1,
+        "port_state": "open"
+      }
+    },
+    {
+      "run_id": "dev_normal-web_a",
+      "pcap": "dev/dev_normal-web_a.pcap",
+      "sha256": "90000db95986d9b2a4feda2eea9a0b3f7f946718ab6c26042c725faa84c93a3f",
+      "bytes": 148955,
+      "packet_count": 1191,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:30:26Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 2,
+        "port_state": "open"
+      }
+    },
+    {
+      "run_id": "dev_scan-closed-32p-0.5pps_a",
+      "pcap": "dev/dev_scan-closed-32p-0.5pps_a.pcap",
+      "sha256": "1c5115aa75b145e194d221ca13f7b4efc99f8ee290074ec3358fa9b4f44dc969",
+      "bytes": 7046,
+      "packet_count": 87,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:35:16Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 0.5,
+        "port_state": "closed"
+      }
+    },
+    {
+      "run_id": "dev_scan-closed-8p-5pps_a",
+      "pcap": "dev/dev_scan-closed-8p-5pps_a.pcap",
+      "sha256": "04069d66d6edd71d7fd9138305ac90a7481f209f99f1253bc98c23d3a0e58ac3",
+      "bytes": 8456,
+      "packet_count": 58,
+      "data_origin": "lab",
+      "collected_at": "2026-10-29T10:15:13Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 5,
+        "port_state": "closed"
+      }
+    },
+    {
+      "run_id": "dev_scan-filtered-32p-0.5pps_a",
+      "pcap": "dev/dev_scan-filtered-32p-0.5pps_a.pcap",
+      "sha256": "beebb535d5d132bb77db70b6ac71fb1f1dafbf1424fff6a7bac9624b6977e078",
+      "bytes": 7758,
+      "packet_count": 86,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:37:32Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 0.5,
+        "port_state": "filtered"
+      }
+    },
+    {
+      "run_id": "dev_scan-filtered-32p-5pps_a",
+      "pcap": "dev/dev_scan-filtered-32p-5pps_a.pcap",
+      "sha256": "e1c086a96c1a34965a134df147352563c69278e4788f93cc324a9f7f531f0957",
+      "bytes": 5486,
+      "packet_count": 71,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:27:09Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 5,
+        "port_state": "filtered"
+      }
+    },
+    {
+      "run_id": "dev_scan-filtered-8p-5pps_a",
+      "pcap": "dev/dev_scan-filtered-8p-5pps_a.pcap",
+      "sha256": "b1a800d0416bb3c7fce840d74317255393c15c7fc438d927b3757197fc3e9738",
+      "bytes": 2782,
+      "packet_count": 28,
+      "data_origin": "lab",
+      "collected_at": "2026-10-29T09:22:49Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 5,
+        "port_state": "filtered"
+      }
+    },
+    {
+      "run_id": "dev_scan-mixed-128p-5pps_a",
+      "pcap": "dev/dev_scan-mixed-128p-5pps_a.pcap",
+      "sha256": "7c598227287c4924aad5b8d70357752d6fc41b9c579669b69f5e2db5875dfc90",
+      "bytes": 21492,
+      "packet_count": 288,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:28:41Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 5,
+        "port_state": "mixed"
+      }
+    },
+    {
+      "run_id": "dev_scan-mixed-32p-5pps_a",
+      "pcap": "dev/dev_scan-mixed-32p-5pps_a.pcap",
+      "sha256": "e2748a68b6b7b70796e105f2b77b7c4d157552e9bd62c0eaa0d74c889fca5043",
+      "bytes": 6982,
+      "packet_count": 83,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:25:45Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 5,
+        "port_state": "mixed"
+      }
+    },
+    {
+      "run_id": "dev_scan-mixed-8p-50pps_a",
+      "pcap": "dev/dev_scan-mixed-8p-50pps_a.pcap",
+      "sha256": "ad91cd7b51fd65e5294f8e074420c022171aae8c967f278632a8c228590bad35",
+      "bytes": 1940,
+      "packet_count": 25,
+      "data_origin": "lab",
+      "collected_at": "2026-11-02T13:18:34Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 50,
+        "port_state": "mixed"
+      }
+    }
+  ],
+  "data_origin_counts": {
+    "lab": 14
+  },
+  "claims_allowed": true,
+  "claims_note": null,
+  "unit_counts": {
+    "normal": 6,
+    "scan": 8,
+    "unknown": 0
+  },
+  "grid": {
+    "size": 37,
+    "sha256": "df2c929f92587bdae810d75cb45d5ecedbc52da9c4eb58d00e2b3fc8a1f1dda8",
+    "per_algorithm": {
+      "SW": 12,
+      "CUSUM": 9,
+      "TRW": 16
+    },
+    "max_trw_timeout_ns": 3000000000
+  },
+  "dedup_interval_ns": 2000000000,
+  "selection_rule": "Với mỗi thuật toán: F1 = 2TP/(2TP+FP+FN) lớn nhất; hòa F1 thì FPR = FP/(FP+TN) nhỏ nhất; hòa nữa thì ứng viên đứng trước trong lưới. F1 hoặc FPR có mẫu số 0 là N/A: F1 N/A xếp sau mọi giá trị hợp lệ, FPR N/A coi là kém nhất khi hòa. So sánh bằng phân số chính xác.",
+  "selection": {
+    "SW": {
+      "candidate_index": 1,
+      "grid_position": 1,
+      "candidates_in_algorithm": 12,
+      "tp": 8,
+      "fp": 2,
+      "tn": 4,
+      "fn": 0,
+      "recall": 1.0,
+      "precision": 0.8,
+      "f1": 0.8888888888888888,
+      "fpr": 0.3333333333333333,
+      "tied_on_f1": 3,
+      "tied_on_f1_and_fpr": 3,
+      "tie_break_step": "grid_order",
+      "reason": "3 ứng viên hòa cả F1 (0.888889) lẫn FPR (0.333333); chọn ứng viên đứng trước trong lưới."
+    },
+    "CUSUM": {
+      "candidate_index": 15,
+      "grid_position": 3,
+      "candidates_in_algorithm": 9,
+      "tp": 6,
+      "fp": 1,
+      "tn": 5,
+      "fn": 2,
+      "recall": 0.75,
+      "precision": 0.8571428571428571,
+      "f1": 0.8,
+      "fpr": 0.16666666666666666,
+      "tied_on_f1": 1,
+      "tied_on_f1_and_fpr": 1,
+      "tie_break_step": "f1",
+      "reason": "F1 lớn nhất (0.8); không có ứng viên nào khác cùng F1 này (FPR = 0.166667)."
+    },
+    "TRW": {
+      "candidate_index": 21,
+      "grid_position": 0,
+      "candidates_in_algorithm": 16,
+      "tp": 7,
+      "fp": 0,
+      "tn": 6,
+      "fn": 1,
+      "recall": 0.875,
+      "precision": 1.0,
+      "f1": 0.9333333333333333,
+      "fpr": 0.0,
+      "tied_on_f1": 14,
+      "tied_on_f1_and_fpr": 14,
+      "tie_break_step": "grid_order",
+      "reason": "14 ứng viên hòa cả F1 (0.933333) lẫn FPR (0); chọn ứng viên đứng trước trong lưới."
+    }
+  },
+  "label_window_warnings": [],
+  "frozen_params_file_sha256": "58aba7670c4e4229518b38e3a1cc38dc928ec86dfee97a44a01782cabbc38bd6",
+  "git": {
+    "commit": "3c29386803269bc2ba27378462ea312b06efb58c",
+    "working_tree_dirty": false,
+    "note": null
+  },
+  "environment": {
+    "python_version": "3.12.14",
+    "python_implementation": "CPython",
+    "os": "Windows",
+    "os_release": "11",
+    "machine": "AMD64",
+    "portscan_lab_version": "0.1.0"
+  },
+  "limitations": [
+    "Detector chỉ giữ cảnh báo ĐẦU TIÊN của mỗi cặp; cảnh báo nằm ngoài cửa sổ nhãn [start_ns, end_ns) bị coi là không cảnh báo (đếm ở alerts_outside_window).",
+    "Các giá trị trong lưới là tham số minh họa, CHƯA được tinh chỉnh trước khi chạy tìm kiếm; ứng viên tốt nhất trong lưới không nhất thiết là tối ưu ngoài lưới.",
+    "F1 được gộp (micro) qua mọi run dev; số run và số đơn vị nhỏ thì lựa chọn có thể không ổn định, và kết quả tune không phải bằng chứng hiệu quả (chỉ kết quả P15 trên tập test mới được báo cáo như vậy).",
+    "Độ trễ của TRW gồm cả thời gian chờ phản hồi/timeout nên không so sánh trực tiếp với SW/CUSUM.",
+    "Tệp khóa và content_sha256 chỉ phát hiện việc sửa tay sau khi khóa, không phải chữ ký số và không xác thực người tạo.",
+    "Có thể lùi frozen_at (qua SearchConfig.now) và final_experiment có thể chạy nhiều lần với các tệp khóa khác nhau, nên quy trình 'khóa trước khi thu' dựa vào sự trung thực của chủ dự án; chủ dự án chỉ được chạy final MỘT lần.",
+    "PCAP 'gần trùng' (thêm byte hoặc gói) có sha256 khác nên vượt qua phép đối chiếu sha256 giữa dev và test; công cụ không phát hiện được kiểu rò rỉ này."
+  ],
+  "na_note": "N/A trong CSV nghĩa là mẫu số bằng 0 (không tính được)."
+}
