@@ -1,0 +1,5 @@
+# run_id: dev_normal-multi-slow_a
+# lệnh: Kịch bản normal-multi-slow: một client hợp lệ lần lượt kết nối MỘT lần tới mỗi trong 12 dịch vụ đang mở (cổng 22 bằng bash /dev/tcp, 11 cổng http 80, 8080, 8081-8089 bằng curl), cách nhau khoảng 1 giây, một lượt duy nhất khoảng 12 giây. Mọi cổng đều mở và kết nối thành công. rate_pps=1 và thời lượng chỉ là ƯỚC TÍNH. Nhãn normal vì ý định của kịch bản là một client dùng dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.
+curl: (7) Failed to connect to 192.168.56.20 port 80 after 2 ms: Could not connect to server
+Tổng kết: 12 kết nối cần thành công, 1 thất bại.
+LỖI: có 1 kết nối thất bại, kịch bản này chỉ cho phép tối đa 0; run này không dùng được. Hãy chạy lại target_prepare.sh trên ps-target và kiểm tra bằng `ss -ltn` rằng các cổng 8081-8089 (cùng 22, 80, 8080) đều đang lắng nghe, rồi thu lại run.

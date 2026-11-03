@@ -1,0 +1,2 @@
+# Git trên Windows đang bật core.autocrlf=true: nếu thiếu dòng dưới thì script .sh checkout ra CRLF và bash trên Kali lỗi 'set -euo pipefail' kèm ký tự CR cuối dòng.
+*.sh text eol=lf

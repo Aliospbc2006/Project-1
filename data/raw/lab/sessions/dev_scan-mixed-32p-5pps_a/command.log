@@ -1,0 +1,42 @@
+# run_id: dev_scan-mixed-32p-5pps_a
+# lệnh: sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 22,80,8080,9000-9013,20000-20014 192.168.56.20
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-11-02 08:25 -0500
+Nmap scan report for 192.168.56.20
+Host is up (0.00085s latency).
+
+PORT      STATE    SERVICE
+22/tcp    open     ssh
+80/tcp    open     http
+8080/tcp  open     http-proxy
+9000/tcp  filtered cslistener
+9001/tcp  filtered tor-orport
+9002/tcp  filtered dynamid
+9003/tcp  filtered unknown
+9004/tcp  filtered unknown
+9005/tcp  filtered golem
+9006/tcp  filtered unknown
+9007/tcp  filtered ogs-client
+9008/tcp  filtered ogs-server
+9009/tcp  filtered pichat
+9010/tcp  filtered sdr
+9011/tcp  filtered d-star
+9012/tcp  filtered unknown
+9013/tcp  filtered unknown
+20000/tcp closed   dnp
+20001/tcp closed   microsan
+20002/tcp closed   commtact-http
+20003/tcp closed   commtact-https
+20004/tcp closed   unknown
+20005/tcp closed   btx
+20006/tcp closed   unknown
+20007/tcp closed   unknown
+20008/tcp closed   unknown
+20009/tcp closed   unknown
+20010/tcp closed   unknown
+20011/tcp closed   unknown
+20012/tcp closed   ss-idi-disc
+20013/tcp closed   ss-idi
+20014/tcp closed   opendeploy
+MAC Address: 08:00:27:5A:3D:86 (Oracle VirtualBox virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 9.33 seconds

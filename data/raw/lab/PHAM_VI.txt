@@ -1,0 +1,16 @@
+KHAI BÁO PHẠM VI LAB - HUST Project I (port scan lab)
+
+Phạm vi lab (ngày 26/10/2026):
+Chỉ quét từ ps-scanner (192.168.56.10) tới ps-target (192.168.56.20)
+trên mạng host-only 192.168.56.0/24.
+Không quét địa chỉ nào khác.
+Chỉ bắt gói trên card eth1 của ps-target.
+Card quản lý eth0 (NAT) không dùng cho thí nghiệm.
+Chủ dự án: Nguyễn Cảnh Châu Tuấn (MSSV 202416634)
+
+Ghi chú:
+- Hai máy ảo ps-scanner và ps-target là máy ảo Kali Linux của chủ dự án, chạy trên VirtualBox,
+  cùng gắn vào mạng host-only "VirtualBox Host-Only Ethernet Adapter" (192.168.56.0/24).
+- Chủ dự án đã đồng ý với nội dung phạm vi này trong phiên làm việc ngày 26/10/2026.
+- Mỗi buổi thu thập phải bật lại luật chặn trên ps-scanner trước khi chạy nmap:
+  sudo iptables -A OUTPUT -o eth0 -p tcp --syn -j DROP

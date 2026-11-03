@@ -1,0 +1,11 @@
+# Cấu hình Streamlit của dự án (chỉ có tác dụng khi chạy "streamlit run" từ thư mục gốc dự án).
+# Mục đích: ứng dụng chỉ chạy cục bộ, không mở ra mạng ngoài và không gửi thống kê.
+
+[server]
+address = "127.0.0.1"   # chỉ nghe trên máy này (nếu bỏ dòng này, Streamlit nghe mọi địa chỉ 0.0.0.0)
+port = 8765
+headless = true         # không tự mở trình duyệt
+maxUploadSize = 100     # MiB; khớp DEFAULT_MAX_BYTES (100 MiB) trong src/portscan_lab/pcap.py
+
+[browser]
+gatherUsageStats = false   # không gửi thống kê dùng

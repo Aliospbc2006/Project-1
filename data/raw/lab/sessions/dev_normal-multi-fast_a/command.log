@@ -1,0 +1,3 @@
+# run_id: dev_normal-multi-fast_a
+# lệnh: Kịch bản normal-multi-fast: cùng 12 dịch vụ đang mở như normal-multi-slow (cổng 22 bằng bash /dev/tcp, 11 cổng http bằng curl) nhưng cả 12 kết nối chạy SONG SONG gần như đồng thời (nền rồi wait), một lượt duy nhất. Mọi cổng đều mở và kết nối thành công. rate_pps=12 và thời lượng chỉ là ƯỚC TÍNH (12 kết nối trong khoảng 1 giây). Nhãn normal vì ý định của kịch bản là một client mở cùng lúc nhiều dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.
+Tổng kết: 12 kết nối cần thành công, 0 thất bại.
