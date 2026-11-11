@@ -69,7 +69,10 @@ from portscan_lab.pcap import read_pcap
 # --------------------------------------------------------------------------
 # Hằng số cấu hình (sửa ở đây, không có dòng lệnh)
 # --------------------------------------------------------------------------
-DEFAULT_SET_NAME = "dev"                                            # "dev" hoặc "test"
+# Tập đang gom: "dev" hoặc "test". Tập dev đã gom xong và P14 đã khóa tham số trên đó, nên giá trị hiện tại là "test"
+# (dành cho P15). Muốn gom lại dev thì phải tự đổi hằng số này; lưu ý công cụ không ghi đè, nên sẽ không thay được
+# dev_manifest.json / dev_collect_report.json đã có.
+DEFAULT_SET_NAME = "test"
 DEFAULT_SESSIONS_DIR = _REPO_ROOT / "data" / "raw" / "lab" / "sessions"
 DEFAULT_PCAP_BASE_DIR = _REPO_ROOT / "data" / "raw" / "lab"         # PCAP ở <base>/<set>/<run_id>.pcap
 DEFAULT_LABELS_DIR = _REPO_ROOT / "data" / "labels"

@@ -791,7 +791,7 @@ def test_link_no_overwrite_primitive(tmp_path: Path) -> None:
 def test_main_end_to_end_in_tmp_and_second_run_refused(tmp_path: Path, monkeypatch, capsys) -> None:
     make_session(tmp_path)
     make_session(tmp_path, "dev_scan-closed-8p-5pps_b", scanner={"exit_code": 1})
-    monkeypatch.setattr(lc, "DEFAULT_SET_NAME", "dev")
+    monkeypatch.setattr(lc, "DEFAULT_SET_NAME", "dev")      # đặt tường minh: test không phụ thuộc giá trị mặc định thật
     monkeypatch.setattr(lc, "DEFAULT_SESSIONS_DIR", tmp_path / "sessions")
     monkeypatch.setattr(lc, "DEFAULT_PCAP_BASE_DIR", tmp_path / "pcaps")
     monkeypatch.setattr(lc, "DEFAULT_LABELS_DIR", tmp_path / "labels")
@@ -808,6 +808,7 @@ def test_main_end_to_end_in_tmp_and_second_run_refused(tmp_path: Path, monkeypat
 
 def test_main_with_no_valid_run_writes_nothing(tmp_path: Path, monkeypatch, capsys) -> None:
     make_session(tmp_path, scanner={"exit_code": 3})
+    monkeypatch.setattr(lc, "DEFAULT_SET_NAME", "dev")      # phiên giả là dev_*; đặt tường minh thay vì dựa vào mặc định
     monkeypatch.setattr(lc, "DEFAULT_SESSIONS_DIR", tmp_path / "sessions")
     monkeypatch.setattr(lc, "DEFAULT_PCAP_BASE_DIR", tmp_path / "pcaps")
     monkeypatch.setattr(lc, "DEFAULT_LABELS_DIR", tmp_path / "labels")
@@ -817,6 +818,64 @@ def test_main_with_no_valid_run_writes_nothing(tmp_path: Path, monkeypatch, caps
     out = capsys.readouterr().out
     assert "manifest rỗng bị cấm" in out and "exit_code=3" in out
     assert not (tmp_path / "labels").exists()
+
+
+# --------------------------------------------------------------------------
+# P15: mặc định của công cụ là tập test (dev đã gom xong và không được ghi đè)
+# --------------------------------------------------------------------------
+def test_default_set_name_is_test_for_p15() -> None:
+    assert lc.DEFAULT_SET_NAME == "test"
+
+
+def test_main_with_default_set_collects_only_test_and_never_touches_dev_outputs(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Không đặt DEFAULT_SET_NAME: main() phải dùng mặc định thật ("test"), bỏ qua phiên dev_*, không đụng dev_manifest.json."""
+    make_session(tmp_path, "test_scan-closed-8p-5pps_a", set_name="test", n_syn=8)
+    make_session(tmp_path, "test_scan-closed-8p-5pps_b", set_name="test", n_syn=9)
+    make_session(tmp_path, "dev_scan-closed-8p-5pps_a", n_syn=10)
+    make_session(tmp_path, "dev_scan-closed-8p-5pps_b", n_syn=11)
+    labels = tmp_path / "labels"
+    labels.mkdir()
+    dev_sentinel = "dev đã gom, không được đụng vào".encode("utf-8")
+    (labels / "dev_manifest.json").write_bytes(dev_sentinel)
+    (labels / "dev_collect_report.json").write_bytes(dev_sentinel)
+    monkeypatch.setattr(lc, "DEFAULT_SESSIONS_DIR", tmp_path / "sessions")
+    monkeypatch.setattr(lc, "DEFAULT_PCAP_BASE_DIR", tmp_path / "pcaps")
+    monkeypatch.setattr(lc, "DEFAULT_LABELS_DIR", labels)
+    lc.main()
+    out = capsys.readouterr().out
+    assert "Tập 'test': 2 run đạt, 0 run bị loại." in out and "Bỏ qua 2 thư mục phiên của tập khác." in out
+    assert sorted(item.name for item in labels.iterdir()) == [
+        "dev_collect_report.json", "dev_manifest.json", "test_collect_report.json", "test_manifest.json"]
+    assert (labels / "dev_manifest.json").read_bytes() == dev_sentinel          # tệp dev nguyên vẹn từng byte
+    assert (labels / "dev_collect_report.json").read_bytes() == dev_sentinel
+    manifest = json.loads((labels / "test_manifest.json").read_text(encoding="utf-8"))
+    report = json.loads((labels / "test_collect_report.json").read_text(encoding="utf-8"))
+    assert manifest["set_name"] == "test" and report["set_name"] == "test"
+    assert [run["run_id"] for run in manifest["runs"]] == ["test_scan-closed-8p-5pps_a", "test_scan-closed-8p-5pps_b"]
+    assert report["ignored_other_set"] == ["dev_scan-closed-8p-5pps_a", "dev_scan-closed-8p-5pps_b"]
+    assert report["excluded"] == []
+
+
+def test_main_with_default_set_does_not_create_dev_outputs_when_absent(tmp_path: Path, monkeypatch, capsys) -> None:
+    make_session(tmp_path, "test_scan-closed-8p-5pps_a", set_name="test")
+    make_session(tmp_path, "dev_scan-closed-8p-5pps_a", n_syn=9)
+    monkeypatch.setattr(lc, "DEFAULT_SESSIONS_DIR", tmp_path / "sessions")
+    monkeypatch.setattr(lc, "DEFAULT_PCAP_BASE_DIR", tmp_path / "pcaps")
+    monkeypatch.setattr(lc, "DEFAULT_LABELS_DIR", tmp_path / "labels")
+    lc.main()
+    capsys.readouterr()
+    assert sorted(item.name for item in (tmp_path / "labels").iterdir()) == ["test_collect_report.json", "test_manifest.json"]
+
+
+def test_default_set_excludes_test_run_sharing_pcap_with_dev_set(tmp_path: Path) -> None:
+    """Rò rỉ dev/test theo chiều ngược lại (dùng mặc định thật là "test"): PCAP test trùng sha256 với phiên dev bị loại."""
+    leaked = make_session(tmp_path, "dev_scan-closed-8p-5pps_a")
+    make_session(tmp_path, "test_scan-closed-8p-5pps_a", set_name="test", pcap_bytes=leaked["pcap"].read_bytes())
+    make_session(tmp_path, "test_scan-closed-8p-5pps_b", set_name="test", n_syn=9)
+    manifest, report = build(tmp_path, lc.DEFAULT_SET_NAME)
+    assert [run["run_id"] for run in manifest["runs"]] == ["test_scan-closed-8p-5pps_b"]
+    assert "rò rỉ dev/test" in excluded_reason(report, "test_scan-closed-8p-5pps_a")
+    assert report.ignored_other_set == ["dev_scan-closed-8p-5pps_a"]
 
 
 # --------------------------------------------------------------------------
