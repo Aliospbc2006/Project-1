@@ -1,0 +1,298 @@
+{
+  "benchmark_schema_version": 1,
+  "run_id": "20261111T162301Z",
+  "started_at_utc": "2026-11-11T16:23:01Z",
+  "finished_at_utc": "2026-11-11T16:23:38Z",
+  "duration_seconds": 37.221,
+  "platform_note": "Hệ điều hành là Linux, nhưng cần xác minh máy, CPU governor và tải nền trước khi dùng làm benchmark cuối; script không tự xác minh các điều này.",
+  "data_note": "Nguồn 'synthetic' là dữ liệu TỔNG HỢP; không phải PCAP lab hay PCAP công khai; không có nhãn và không dùng để đánh giá detector.",
+  "config": {
+    "warmup_runs": 1,
+    "measured_runs": 10,
+    "seed": 20261025,
+    "synthetic_packet_counts": [
+      1000,
+      10000,
+      100000
+    ],
+    "public_pcaps": [],
+    "lab_pcaps": [
+      "data/raw/lab/test/test_scan-closed-128p-50pps_a.pcap",
+      "data/raw/lab/test/test_scan-filtered-128p-5pps_a.pcap",
+      "data/raw/lab/test/test_normal-burst_c.pcap"
+    ],
+    "detector_configs": [
+      {
+        "algorithm_id": "SW",
+        "threshold": 4,
+        "window_ns": 10000000000,
+        "version": "1"
+      },
+      {
+        "algorithm_id": "CUSUM",
+        "threshold": 4,
+        "bin_width_ns": 1000000000,
+        "kappa": 1,
+        "version": "1"
+      },
+      {
+        "algorithm_id": "TRW",
+        "theta_normal": 0.7,
+        "theta_scan": 0.2,
+        "p_detect": 0.99,
+        "p_false_alarm": 0.01,
+        "response_timeout_ns": 1000000000,
+        "version": "1"
+      }
+    ],
+    "detector_params_note": "Tham số detector lấy từ data/labels/frozen_params.json, đã khóa ở P14 trên tập dev và KHÔNG tune lại ở benchmark này (SW K=4, W=10 s; CUSUM bin 1 s, kappa=1, ngưỡng 4; TRW theta 0,7/0,2, P_D=0,99, P_F=0,01, timeout 1 s).",
+    "measure_memory": true
+  },
+  "inputs": [
+    {
+      "input_id": "synthetic_1000pkts_seed20261025",
+      "source": "synthetic",
+      "packet_count": 1000,
+      "bytes": 70024,
+      "sha256": "3a6c04b5979ca04a825c2c0a9ac76c3dea5bdb4b78228b3d9b59bb97798930e2",
+      "work": {
+        "attempts_after_dedup": 517,
+        "trial_count": 517,
+        "duplicate_attempts": 20,
+        "unmatched_responses": 0
+      },
+      "alerted_pairs": {
+        "SW": 3,
+        "CUSUM": 3,
+        "TRW": 3
+      },
+      "memory": {
+        "peak_rss_bytes": 21995520,
+        "baseline_rss_bytes": 20946944,
+        "baseline_peak_rss_bytes": 20946944,
+        "peak_rss_growth_bytes": 1048576,
+        "method": "/proc/self/status (VmHWM, VmRSS)",
+        "reason": null
+      },
+      "relative_path": null,
+      "generator": {
+        "function": "generate_synthetic_pcap",
+        "packet_count": 1000,
+        "seed": 20261025,
+        "note": "Dữ liệu TỔNG HỢP, không phải PCAP lab hay PCAP công khai."
+      }
+    },
+    {
+      "input_id": "synthetic_10000pkts_seed20261025",
+      "source": "synthetic",
+      "packet_count": 10000,
+      "bytes": 700024,
+      "sha256": "ba272053831d1cf4dcf890c0a779a5803cc5dc406a6de075997d101e83423e4b",
+      "work": {
+        "attempts_after_dedup": 5137,
+        "trial_count": 5137,
+        "duplicate_attempts": 224,
+        "unmatched_responses": 0
+      },
+      "alerted_pairs": {
+        "SW": 3,
+        "CUSUM": 3,
+        "TRW": 3
+      },
+      "memory": {
+        "peak_rss_bytes": 31195136,
+        "baseline_rss_bytes": 19922944,
+        "baseline_peak_rss_bytes": 19922944,
+        "peak_rss_growth_bytes": 11272192,
+        "method": "/proc/self/status (VmHWM, VmRSS)",
+        "reason": null
+      },
+      "relative_path": null,
+      "generator": {
+        "function": "generate_synthetic_pcap",
+        "packet_count": 10000,
+        "seed": 20261025,
+        "note": "Dữ liệu TỔNG HỢP, không phải PCAP lab hay PCAP công khai."
+      }
+    },
+    {
+      "input_id": "synthetic_100000pkts_seed20261025",
+      "source": "synthetic",
+      "packet_count": 100000,
+      "bytes": 7000024,
+      "sha256": "7f4500fdac086c811b0d5fcddca74a66590f05c1d29142d10b5ed294fe70f9d2",
+      "work": {
+        "attempts_after_dedup": 51436,
+        "trial_count": 51436,
+        "duplicate_attempts": 2089,
+        "unmatched_responses": 0
+      },
+      "alerted_pairs": {
+        "SW": 6,
+        "CUSUM": 6,
+        "TRW": 6
+      },
+      "memory": {
+        "peak_rss_bytes": 131260416,
+        "baseline_rss_bytes": 20054016,
+        "baseline_peak_rss_bytes": 20054016,
+        "peak_rss_growth_bytes": 111206400,
+        "method": "/proc/self/status (VmHWM, VmRSS)",
+        "reason": null
+      },
+      "relative_path": null,
+      "generator": {
+        "function": "generate_synthetic_pcap",
+        "packet_count": 100000,
+        "seed": 20261025,
+        "note": "Dữ liệu TỔNG HỢP, không phải PCAP lab hay PCAP công khai."
+      }
+    },
+    {
+      "input_id": "lab__test_scan-closed-128p-50pps_a.pcap",
+      "source": "lab",
+      "packet_count": 264,
+      "bytes": 19342,
+      "sha256": "069ed095b0203b610d599b10fb5cbcb92a86f4226a91ec41c351678b73f67459",
+      "work": {
+        "attempts_after_dedup": 128,
+        "trial_count": 128,
+        "duplicate_attempts": 0,
+        "unmatched_responses": 0
+      },
+      "alerted_pairs": {
+        "SW": 1,
+        "CUSUM": 1,
+        "TRW": 1
+      },
+      "memory": {
+        "peak_rss_bytes": 20447232,
+        "baseline_rss_bytes": 20054016,
+        "baseline_peak_rss_bytes": 20054016,
+        "peak_rss_growth_bytes": 393216,
+        "method": "/proc/self/status (VmHWM, VmRSS)",
+        "reason": null
+      },
+      "relative_path": "data/raw/lab/test/test_scan-closed-128p-50pps_a.pcap"
+    },
+    {
+      "input_id": "lab__test_scan-filtered-128p-5pps_a.pcap",
+      "source": "lab",
+      "packet_count": 266,
+      "bytes": 20244,
+      "sha256": "e34c3410e4a31d70180e13920beeead82346b34c285f5a816dd971f3089d9a5f",
+      "work": {
+        "attempts_after_dedup": 256,
+        "trial_count": 256,
+        "duplicate_attempts": 0,
+        "unmatched_responses": 0
+      },
+      "alerted_pairs": {
+        "SW": 1,
+        "CUSUM": 1,
+        "TRW": 1
+      },
+      "memory": {
+        "peak_rss_bytes": 20578304,
+        "baseline_rss_bytes": 19922944,
+        "baseline_peak_rss_bytes": 19922944,
+        "peak_rss_growth_bytes": 655360,
+        "method": "/proc/self/status (VmHWM, VmRSS)",
+        "reason": null
+      },
+      "relative_path": "data/raw/lab/test/test_scan-filtered-128p-5pps_a.pcap"
+    },
+    {
+      "input_id": "lab__test_normal-burst_c.pcap",
+      "source": "lab",
+      "packet_count": 2086,
+      "bytes": 258810,
+      "sha256": "537a7f828b5224ac76d29df993bdef4007443e82a2c652928297a25190063e9c",
+      "work": {
+        "attempts_after_dedup": 200,
+        "trial_count": 200,
+        "duplicate_attempts": 0,
+        "unmatched_responses": 0
+      },
+      "alerted_pairs": {
+        "SW": 0,
+        "CUSUM": 0,
+        "TRW": 0
+      },
+      "memory": {
+        "peak_rss_bytes": 20709376,
+        "baseline_rss_bytes": 19922944,
+        "baseline_peak_rss_bytes": 19922944,
+        "peak_rss_growth_bytes": 786432,
+        "method": "/proc/self/status (VmHWM, VmRSS)",
+        "reason": null
+      },
+      "relative_path": "data/raw/lab/test/test_normal-burst_c.pcap"
+    }
+  ],
+  "git": {
+    "commit": "e158cc9435391d6c7ba51de7acfa50dc73606bba",
+    "working_tree_dirty": false,
+    "note": null
+  },
+  "system": {
+    "os": "Linux",
+    "os_release": "6.6.87.2-microsoft-standard-WSL2",
+    "os_version": "#1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025",
+    "machine": "x86_64",
+    "cpu_name": "Intel(R) Core(TM) i7-10870H CPU @ 2.20GHz",
+    "cpu_logical_cores": 16,
+    "ram_total_bytes": 8212635648,
+    "cpu_governor": null,
+    "load_average_at_start": [
+      0.0224609375,
+      0.009765625,
+      0.0
+    ],
+    "python_version": "3.12.14",
+    "python_implementation": "CPython",
+    "psutil_version": "7.2.2",
+    "portscan_lab_version": "0.1.0"
+  },
+  "timing": {
+    "clock": "time.perf_counter_ns",
+    "gc_policy": "Trước mỗi lần chạy (kể cả warm-up) gọi gc.collect(); trong vùng đo gc bị tắt (gc.disable()) và được bật lại trong finally nếu trước đó đang bật.",
+    "statistics_method": "median = statistics.median; Q1/Q3 = statistics.quantiles(n=4, method='inclusive'); IQR = Q3 - Q1; chỉ có 1 điểm dữ liệu thì Q1 = Q3 = giá trị đó (IQR = 0); dãy rỗng là lỗi. Throughput tính trên median, theo số gói và số byte của tệp PCAP gốc.",
+    "scope_note": "Thời gian đo KHÔNG gồm việc đọc tệp PCAP từ đĩa: tệp được đọc vào bộ nhớ một lần, ngoài vùng đo; read_parse và end_to_end đều chạy trên bytes đã có trong bộ nhớ.",
+    "stages": [
+      "read_parse",
+      "normalize",
+      "detect_sw",
+      "detect_cusum",
+      "detect_trw",
+      "detect_total",
+      "end_to_end"
+    ],
+    "measurement_order": {
+      "description": "Tuần tự: với từng đầu vào lần lượt từng công đoạn (warm-up rồi các lần đo), sau đó đo peak memory ở tiến trình con; không chạy chồng.",
+      "inputs": [
+        "synthetic_1000pkts_seed20261025",
+        "synthetic_10000pkts_seed20261025",
+        "synthetic_100000pkts_seed20261025",
+        "lab__test_scan-closed-128p-50pps_a.pcap",
+        "lab__test_scan-filtered-128p-5pps_a.pcap",
+        "lab__test_normal-burst_c.pcap"
+      ],
+      "stages": [
+        "read_parse",
+        "normalize",
+        "detect_sw",
+        "detect_cusum",
+        "detect_trw",
+        "detect_total",
+        "end_to_end"
+      ]
+    },
+    "end_to_end_options": {
+      "now": "2026-01-01T00:00:00Z",
+      "commit": "benchmark"
+    }
+  },
+  "memory_scope": "Peak RSS CẢ tiến trình con mới (gồm trình thông dịch, module đã import, byte tệp PCAP và kết quả), chỉ chạy end-to-end một lần mỗi đầu vào; peak_rss_growth_bytes = peak cuối - peak ngay sau import.",
+  "big_o_note": "Big-O không được suy ra từ benchmark này."
+}

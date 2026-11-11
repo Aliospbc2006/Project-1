@@ -1,0 +1,113 @@
+{
+  "final_context_schema_version": 1,
+  "run_id": "20261111T162301Z",
+  "original_detector_params_note": "Tham số detector là tham số minh họa, chưa tune (SW K=8, W=10 s; CUSUM bin 1 s, kappa=1, ngưỡng 8; TRW theta 0,8/0,2, P_D=0,99, P_F=0,01, timeout 3 s; xem mục chạy thử PCAP công khai trong docs/project-plan/PROJECT_PLAN.md).",
+  "purpose": "Benchmark CUỐI (P11) với tham số đã khóa ở P14; chỉ đo tốc độ/bộ nhớ, không đánh giá độ chính xác của detector.",
+  "platform": {
+    "system": "Linux",
+    "linux_required": true
+  },
+  "frozen_params": {
+    "path": "data/labels/frozen_params.json",
+    "file_sha256": "58aba7670c4e4229518b38e3a1cc38dc928ec86dfee97a44a01782cabbc38bd6",
+    "content_sha256": "a4a0826c7cf4ac9c42560317c7e1736d5997bb3f07cec80bad324ac2e8b0ac8f",
+    "frozen_at": "2026-11-03T02:15:21Z",
+    "dedup_interval_ns": 2000000000,
+    "params": {
+      "SW": {
+        "schema_version": 2,
+        "algorithm_id": "SW",
+        "threshold": 4,
+        "window_ns": 10000000000,
+        "bin_width_ns": null,
+        "kappa": null,
+        "theta_normal": null,
+        "theta_scan": null,
+        "p_detect": null,
+        "p_false_alarm": null,
+        "response_timeout_ns": null,
+        "version": "1"
+      },
+      "CUSUM": {
+        "schema_version": 2,
+        "algorithm_id": "CUSUM",
+        "threshold": 4,
+        "window_ns": null,
+        "bin_width_ns": 1000000000,
+        "kappa": 1,
+        "theta_normal": null,
+        "theta_scan": null,
+        "p_detect": null,
+        "p_false_alarm": null,
+        "response_timeout_ns": null,
+        "version": "1"
+      },
+      "TRW": {
+        "schema_version": 2,
+        "algorithm_id": "TRW",
+        "threshold": null,
+        "window_ns": null,
+        "bin_width_ns": null,
+        "kappa": null,
+        "theta_normal": 0.7,
+        "theta_scan": 0.2,
+        "p_detect": 0.99,
+        "p_false_alarm": 0.01,
+        "response_timeout_ns": 1000000000,
+        "version": "1"
+      }
+    }
+  },
+  "test_manifest": {
+    "path": "data/labels/test_manifest.json",
+    "sha256": "d3da0ab09a130a951932058e4af6ca758005dcb66953e8fea3fbd259939ae413"
+  },
+  "lab_pcaps": [
+    {
+      "run_id": "test_scan-closed-128p-50pps_a",
+      "manifest_pcap": "test/test_scan-closed-128p-50pps_a.pcap",
+      "path": "data/raw/lab/test/test_scan-closed-128p-50pps_a.pcap",
+      "bytes": 19342,
+      "sha256": "069ed095b0203b610d599b10fb5cbcb92a86f4226a91ec41c351678b73f67459",
+      "sha256_matches_manifest": true,
+      "data_origin": "lab"
+    },
+    {
+      "run_id": "test_scan-filtered-128p-5pps_a",
+      "manifest_pcap": "test/test_scan-filtered-128p-5pps_a.pcap",
+      "path": "data/raw/lab/test/test_scan-filtered-128p-5pps_a.pcap",
+      "bytes": 20244,
+      "sha256": "e34c3410e4a31d70180e13920beeead82346b34c285f5a816dd971f3089d9a5f",
+      "sha256_matches_manifest": true,
+      "data_origin": "lab"
+    },
+    {
+      "run_id": "test_normal-burst_c",
+      "manifest_pcap": "test/test_normal-burst_c.pcap",
+      "path": "data/raw/lab/test/test_normal-burst_c.pcap",
+      "bytes": 258810,
+      "sha256": "537a7f828b5224ac76d29df993bdef4007443e82a2c652928297a25190063e9c",
+      "sha256_matches_manifest": true,
+      "data_origin": "lab"
+    }
+  ],
+  "git": {
+    "commit": "e158cc9435391d6c7ba51de7acfa50dc73606bba",
+    "working_tree_dirty": false,
+    "clean_tree_required": true,
+    "note": null
+  },
+  "python_version": "3.12.14",
+  "uv_lock": {
+    "path": "uv.lock",
+    "sha256": "112381d3416d539668baa8608fb94144f5b2a7bf0fd1ef8ef8f51ca89c3c1ffd",
+    "reason": null
+  },
+  "virtualization": {
+    "source": "/proc/version",
+    "proc_version": "Linux version 6.6.87.2-microsoft-standard-WSL2 (root@439a258ad544) (gcc (GCC) 11.2.0, GNU ld (GNU Binutils) 2.37) #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025",
+    "wsl2_detected": true,
+    "note": "WSL2: Linux thật nhưng chạy ảo hóa Hyper-V trên Windows; số đo bị ảnh hưởng bởi host Windows/CPU dùng chung",
+    "reason": null
+  }
+}
