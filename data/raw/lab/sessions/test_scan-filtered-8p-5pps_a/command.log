@@ -1,0 +1,18 @@
+# run_id: test_scan-filtered-8p-5pps_a
+# lệnh: sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 9000-9007 192.168.56.20
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-11-11 09:04 -0500
+Nmap scan report for 192.168.56.20
+Host is up (0.00069s latency).
+
+PORT     STATE    SERVICE
+9000/tcp filtered cslistener
+9001/tcp filtered tor-orport
+9002/tcp filtered dynamid
+9003/tcp filtered unknown
+9004/tcp filtered unknown
+9005/tcp filtered golem
+9006/tcp filtered unknown
+9007/tcp filtered ogs-client
+MAC Address: 08:00:27:5A:3D:86 (Oracle VirtualBox virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 3.31 seconds

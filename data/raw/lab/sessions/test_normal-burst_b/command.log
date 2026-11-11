@@ -1,0 +1,3 @@
+# run_id: test_normal-burst_b
+# lệnh: Kịch bản normal-burst: 200 kết nối curl nhanh tới cổng 80 và 8080 (xen kẽ), chạy 10 kết nối song song mỗi lượt. rate_pps=20 chỉ là ƯỚC TÍNH (200 kết nối trong khoảng 10 giây).
+Tổng kết: 200 kết nối cần thành công, 0 thất bại.

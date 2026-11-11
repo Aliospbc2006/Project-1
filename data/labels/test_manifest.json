@@ -1,0 +1,1385 @@
+{
+  "schema": "portscan-manifest-1",
+  "set_name": "test",
+  "created_at": "2026-11-11T15:28:57Z",
+  "label_source": "Nhãn lấy từ kịch bản và log phiên do người chạy ghi lại (scanner.json, target.json, command.log do scanner_session.sh/target_capture.sh sinh ra), KHÔNG lấy từ output của detector. Mỗi run chỉ có nhãn cho cặp 192.168.56.10 -> 192.168.56.20. Cặp nguồn nhiễu như 192.168.56.1 chỉ là UDP SSDP, không có SYN nên không có nhãn.",
+  "runs": [
+    {
+      "run_id": "test_normal-burst_a",
+      "pcap": "test/test_normal-burst_a.pcap",
+      "sha256": "7f2c2f36cc360584a775990893ebd776db5e39950983fb70106b4a4c184c6bf2",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:53:52Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 20,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794408825891082000,
+          "end_ns": 1794408853323637001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-burst: 200 kết nối curl nhanh tới cổng 80 và 8080 (xen kẽ), chạy 10 kết nối song song mỗi lượt. rate_pps=20 chỉ là ƯỚC TÍNH (200 kết nối trong khoảng 10 giây).",
+            "Mốc scan_start của scanner: 2026-11-11T14:53:52.069762024Z (1794408832069762024 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:53:53.293213714Z (1794408833293213714 ns)",
+            "sha256 command.log: 6221c3dd4594a9778046a16718401b72be68e56289410f3b51c0f9aa7ac157a4",
+            "sha256 PCAP: 7f2c2f36cc360584a775990893ebd776db5e39950983fb70106b4a4c184c6bf2",
+            "Độ lệch chrony: scanner 0.001159259 giây, target 0.009464319 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-burst_b",
+      "pcap": "test/test_normal-burst_b.pcap",
+      "sha256": "0f70c0291008bb63061d0cf78778aecaf771f0f7e866d2c323dd58292ee17c71",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:22:25Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 20,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794406939703061000,
+          "end_ns": 1794406966847902001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-burst: 200 kết nối curl nhanh tới cổng 80 và 8080 (xen kẽ), chạy 10 kết nối song song mỗi lượt. rate_pps=20 chỉ là ƯỚC TÍNH (200 kết nối trong khoảng 10 giây).",
+            "Mốc scan_start của scanner: 2026-11-11T14:22:25.715770931Z (1794406945715770931 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:22:26.806952352Z (1794406946806952352 ns)",
+            "sha256 command.log: 2ee007965d452a8856051af065ecec59d4f4f43b4cc5b558dad13128f6e2a72d",
+            "sha256 PCAP: 0f70c0291008bb63061d0cf78778aecaf771f0f7e866d2c323dd58292ee17c71",
+            "Độ lệch chrony: scanner 0.008191024 giây, target 0.002757137 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-burst_c",
+      "pcap": "test/test_normal-burst_c.pcap",
+      "sha256": "537a7f828b5224ac76d29df993bdef4007443e82a2c652928297a25190063e9c",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:32:03Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 20,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794407517065100000,
+          "end_ns": 1794407544282687001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-burst: 200 kết nối curl nhanh tới cổng 80 và 8080 (xen kẽ), chạy 10 kết nối song song mỗi lượt. rate_pps=20 chỉ là ƯỚC TÍNH (200 kết nối trong khoảng 10 giây).",
+            "Mốc scan_start của scanner: 2026-11-11T14:32:03.188670918Z (1794407523188670918 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:32:04.236285480Z (1794407524236285480 ns)",
+            "sha256 command.log: 9928ed2c782ef48fd577b0ecd1e82eb3fbecae087315beeaccee21dc90c85508",
+            "sha256 PCAP: 537a7f828b5224ac76d29df993bdef4007443e82a2c652928297a25190063e9c",
+            "Độ lệch chrony: scanner 0.000628946 giây, target 0.000004095 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-multi-fast_a",
+      "pcap": "test/test_normal-multi-fast_a.pcap",
+      "sha256": "22c7c25fd9851ebd03e9d4fc08b6b7b17535c3ad63d2fa4ba06cb73b96df039a",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:59:34Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 12,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794409168250764000,
+          "end_ns": 1794409194769415001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-multi-fast: cùng 12 dịch vụ đang mở như normal-multi-slow (cổng 22 bằng bash /dev/tcp, 11 cổng http bằng curl) nhưng cả 12 kết nối chạy SONG SONG gần như đồng thời (nền rồi wait), một lượt duy nhất. Mọi cổng đều mở và kết nối thành công. rate_pps=12 và thời lượng chỉ là ƯỚC TÍNH (12 kết nối trong khoảng 1 giây). Nhãn normal vì ý định của kịch bản là một client mở cùng lúc nhiều dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.",
+            "Mốc scan_start của scanner: 2026-11-11T14:59:34.627657431Z (1794409174627657431 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:59:34.715586164Z (1794409174715586164 ns)",
+            "sha256 command.log: de34fb581e7080a4e09c2f6320234c7e4e571ae25b4838e37d829eb871924f89",
+            "sha256 PCAP: 22c7c25fd9851ebd03e9d4fc08b6b7b17535c3ad63d2fa4ba06cb73b96df039a",
+            "Độ lệch chrony: scanner 0.000259285 giây, target 0.009802206 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-multi-fast_b",
+      "pcap": "test/test_normal-multi-fast_b.pcap",
+      "sha256": "03ffdcb2fac8e27e55c27741ff28bcd5e8a36b48a75e33ff6edd0c4dcff55701",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:03:44Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 12,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794405814921954000,
+          "end_ns": 1794405844963328001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-multi-fast: cùng 12 dịch vụ đang mở như normal-multi-slow (cổng 22 bằng bash /dev/tcp, 11 cổng http bằng curl) nhưng cả 12 kết nối chạy SONG SONG gần như đồng thời (nền rồi wait), một lượt duy nhất. Mọi cổng đều mở và kết nối thành công. rate_pps=12 và thời lượng chỉ là ƯỚC TÍNH (12 kết nối trong khoảng 1 giây). Nhãn normal vì ý định của kịch bản là một client mở cùng lúc nhiều dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.",
+            "Mốc scan_start của scanner: 2026-11-11T14:03:44.705152208Z (1794405824705152208 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:03:44.917727007Z (1794405824917727007 ns)",
+            "sha256 command.log: c305adbaeff913ba3612a5c832b6a90a7fa0be0d009281afa0a80384b94b0f05",
+            "sha256 PCAP: 03ffdcb2fac8e27e55c27741ff28bcd5e8a36b48a75e33ff6edd0c4dcff55701",
+            "Độ lệch chrony: scanner 0.000522396 giây, target 0.000360402 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-multi-fast_c",
+      "pcap": "test/test_normal-multi-fast_c.pcap",
+      "sha256": "3a00107f0b6759a405e67626c874e2b21942ff8cb9d9f141c11f7b607860b74e",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:31:31Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 12,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794407485832932000,
+          "end_ns": 1794407512039017001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-multi-fast: cùng 12 dịch vụ đang mở như normal-multi-slow (cổng 22 bằng bash /dev/tcp, 11 cổng http bằng curl) nhưng cả 12 kết nối chạy SONG SONG gần như đồng thời (nền rồi wait), một lượt duy nhất. Mọi cổng đều mở và kết nối thành công. rate_pps=12 và thời lượng chỉ là ƯỚC TÍNH (12 kết nối trong khoảng 1 giây). Nhãn normal vì ý định của kịch bản là một client mở cùng lúc nhiều dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.",
+            "Mốc scan_start của scanner: 2026-11-11T14:31:31.936002761Z (1794407491936002761 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:31:32.007096013Z (1794407492007096013 ns)",
+            "sha256 command.log: 628ffe638c501cd901427f4b7eed38b877c3c6d8b822373bddcd058473e3c0f9",
+            "sha256 PCAP: 3a00107f0b6759a405e67626c874e2b21942ff8cb9d9f141c11f7b607860b74e",
+            "Độ lệch chrony: scanner 0.004904867 giây, target 0.015432106 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-multi-slow_a",
+      "pcap": "test/test_normal-multi-slow_a.pcap",
+      "sha256": "c809535bbd18a1c0943d31ab8ba4f3087fc29a24e62720ec6711e2ed743ed8e1",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:56:38Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 1,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794408992094545000,
+          "end_ns": 1794409030517008001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-multi-slow: một client hợp lệ lần lượt kết nối MỘT lần tới mỗi trong 12 dịch vụ đang mở (cổng 22 bằng bash /dev/tcp, 11 cổng http 80, 8080, 8081-8089 bằng curl), cách nhau khoảng 1 giây, một lượt duy nhất khoảng 12 giây. Mọi cổng đều mở và kết nối thành công. rate_pps=1 và thời lượng chỉ là ƯỚC TÍNH. Nhãn normal vì ý định của kịch bản là một client dùng dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.",
+            "Mốc scan_start của scanner: 2026-11-11T14:56:38.152587602Z (1794408998152587602 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:56:50.433504155Z (1794409010433504155 ns)",
+            "sha256 command.log: e25fcee2aaf737a81df919faaa66f71e68371fdba5503f229b90cb17260afc9d",
+            "sha256 PCAP: c809535bbd18a1c0943d31ab8ba4f3087fc29a24e62720ec6711e2ed743ed8e1",
+            "Độ lệch chrony: scanner 0.000467675 giây, target 0.014213374 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-multi-slow_b",
+      "pcap": "test/test_normal-multi-slow_b.pcap",
+      "sha256": "27aebbdf44c20382b649aeadc2be52e9cd0a75fc45f06d5702201418e8385a23",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:04:16Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 1,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794405856078516230,
+          "end_ns": 1794405888349784001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-multi-slow: một client hợp lệ lần lượt kết nối MỘT lần tới mỗi trong 12 dịch vụ đang mở (cổng 22 bằng bash /dev/tcp, 11 cổng http 80, 8080, 8081-8089 bằng curl), cách nhau khoảng 1 giây, một lượt duy nhất khoảng 12 giây. Mọi cổng đều mở và kết nối thành công. rate_pps=1 và thời lượng chỉ là ƯỚC TÍNH. Nhãn normal vì ý định của kịch bản là một client dùng dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.",
+            "Mốc scan_start của scanner: 2026-11-11T14:04:16.078516230Z (1794405856078516230 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:04:28.306364803Z (1794405868306364803 ns)",
+            "sha256 command.log: a33f0bd04aee12909283fe43253234b317e633db46efb2d94b39ca60fe746b71",
+            "sha256 PCAP: 27aebbdf44c20382b649aeadc2be52e9cd0a75fc45f06d5702201418e8385a23",
+            "Độ lệch chrony: scanner 0.000117699 giây, target 0.000345353 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-multi-slow_c",
+      "pcap": "test/test_normal-multi-slow_c.pcap",
+      "sha256": "d833f6d554e7e99583e4db5372522dc993df09f9e6a8e36548e14b1d83bdb08c",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:33:08Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 12,
+        "rate_pps": 1,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794407582089023000,
+          "end_ns": 1794407620364610001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-multi-slow: một client hợp lệ lần lượt kết nối MỘT lần tới mỗi trong 12 dịch vụ đang mở (cổng 22 bằng bash /dev/tcp, 11 cổng http 80, 8080, 8081-8089 bằng curl), cách nhau khoảng 1 giây, một lượt duy nhất khoảng 12 giây. Mọi cổng đều mở và kết nối thành công. rate_pps=1 và thời lượng chỉ là ƯỚC TÍNH. Nhãn normal vì ý định của kịch bản là một client dùng dịch vụ hợp lệ, không dò cổng và không tinh chỉnh theo kết quả detector.",
+            "Mốc scan_start của scanner: 2026-11-11T14:33:08.032414552Z (1794407588032414552 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:33:20.313098357Z (1794407600313098357 ns)",
+            "sha256 command.log: d5e6b161e61233e896632e91bfa666e68d3217bf012dc4f35133ff6d3e01b889",
+            "sha256 PCAP: d833f6d554e7e99583e4db5372522dc993df09f9e6a8e36548e14b1d83bdb08c",
+            "Độ lệch chrony: scanner 0.005154063 giây, target 0.002932255 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-retry-closed_a",
+      "pcap": "test/test_normal-retry-closed_a.pcap",
+      "sha256": "7bb3b6e65b5596ccf580bba199198c49f047d4bfc8670860b6f6b36f9fa90c7e",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:51:40Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 1,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794408694153736000,
+          "end_ns": 1794408750438329001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-retry-closed: dịch vụ ứng dụng ở cổng 20000 đã sập; client thử lại ĐÚNG MỘT cổng đóng cố định 20000, 15 lần cách nhau khoảng 2 giây, xen với tải trang web cổng 80 (15 lần). Nhãn normal vì đây là một client ứng dụng thử lại cùng một cổng chứ không dò nhiều cổng để tìm dịch vụ. Đây là lưu lượng bình thường dễ: thử lại một dịch vụ đã sập, chỉ chạm hai cổng khác nhau (80 và 20000), không phải một bài toán khó cho detector nào.",
+            "Mốc scan_start của scanner: 2026-11-11T14:51:40.034764203Z (1794408700034764203 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:52:10.414917466Z (1794408730414917466 ns)",
+            "sha256 command.log: 3c748fd3264ad2d79461f829fe5464604c2e42118a500c0a30473304ff0c7f9f",
+            "sha256 PCAP: 7bb3b6e65b5596ccf580bba199198c49f047d4bfc8670860b6f6b36f9fa90c7e",
+            "Độ lệch chrony: scanner 0.019989358 giây, target 0.004727623 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-retry-closed_b",
+      "pcap": "test/test_normal-retry-closed_b.pcap",
+      "sha256": "66616773074f2c9384c9666f4160d19eb9db824f173f633cad281d0dad2b8609",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:20:01Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 1,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794406795569026000,
+          "end_ns": 1794406852049190001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-retry-closed: dịch vụ ứng dụng ở cổng 20000 đã sập; client thử lại ĐÚNG MỘT cổng đóng cố định 20000, 15 lần cách nhau khoảng 2 giây, xen với tải trang web cổng 80 (15 lần). Nhãn normal vì đây là một client ứng dụng thử lại cùng một cổng chứ không dò nhiều cổng để tìm dịch vụ. Đây là lưu lượng bình thường dễ: thử lại một dịch vụ đã sập, chỉ chạm hai cổng khác nhau (80 và 20000), không phải một bài toán khó cho detector nào.",
+            "Mốc scan_start của scanner: 2026-11-11T14:20:01.588103563Z (1794406801588103563 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:20:31.997718660Z (1794406831997718660 ns)",
+            "sha256 command.log: 01a52ffc137993d07c3f0e2dcc2b3f502f0297e0cea9ff2ed9f5871dd1d67b9b",
+            "sha256 PCAP: 66616773074f2c9384c9666f4160d19eb9db824f173f633cad281d0dad2b8609",
+            "Độ lệch chrony: scanner 0.000299699 giây, target 0.000006530 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-retry-closed_c",
+      "pcap": "test/test_normal-retry-closed_c.pcap",
+      "sha256": "354bdff0333208b07d17daa2b17e8842658420be3038931ae8ce939ca7351d86",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:09:31Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 1,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794406171132301209,
+          "end_ns": 1794406221588963001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-retry-closed: dịch vụ ứng dụng ở cổng 20000 đã sập; client thử lại ĐÚNG MỘT cổng đóng cố định 20000, 15 lần cách nhau khoảng 2 giây, xen với tải trang web cổng 80 (15 lần). Nhãn normal vì đây là một client ứng dụng thử lại cùng một cổng chứ không dò nhiều cổng để tìm dịch vụ. Đây là lưu lượng bình thường dễ: thử lại một dịch vụ đã sập, chỉ chạm hai cổng khác nhau (80 và 20000), không phải một bài toán khó cho detector nào.",
+            "Mốc scan_start của scanner: 2026-11-11T14:09:31.132301209Z (1794406171132301209 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:10:01.532560708Z (1794406201532560708 ns)",
+            "sha256 command.log: e81c1238a4d5a57a9fcd54f3305d0d66e7290ca37f9a993a9b93bb0f5929d983",
+            "sha256 PCAP: 354bdff0333208b07d17daa2b17e8842658420be3038931ae8ce939ca7351d86",
+            "Độ lệch chrony: scanner 0.000653686 giây, target 0.000694003 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-services_a",
+      "pcap": "test/test_normal-services_a.pcap",
+      "sha256": "8e9ff8a6bce4902e8bdf8cc915fd0c2a5f890861b223a9bfa24be731ba3a4e0e",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:27:55Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 3,
+        "rate_pps": 1,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794407275574674606,
+          "end_ns": 1794407355635073001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-services: luân phiên kết nối 22 (bash /dev/tcp), 80 và 8080 (curl) mỗi giây một kết nối trong 60 giây.",
+            "Mốc scan_start của scanner: 2026-11-11T14:27:55.574674606Z (1794407275574674606 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:28:55.585381280Z (1794407335585381280 ns)",
+            "sha256 command.log: 7905b32f58895b105b8e795df892392cdab828c99234beac1b25062902aa1445",
+            "sha256 PCAP: 8e9ff8a6bce4902e8bdf8cc915fd0c2a5f890861b223a9bfa24be731ba3a4e0e",
+            "Độ lệch chrony: scanner 0.000315810 giây, target 0.002648054 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-services_b",
+      "pcap": "test/test_normal-services_b.pcap",
+      "sha256": "71f61b4c7830d5886e188beda13528ad09008e1866146b1cb9aa31b741427597",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:07:24Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 3,
+        "rate_pps": 1,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794406038408882000,
+          "end_ns": 1794406124658295001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-services: luân phiên kết nối 22 (bash /dev/tcp), 80 và 8080 (curl) mỗi giây một kết nối trong 60 giây.",
+            "Mốc scan_start của scanner: 2026-11-11T14:07:24.560304866Z (1794406044560304866 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:08:24.605326771Z (1794406104605326771 ns)",
+            "sha256 command.log: 2ca60afb963260245204d29193377f5d2f73bc2be399d06b129aa4f398cca4bf",
+            "sha256 PCAP: 71f61b4c7830d5886e188beda13528ad09008e1866146b1cb9aa31b741427597",
+            "Độ lệch chrony: scanner 0.000142024 giây, target 0.000173762 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-services_c",
+      "pcap": "test/test_normal-services_c.pcap",
+      "sha256": "0803ee2d9d317e3e6c9ddeb421d6709d4010bbb6fca936615a8e9e67cbb0bd7a",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:50:09Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 3,
+        "rate_pps": 1,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794408603121259000,
+          "end_ns": 1794408689035492001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-services: luân phiên kết nối 22 (bash /dev/tcp), 80 và 8080 (curl) mỗi giây một kết nối trong 60 giây.",
+            "Mốc scan_start của scanner: 2026-11-11T14:50:09.158610261Z (1794408609158610261 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:51:09.073666523Z (1794408669073666523 ns)",
+            "sha256 command.log: 7b52a7b36258b689a494364115663b179723e30bb8a07ac7aa2d4ea8a90062e1",
+            "sha256 PCAP: 0803ee2d9d317e3e6c9ddeb421d6709d4010bbb6fca936615a8e9e67cbb0bd7a",
+            "Độ lệch chrony: scanner 0.015814491 giây, target 0.001798694 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-web_a",
+      "pcap": "test/test_normal-web_a.pcap",
+      "sha256": "fdc874f5e6dce6dd018bcd31c2dce89d4dd52e8a5890d002de6d4862889457da",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:30:00Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 2,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794407394954213000,
+          "end_ns": 1794407480774341001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-web: lặp curl -sS -o /dev/null --interface 192.168.56.10 http://192.168.56.20:80/ và :8080/ trong 60 giây, khoảng 2 kết nối/giây (tải trang web thông thường).",
+            "Mốc scan_start của scanner: 2026-11-11T14:30:00.931515139Z (1794407400931515139 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:31:00.744142755Z (1794407460744142755 ns)",
+            "sha256 command.log: ebb4f665dca8ae16609b12880bd07ec2847eb596a3533d3e6ab90599ab70180e",
+            "sha256 PCAP: fdc874f5e6dce6dd018bcd31c2dce89d4dd52e8a5890d002de6d4862889457da",
+            "Độ lệch chrony: scanner 0.004420669 giây, target 0.007531606 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-web_b",
+      "pcap": "test/test_normal-web_b.pcap",
+      "sha256": "dcb0e5debcd09b77b2a1553333afc860130b7a6d2c45e435be4d002a200713b3",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:22:59Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 2,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794406979008434652,
+          "end_ns": 1794407059965151001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-web: lặp curl -sS -o /dev/null --interface 192.168.56.10 http://192.168.56.20:80/ và :8080/ trong 60 giây, khoảng 2 kết nối/giây (tải trang web thông thường).",
+            "Mốc scan_start của scanner: 2026-11-11T14:22:59.008434652Z (1794406979008434652 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:23:59.923155811Z (1794407039923155811 ns)",
+            "sha256 command.log: aec668b8f71b8698a0b73e0b2f82867c27859af3073266d4867f403b33ff0e78",
+            "sha256 PCAP: dcb0e5debcd09b77b2a1553333afc860130b7a6d2c45e435be4d002a200713b3",
+            "Độ lệch chrony: scanner 0.006452607 giây, target 0.002105872 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_normal-web_c",
+      "pcap": "test/test_normal-web_c.pcap",
+      "sha256": "ef8f252efe5bd40edc364a51b34c44616320dcf351e970a6e52e7ee2de4afad5",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:00:49Z",
+      "scenario": {
+        "kind": "normal",
+        "ports": 2,
+        "rate_pps": 2,
+        "port_state": "open"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "normal",
+          "start_ns": 1794405649777391542,
+          "end_ns": 1794405729849480001,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): Kịch bản normal-web: lặp curl -sS -o /dev/null --interface 192.168.56.10 http://192.168.56.20:80/ và :8080/ trong 60 giây, khoảng 2 kết nối/giây (tải trang web thông thường).",
+            "Mốc scan_start của scanner: 2026-11-11T14:00:49.777391542Z (1794405649777391542 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:01:49.780095369Z (1794405709780095369 ns)",
+            "sha256 command.log: 0137a08cc2b92342b5b140770b0e78a655efabfb84b2a3a66f35f58c83ba363f",
+            "sha256 PCAP: ef8f252efe5bd40edc364a51b34c44616320dcf351e970a6e52e7ee2de4afad5",
+            "Độ lệch chrony: scanner 0.000996095 giây, target 0.000525082 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-128p-0.5pps_a",
+      "pcap": "test/test_scan-closed-128p-0.5pps_a.pcap",
+      "sha256": "10f8dd1176a3a7b763a36c9c394f4be2a663dcdb62034c28e2f49c1914aa7dbf",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:33:52Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 0.5,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794407632629894011,
+          "end_ns": 1794407931095216001,
+          "scan_start_ns": 1794407632629894011,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 20000-20127 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:33:52.629894011Z (1794407632629894011 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:38:31.063173226Z (1794407911063173226 ns)",
+            "sha256 command.log: ac7feb521e28733ae930bd54521be67d5e6cff2dde44229f4081cd02f914acc1",
+            "sha256 PCAP: 10f8dd1176a3a7b763a36c9c394f4be2a663dcdb62034c28e2f49c1914aa7dbf",
+            "Độ lệch chrony: scanner 0.002928000 giây, target 0.004039713 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-128p-50pps_a",
+      "pcap": "test/test_scan-closed-128p-50pps_a.pcap",
+      "sha256": "069ed095b0203b610d599b10fb5cbcb92a86f4226a91ec41c351678b73f67459",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:56:04Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 50,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794408958034666000,
+          "end_ns": 1794408986958712001,
+          "scan_start_ns": 1794408964125964839,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 20000-20127 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:56:04.125964839Z (1794408964125964839 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:56:06.874589730Z (1794408966874589730 ns)",
+            "sha256 command.log: f2356cfa5fc2382b90afd0dc56b76b4181f045ecd3b61adc35661acfac125c3e",
+            "sha256 PCAP: 069ed095b0203b610d599b10fb5cbcb92a86f4226a91ec41c351678b73f67459",
+            "Độ lệch chrony: scanner 0.000517826 giây, target 0.000368223 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-128p-5pps_a",
+      "pcap": "test/test_scan-closed-128p-5pps_a.pcap",
+      "sha256": "154a2b94728eb2409fa76a2c7f6ee76309c94d4e8f82af489c097edcceda8eb6",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:49:12Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 5,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794408546185256000,
+          "end_ns": 1794408598038282001,
+          "scan_start_ns": 1794408552496615694,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 20000-20127 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:49:12.496615694Z (1794408552496615694 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:49:38.065927572Z (1794408578065927572 ns)",
+            "sha256 command.log: 0c2a6f9e84feb885fdbd9b29cf9358305309cda805bbb3b5d8eb58ee520e9235",
+            "sha256 PCAP: 154a2b94728eb2409fa76a2c7f6ee76309c94d4e8f82af489c097edcceda8eb6",
+            "Độ lệch chrony: scanner 0.004645164 giây, target 0.015666211 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-32p-0.5pps_a",
+      "pcap": "test/test_scan-closed-32p-0.5pps_a.pcap",
+      "sha256": "ef6c2d6ac24a936b001182a9d57631a1e2d81c1c169caa42b0fdc9740578adf7",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:54:24Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 0.5,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794408858407208000,
+          "end_ns": 1794408952975286001,
+          "scan_start_ns": 1794408864684736171,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 20000-20031 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:54:24.684736171Z (1794408864684736171 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:55:32.906531876Z (1794408932906531876 ns)",
+            "sha256 command.log: 96e3329ae82b4e76afd9335f2a9c1b4e5797a79aff101446edc4dd7a33cbda83",
+            "sha256 PCAP: ef6c2d6ac24a936b001182a9d57631a1e2d81c1c169caa42b0fdc9740578adf7",
+            "Độ lệch chrony: scanner 0.001011254 giây, target 0.007057217 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-32p-50pps_a",
+      "pcap": "test/test_scan-closed-32p-50pps_a.pcap",
+      "sha256": "58e3e9b97af5063cf40066dbbe6253cb3e04f9f20968142311bac3137ec35d6b",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T15:01:29Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 50,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794409289524504717,
+          "end_ns": 1794409310410458001,
+          "scan_start_ns": 1794409289524504717,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 20000-20031 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T15:01:29.524504717Z (1794409289524504717 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T15:01:30.366792643Z (1794409290366792643 ns)",
+            "sha256 command.log: 76de13e464c38a4a00491ecf9846d97ab55406d77f4de9a95ffcc8a1a4800cdf",
+            "sha256 PCAP: 58e3e9b97af5063cf40066dbbe6253cb3e04f9f20968142311bac3137ec35d6b",
+            "Độ lệch chrony: scanner 0.000063111 giây, target 0.000013607 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-32p-5pps_a",
+      "pcap": "test/test_scan-closed-32p-5pps_a.pcap",
+      "sha256": "5018ce254804a78c79f08288122e1e957adf44dd34e5bdb34e7278f115b7011a",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:18:05Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 5,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794406685520629772,
+          "end_ns": 1794406714029560001,
+          "scan_start_ns": 1794406685520629772,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 20000-20031 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:18:05.520629772Z (1794406685520629772 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:18:11.984925759Z (1794406691984925759 ns)",
+            "sha256 command.log: dd00fbb99c143ba328595710ab547a3c9c172c4be34b37a21947de9ba21e76a5",
+            "sha256 PCAP: 5018ce254804a78c79f08288122e1e957adf44dd34e5bdb34e7278f115b7011a",
+            "Độ lệch chrony: scanner 0.000411713 giây, target 0.000194249 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-8p-0.5pps_a",
+      "pcap": "test/test_scan-closed-8p-0.5pps_a.pcap",
+      "sha256": "35fbdb09fb2e94b50caa9fd9244e47ebca47cb5d59bab46912e5770389bf4ba7",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:19:16Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 0.5,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794406756178889023,
+          "end_ns": 1794406790436976001,
+          "scan_start_ns": 1794406756178889023,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 20000-20007 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:19:16.178889023Z (1794406756178889023 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:19:30.394168248Z (1794406770394168248 ns)",
+            "sha256 command.log: c1e13497840126dd63256b7bfe90ea7284422ffc71a0395b1b714e6d71f700ff",
+            "sha256 PCAP: 35fbdb09fb2e94b50caa9fd9244e47ebca47cb5d59bab46912e5770389bf4ba7",
+            "Độ lệch chrony: scanner 0.000318688 giây, target 0.000187194 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-8p-50pps_a",
+      "pcap": "test/test_scan-closed-8p-50pps_a.pcap",
+      "sha256": "60d7c8c17d14baacef7930e131916f0a6e22d6f1c2a5e61964d0331ea62f5253",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:05:35Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 50,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794405935098209738,
+          "end_ns": 1794405955430566001,
+          "scan_start_ns": 1794405935098209738,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 20000-20007 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:05:35.098209738Z (1794405935098209738 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:05:35.389063293Z (1794405935389063293 ns)",
+            "sha256 command.log: 97ef77e7a152d3780322b75de6c87d4cc58d19e268b1b7bcae1bcaeaf43deafd",
+            "sha256 PCAP: 60d7c8c17d14baacef7930e131916f0a6e22d6f1c2a5e61964d0331ea62f5253",
+            "Độ lệch chrony: scanner 0.000164556 giây, target 0.000700255 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-closed-8p-5pps_a",
+      "pcap": "test/test_scan-closed-8p-5pps_a.pcap",
+      "sha256": "bff2f0c88ba1f5afe5f7a9860cbfd3e26a80653af078ea1f2d11d0ebbb8b5e8f",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:18:43Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 5,
+        "port_state": "closed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794406723439917749,
+          "end_ns": 1794406745107076001,
+          "scan_start_ns": 1794406723439917749,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 20000-20007 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:18:43.439917749Z (1794406723439917749 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:18:45.068293183Z (1794406725068293183 ns)",
+            "sha256 command.log: 88826fd7c6d08784b8bd28f4b2e2cebf6e909f1c447e3645147788b077360831",
+            "sha256 PCAP: bff2f0c88ba1f5afe5f7a9860cbfd3e26a80653af078ea1f2d11d0ebbb8b5e8f",
+            "Độ lệch chrony: scanner 0.000376902 giây, target 0.000190305 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-128p-0.5pps_a",
+      "pcap": "test/test_scan-filtered-128p-0.5pps_a.pcap",
+      "sha256": "255a1ff1309501d570f78a70f2620d65d85f1413edcc5f15571f22a27e88237c",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:39:02Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 0.5,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794407936137303000,
+          "end_ns": 1794408474650600001,
+          "scan_start_ns": 1794407942409716816,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 9000-9127 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:39:02.409716816Z (1794407942409716816 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:47:34.608408314Z (1794408454608408314 ns)",
+            "sha256 command.log: 8e583fc658256d369e7ce1a2474784a35746a6cf0185c15018f4da821a3f6fef",
+            "sha256 PCAP: 255a1ff1309501d570f78a70f2620d65d85f1413edcc5f15571f22a27e88237c",
+            "Độ lệch chrony: scanner 0.005539295 giây, target 0.025290091 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-128p-50pps_a",
+      "pcap": "test/test_scan-filtered-128p-50pps_a.pcap",
+      "sha256": "644dc1406e1fce02b44037c409e3a2d9a5cc4a7e3599111dd230d4c726fb2829",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:06:06Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 50,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794405966890566375,
+          "end_ns": 1794405995021630001,
+          "scan_start_ns": 1794405966890566375,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 9000-9127 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:06:06.890566375Z (1794405966890566375 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:06:12.431424099Z (1794405972431424099 ns)",
+            "sha256 command.log: 959e46b4b7143562b1c953b295d619f93b7fa1f0c09c74483e8daf5f199b54ed",
+            "sha256 PCAP: 644dc1406e1fce02b44037c409e3a2d9a5cc4a7e3599111dd230d4c726fb2829",
+            "Độ lệch chrony: scanner 0.000158032 giây, target 0.000673407 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-128p-5pps_a",
+      "pcap": "test/test_scan-filtered-128p-5pps_a.pcap",
+      "sha256": "e34c3410e4a31d70180e13920beeead82346b34c285f5a816dd971f3089d9a5f",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:21:03Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 5,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794406857274419000,
+          "end_ns": 1794406934590653001,
+          "scan_start_ns": 1794406863196654081,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 9000-9127 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:21:03.196654081Z (1794406863196654081 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:21:54.558763730Z (1794406914558763730 ns)",
+            "sha256 command.log: b13385afff57a3575c708f07fcd266cca1839148baa56b31f46b33c55aa903d1",
+            "sha256 PCAP: e34c3410e4a31d70180e13920beeead82346b34c285f5a816dd971f3089d9a5f",
+            "Độ lệch chrony: scanner 0.008433868 giây, target 0.000006524 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-32p-0.5pps_a",
+      "pcap": "test/test_scan-filtered-32p-0.5pps_a.pcap",
+      "sha256": "d5b5f52d956ac402cb4e55bf334cbae959446e55694277019290330a7ab47142",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:24:31Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 0.5,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794407065145765000,
+          "end_ns": 1794407219264619001,
+          "scan_start_ns": 1794407071032001551,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 9000-9031 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:24:31.032001551Z (1794407071032001551 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:26:39.210955085Z (1794407199210955085 ns)",
+            "sha256 command.log: 5bfa60614ee9e0d052c9e62bf56c9674f7e42372d03ac656217291f30e8a6720",
+            "sha256 PCAP: d5b5f52d956ac402cb4e55bf334cbae959446e55694277019290330a7ab47142",
+            "Độ lệch chrony: scanner 0.006455142 giây, target 0.002242991 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-32p-50pps_a",
+      "pcap": "test/test_scan-filtered-32p-50pps_a.pcap",
+      "sha256": "4310b57093a3a664c041a7fd7e890c0a490505dce80fc87a65c8261f40a752ec",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:29:27Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 50,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794407367742450578,
+          "end_ns": 1794407389839533001,
+          "scan_start_ns": 1794407367742450578,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 9000-9031 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:29:27.742450578Z (1794407367742450578 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:29:29.792119958Z (1794407369792119958 ns)",
+            "sha256 command.log: aa4c038266df506b7a154da41d58eb77f55f41f794f5c44d271873618514de25",
+            "sha256 PCAP: 4310b57093a3a664c041a7fd7e890c0a490505dce80fc87a65c8261f40a752ec",
+            "Độ lệch chrony: scanner 0.001309570 giây, target 0.008897342 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-32p-5pps_a",
+      "pcap": "test/test_scan-filtered-32p-5pps_a.pcap",
+      "sha256": "f4958157c287a14a3ec5aed75e52750867dbf2c086cc9d7faaeaf6fa301b45ec",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:27:10Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 5,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794407224456926000,
+          "end_ns": 1794407263518697001,
+          "scan_start_ns": 1794407230457463434,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 9000-9031 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:27:10.457463434Z (1794407230457463434 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:27:23.450452905Z (1794407243450452905 ns)",
+            "sha256 command.log: 406ebde076ff14eeba14988aac218680e637ecb27af126c8e98a2a396cffcffc",
+            "sha256 PCAP: f4958157c287a14a3ec5aed75e52750867dbf2c086cc9d7faaeaf6fa301b45ec",
+            "Độ lệch chrony: scanner 0.000499010 giây, target 0.003342490 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-8p-0.5pps_a",
+      "pcap": "test/test_scan-filtered-8p-0.5pps_a.pcap",
+      "sha256": "0b2fc5784f61108f847b0b050da5fc9bab388dc3e1a90d7567ef37818f1ae16c",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:02:37Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 0.5,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794405754015853000,
+          "end_ns": 1794405809845912001,
+          "scan_start_ns": 1794405757577001270,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 9000-9007 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:02:37.577001270Z (1794405757577001270 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:03:09.792728653Z (1794405789792728653 ns)",
+            "sha256 command.log: af87b957dc69ff40abf19abf0f323fca52e112aa930c1a37922dac9157e019a5",
+            "sha256 PCAP: 0b2fc5784f61108f847b0b050da5fc9bab388dc3e1a90d7567ef37818f1ae16c",
+            "Độ lệch chrony: scanner 0.000272835 giây, target 0.000270896 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-8p-50pps_a",
+      "pcap": "test/test_scan-filtered-8p-50pps_a.pcap",
+      "sha256": "7d007b2a6b8f5f216d3c7ea260bde6fe500ce7c4207b40083316027cb6440d63",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:32:35Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 50,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794407554045668000,
+          "end_ns": 1794407576974759001,
+          "scan_start_ns": 1794407555395378644,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 9000-9007 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:32:35.395378644Z (1794407555395378644 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:32:36.924132046Z (1794407556924132046 ns)",
+            "sha256 command.log: 2d83671ff575cbdc808282ba8830c34e2286ece07db937fd5575d35a0a8e778a",
+            "sha256 PCAP: 7d007b2a6b8f5f216d3c7ea260bde6fe500ce7c4207b40083316027cb6440d63",
+            "Độ lệch chrony: scanner 0.000000263 giây, target 0.003256324 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-filtered-8p-5pps_a",
+      "pcap": "test/test_scan-filtered-8p-5pps_a.pcap",
+      "sha256": "2053dcdd42b270309878f3452fac9ff56ec73961f738e58f18aa40d238a895bc",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:04:59Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 5,
+        "port_state": "filtered"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794405899650923372,
+          "end_ns": 1794405923057326001,
+          "scan_start_ns": 1794405899650923372,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 9000-9007 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:04:59.650923372Z (1794405899650923372 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:05:03.013018350Z (1794405903013018350 ns)",
+            "sha256 command.log: f3339925986e65e9570e3c3fcf06e538b20dad0314dcb3525aad60b6a89aa0a7",
+            "sha256 PCAP: 2053dcdd42b270309878f3452fac9ff56ec73961f738e58f18aa40d238a895bc",
+            "Độ lệch chrony: scanner 0.000171858 giây, target 0.000326648 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-128p-0.5pps_a",
+      "pcap": "test/test_scan-mixed-128p-0.5pps_a.pcap",
+      "sha256": "4db79e8bb6334985ff9995eb2e153d06164c80aa119b8c6e7e123d9b47038aed",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:10:33Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 0.5,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794406233640063412,
+          "end_ns": 1794406669862024001,
+          "scan_start_ns": 1794406233640063412,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 22,80,8080,9000-9061,20000-20062 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:10:33.640063412Z (1794406233640063412 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:17:29.821512441Z (1794406649821512441 ns)",
+            "sha256 command.log: 6874c6fa46d7c155585086e8a514ecce8c1c873184920ef1b12747cf63be8398",
+            "sha256 PCAP: 4db79e8bb6334985ff9995eb2e153d06164c80aa119b8c6e7e123d9b47038aed",
+            "Độ lệch chrony: scanner 0.000457914 giây, target 0.000574981 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-128p-50pps_a",
+      "pcap": "test/test_scan-mixed-128p-50pps_a.pcap",
+      "sha256": "9198336d6125cbbc1f8b7616d53d7afaa94a67cd5f6db62223dcceeae2988312",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:08:55Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 50,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794406135906126048,
+          "end_ns": 1794406160101716001,
+          "scan_start_ns": 1794406135906126048,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 22,80,8080,9000-9061,20000-20062 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:08:55.906126048Z (1794406135906126048 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:09:00.061183312Z (1794406140061183312 ns)",
+            "sha256 command.log: a268b6fc4bab4af2c59d462486bd2ff2b5fd4fdb7757ece6df5c982c8da2e56c",
+            "sha256 PCAP: 9198336d6125cbbc1f8b7616d53d7afaa94a67cd5f6db62223dcceeae2988312",
+            "Độ lệch chrony: scanner 0.000571611 giây, target 0.000761194 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-128p-5pps_a",
+      "pcap": "test/test_scan-mixed-128p-5pps_a.pcap",
+      "sha256": "397dab3a4097b9627c16bff7b684a915e93b855e929e584f31f04af4fed53c7d",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:52:41Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 128,
+        "rate_pps": 5,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794408755483366000,
+          "end_ns": 1794408820803262001,
+          "scan_start_ns": 1794408761614652098,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 22,80,8080,9000-9061,20000-20062 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:52:41.614652098Z (1794408761614652098 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:53:20.784459757Z (1794408800784459757 ns)",
+            "sha256 command.log: 19e8fd22574c1cda5468ee1fc6615580737e9ae6601c65f293c059a578c8653c",
+            "sha256 PCAP: 397dab3a4097b9627c16bff7b684a915e93b855e929e584f31f04af4fed53c7d",
+            "Độ lệch chrony: scanner 0.001772759 giây, target 0.007829078 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-32p-0.5pps_a",
+      "pcap": "test/test_scan-mixed-32p-0.5pps_a.pcap",
+      "sha256": "e58f9057c93ad125428c555063828b6c4661ddbfdbf4d63953fa709420f76e78",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:57:22Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 0.5,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794409042322308000,
+          "end_ns": 1794409163068175001,
+          "scan_start_ns": 1794409042653674707,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 22,80,8080,9000-9013,20000-20014 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:57:22.653674707Z (1794409042653674707 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:59:02.949457350Z (1794409142949457350 ns)",
+            "sha256 command.log: b7e4719a43cfbdeb8b14b646ed171b0c246ce5980445b91e15e8cec4a4614734",
+            "sha256 PCAP: e58f9057c93ad125428c555063828b6c4661ddbfdbf4d63953fa709420f76e78",
+            "Độ lệch chrony: scanner 0.000439223 giây, target 0.000196591 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-32p-50pps_a",
+      "pcap": "test/test_scan-mixed-32p-50pps_a.pcap",
+      "sha256": "32f132f2435b2f242ab18f7c1e6e51d3a794266dfdf8216971279b18b7d84f29",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:48:07Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 50,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794408487071189324,
+          "end_ns": 1794408508652309001,
+          "scan_start_ns": 1794408487071189324,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 22,80,8080,9000-9013,20000-20014 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:48:07.071189324Z (1794408487071189324 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:48:08.644007235Z (1794408488644007235 ns)",
+            "sha256 command.log: c191665c60f3b7ae02569d5702ac942287d12132b5bf2374d048961b25fdd8af",
+            "sha256 PCAP: 32f132f2435b2f242ab18f7c1e6e51d3a794266dfdf8216971279b18b7d84f29",
+            "Độ lệch chrony: scanner 0.003926443 giây, target 0.000002623 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-32p-5pps_a",
+      "pcap": "test/test_scan-mixed-32p-5pps_a.pcap",
+      "sha256": "74f45c3a3fd01b894dec80d2112b1f5328799ead0a99ff92b2a928befd15e47d",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:06:43Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 32,
+        "rate_pps": 5,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794405997705050000,
+          "end_ns": 1794406033264750001,
+          "scan_start_ns": 1794406003646853913,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 22,80,8080,9000-9013,20000-20014 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:06:43.646853913Z (1794406003646853913 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:06:53.223762728Z (1794406013223762728 ns)",
+            "sha256 command.log: 7e6b5ee90677452c88fd7922f39b992874a8c5d2bd39c5bf0abf92aa4ab74e60",
+            "sha256 PCAP: 74f45c3a3fd01b894dec80d2112b1f5328799ead0a99ff92b2a928befd15e47d",
+            "Độ lệch chrony: scanner 0.000150446 giây, target 0.000177605 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-8p-0.5pps_a",
+      "pcap": "test/test_scan-mixed-8p-0.5pps_a.pcap",
+      "sha256": "764668ae78b0cf22b615deed596d5d1d86ab0bb46b93c1fc3c8689fc39d24cb8",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T15:00:39Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 0.5,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794409233545138000,
+          "end_ns": 1794409277943370001,
+          "scan_start_ns": 1794409239688473059,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 0.5 -p 22,80,8080,9000-9001,20000-20002 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T15:00:39.688473059Z (1794409239688473059 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T15:00:57.899063960Z (1794409257899063960 ns)",
+            "sha256 command.log: 6e2eb29e15a4696ad486068ce589b43dfb8071a94cf768a30b4e8a3b6c268a6e",
+            "sha256 PCAP: 764668ae78b0cf22b615deed596d5d1d86ab0bb46b93c1fc3c8689fc39d24cb8",
+            "Độ lệch chrony: scanner 0.000000560 giây, target 0.000079270 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-8p-50pps_a",
+      "pcap": "test/test_scan-mixed-8p-50pps_a.pcap",
+      "sha256": "b891c881375c72b6fe3ba270739a7fba41702931f3f77d13bb81a0176235995c",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T14:48:39Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 50,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794408513674194000,
+          "end_ns": 1794408541031616001,
+          "scan_start_ns": 1794408519586463243,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 22,80,8080,9000-9001,20000-20002 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T14:48:39.586463243Z (1794408519586463243 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T14:48:41.030821460Z (1794408521030821460 ns)",
+            "sha256 command.log: 5e46a12ca41904f5f9f22ea970a2cb11a84be8ff41c6f82948cb7e024f49c2e1",
+            "sha256 PCAP: b891c881375c72b6fe3ba270739a7fba41702931f3f77d13bb81a0176235995c",
+            "Độ lệch chrony: scanner 0.012950065 giây, target 0.000002622 giây"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "test_scan-mixed-8p-5pps_a",
+      "pcap": "test/test_scan-mixed-8p-5pps_a.pcap",
+      "sha256": "680aef616e758eca3a143ef7da2f81c9260e16a072f4e81828e1fde4d6107fcb",
+      "data_origin": "lab",
+      "collected_at": "2026-11-11T15:00:05Z",
+      "scenario": {
+        "kind": "scan",
+        "ports": 8,
+        "rate_pps": 5,
+        "port_state": "mixed"
+      },
+      "labels": [
+        {
+          "src": "192.168.56.10",
+          "dst": "192.168.56.20",
+          "label": "scan",
+          "start_ns": 1794409200008883000,
+          "end_ns": 1794409228437848001,
+          "scan_start_ns": 1794409205981890076,
+          "evidence": [
+            "Lệnh chạy trên scanner (nguyên văn): sudo nmap -sS -Pn -n -e eth1 --max-rate 5 -p 22,80,8080,9000-9001,20000-20002 192.168.56.20",
+            "Mốc scan_start của scanner: 2026-11-11T15:00:05.981890076Z (1794409205981890076 ns)",
+            "Mốc scan_end của scanner: 2026-11-11T15:00:08.376748363Z (1794409208376748363 ns)",
+            "sha256 command.log: 3356609cbd67936a2e403e1d66470ca245ff3318307886be7382a864163af0ac",
+            "sha256 PCAP: 680aef616e758eca3a143ef7da2f81c9260e16a072f4e81828e1fde4d6107fcb",
+            "Độ lệch chrony: scanner 0.000241127 giây, target 0.000079894 giây"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# run_id: test_normal-retry-closed_a
+# lệnh: Kịch bản normal-retry-closed: dịch vụ ứng dụng ở cổng 20000 đã sập; client thử lại ĐÚNG MỘT cổng đóng cố định 20000, 15 lần cách nhau khoảng 2 giây, xen với tải trang web cổng 80 (15 lần). Nhãn normal vì đây là một client ứng dụng thử lại cùng một cổng chứ không dò nhiều cổng để tìm dịch vụ. Đây là lưu lượng bình thường dễ: thử lại một dịch vụ đã sập, chỉ chạm hai cổng khác nhau (80 và 20000), không phải một bài toán khó cho detector nào.
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+_: connect: Connection refused
+_: line 1: /dev/tcp/192.168.56.20/20000: Connection refused
+Tổng kết: 15 kết nối cần thành công, 0 thất bại.

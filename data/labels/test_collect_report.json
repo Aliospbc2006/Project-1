@@ -1,0 +1,334 @@
+{
+  "schema": "portscan-collect-report-1",
+  "set_name": "test",
+  "created_at": "2026-11-11T15:28:57Z",
+  "manifest_sha256": "d3da0ab09a130a951932058e4af6ca758005dcb66953e8fea3fbd259939ae413",
+  "accepted": [
+    {
+      "run_id": "test_normal-burst_a",
+      "scenario_name": "normal-burst",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-burst_b",
+      "scenario_name": "normal-burst",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-burst_c",
+      "scenario_name": "normal-burst",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-multi-fast_a",
+      "scenario_name": "normal-multi-fast",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-multi-fast_b",
+      "scenario_name": "normal-multi-fast",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-multi-fast_c",
+      "scenario_name": "normal-multi-fast",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-multi-slow_a",
+      "scenario_name": "normal-multi-slow",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-multi-slow_b",
+      "scenario_name": "normal-multi-slow",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-multi-slow_c",
+      "scenario_name": "normal-multi-slow",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-retry-closed_a",
+      "scenario_name": "normal-retry-closed",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-retry-closed_b",
+      "scenario_name": "normal-retry-closed",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-retry-closed_c",
+      "scenario_name": "normal-retry-closed",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-services_a",
+      "scenario_name": "normal-services",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-services_b",
+      "scenario_name": "normal-services",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-services_c",
+      "scenario_name": "normal-services",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-web_a",
+      "scenario_name": "normal-web",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-web_b",
+      "scenario_name": "normal-web",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_normal-web_c",
+      "scenario_name": "normal-web",
+      "kind": "normal"
+    },
+    {
+      "run_id": "test_scan-closed-128p-0.5pps_a",
+      "scenario_name": "scan-closed-128p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-128p-50pps_a",
+      "scenario_name": "scan-closed-128p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-128p-5pps_a",
+      "scenario_name": "scan-closed-128p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-32p-0.5pps_a",
+      "scenario_name": "scan-closed-32p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-32p-50pps_a",
+      "scenario_name": "scan-closed-32p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-32p-5pps_a",
+      "scenario_name": "scan-closed-32p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-8p-0.5pps_a",
+      "scenario_name": "scan-closed-8p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-8p-50pps_a",
+      "scenario_name": "scan-closed-8p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-closed-8p-5pps_a",
+      "scenario_name": "scan-closed-8p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-128p-0.5pps_a",
+      "scenario_name": "scan-filtered-128p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-128p-50pps_a",
+      "scenario_name": "scan-filtered-128p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-128p-5pps_a",
+      "scenario_name": "scan-filtered-128p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-32p-0.5pps_a",
+      "scenario_name": "scan-filtered-32p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-32p-50pps_a",
+      "scenario_name": "scan-filtered-32p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-32p-5pps_a",
+      "scenario_name": "scan-filtered-32p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-8p-0.5pps_a",
+      "scenario_name": "scan-filtered-8p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-8p-50pps_a",
+      "scenario_name": "scan-filtered-8p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-filtered-8p-5pps_a",
+      "scenario_name": "scan-filtered-8p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-128p-0.5pps_a",
+      "scenario_name": "scan-mixed-128p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-128p-50pps_a",
+      "scenario_name": "scan-mixed-128p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-128p-5pps_a",
+      "scenario_name": "scan-mixed-128p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-32p-0.5pps_a",
+      "scenario_name": "scan-mixed-32p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-32p-50pps_a",
+      "scenario_name": "scan-mixed-32p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-32p-5pps_a",
+      "scenario_name": "scan-mixed-32p-5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-8p-0.5pps_a",
+      "scenario_name": "scan-mixed-8p-0.5pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-8p-50pps_a",
+      "scenario_name": "scan-mixed-8p-50pps",
+      "kind": "scan"
+    },
+    {
+      "run_id": "test_scan-mixed-8p-5pps_a",
+      "scenario_name": "scan-mixed-8p-5pps",
+      "kind": "scan"
+    }
+  ],
+  "excluded": [],
+  "warnings": [
+    "Run 'test_normal-burst_a': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-burst_b': PCAP có 4 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-burst_c': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-multi-fast_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-multi-fast_b': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-multi-fast_c': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-multi-slow_a': PCAP có 4 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-multi-slow_b': PCAP có 4 gói UDP và 0 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-multi-slow_c': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-retry-closed_a': PCAP có 8 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-retry-closed_b': PCAP có 4 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-services_a': PCAP có 4 gói UDP và 0 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-services_b': PCAP có 4 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-services_c': PCAP có 4 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-web_a': PCAP có 4 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_normal-web_c': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-128p-0.5pps_a': PCAP có 12 gói UDP và 40 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-128p-50pps_a': PCAP có 0 gói UDP và 6 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-128p-5pps_a': PCAP có 0 gói UDP và 6 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-32p-0.5pps_a': PCAP có 4 gói UDP và 16 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-32p-50pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-32p-5pps_a': PCAP có 1 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-8p-0.5pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-8p-50pps_a': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-closed-8p-5pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-128p-0.5pps_a': PCAP có 16 gói UDP và 36 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-128p-50pps_a': PCAP có 2 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-128p-5pps_a': PCAP có 0 gói UDP và 8 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-32p-0.5pps_a': PCAP có 8 gói UDP và 10 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-32p-50pps_a': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-32p-5pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-8p-0.5pps_a': PCAP có 4 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-8p-50pps_a': PCAP có 4 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-filtered-8p-5pps_a': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-128p-0.5pps_a': PCAP có 19 gói UDP và 48 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-128p-50pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-128p-5pps_a': PCAP có 2 gói UDP và 12 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-32p-0.5pps_a': PCAP có 13 gói UDP và 14 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-32p-50pps_a': PCAP có 0 gói UDP và 2 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-32p-5pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-8p-0.5pps_a': PCAP có 4 gói UDP và 6 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-8p-50pps_a': PCAP có 4 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Run 'test_scan-mixed-8p-5pps_a': PCAP có 0 gói UDP và 4 gói ARP (nhiễu nền, parser bỏ qua; chỉ để biết).",
+    "Mới có 33/33 kịch bản trong danh mục (không bắt buộc đủ hết); xem 'missing_scenarios' trong báo cáo để biết kịch bản còn thiếu."
+  ],
+  "runs_by_scenario": {
+    "normal-burst": 3,
+    "normal-multi-fast": 3,
+    "normal-multi-slow": 3,
+    "normal-retry-closed": 3,
+    "normal-services": 3,
+    "normal-web": 3,
+    "scan-closed-128p-0.5pps": 1,
+    "scan-closed-128p-50pps": 1,
+    "scan-closed-128p-5pps": 1,
+    "scan-closed-32p-0.5pps": 1,
+    "scan-closed-32p-50pps": 1,
+    "scan-closed-32p-5pps": 1,
+    "scan-closed-8p-0.5pps": 1,
+    "scan-closed-8p-50pps": 1,
+    "scan-closed-8p-5pps": 1,
+    "scan-filtered-128p-0.5pps": 1,
+    "scan-filtered-128p-50pps": 1,
+    "scan-filtered-128p-5pps": 1,
+    "scan-filtered-32p-0.5pps": 1,
+    "scan-filtered-32p-50pps": 1,
+    "scan-filtered-32p-5pps": 1,
+    "scan-filtered-8p-0.5pps": 1,
+    "scan-filtered-8p-50pps": 1,
+    "scan-filtered-8p-5pps": 1,
+    "scan-mixed-128p-0.5pps": 1,
+    "scan-mixed-128p-50pps": 1,
+    "scan-mixed-128p-5pps": 1,
+    "scan-mixed-32p-0.5pps": 1,
+    "scan-mixed-32p-50pps": 1,
+    "scan-mixed-32p-5pps": 1,
+    "scan-mixed-8p-0.5pps": 1,
+    "scan-mixed-8p-50pps": 1,
+    "scan-mixed-8p-5pps": 1
+  },
+  "missing_scenarios": [],
+  "ignored_other_set": [
+    "dev_normal-burst_a",
+    "dev_normal-multi-fast_a",
+    "dev_normal-multi-fast_d",
+    "dev_normal-multi-slow_a",
+    "dev_normal-multi-slow_d",
+    "dev_normal-retry-closed_a",
+    "dev_normal-services_a",
+    "dev_normal-web_a",
+    "dev_scan-closed-32p-0.5pps_a",
+    "dev_scan-closed-8p-5pps_a",
+    "dev_scan-filtered-32p-0.5pps_a",
+    "dev_scan-filtered-32p-5pps_a",
+    "dev_scan-filtered-8p-5pps_a",
+    "dev_scan-mixed-128p-5pps_a",
+    "dev_scan-mixed-32p-5pps_a",
+    "dev_scan-mixed-8p-50pps_a"
+  ]
+}

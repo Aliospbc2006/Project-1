@@ -1,0 +1,16 @@
+{
+  "schema": "portscan-session-1",
+  "side": "target",
+  "run_id": "test_scan-filtered-128p-5pps_a",
+  "interface": "eth1",
+  "capture_start_ns": 1794406856841655230,
+  "capture_stop_ns": 1794406937648504847,
+  "tcpdump_version": "tcpdump version 4.99.6",
+  "hostname": "ps-target",
+  "chrony_offset_s": 0.000006524,
+  "chrony_system_time": "0.000006524 seconds fast of NTP time",
+  "chrony_leap_status": "Normal",
+  "pcap_file": "test_scan-filtered-128p-5pps_a.pcap",
+  "pcap_sha256": "e34c3410e4a31d70180e13920beeead82346b34c285f5a816dd971f3089d9a5f",
+  "pcap_size_bytes": 20244
+}

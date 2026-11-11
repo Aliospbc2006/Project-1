@@ -1,0 +1,3 @@
+# run_id: test_normal-services_a
+# lệnh: Kịch bản normal-services: luân phiên kết nối 22 (bash /dev/tcp), 80 và 8080 (curl) mỗi giây một kết nối trong 60 giây.
+Tổng kết: 59 kết nối cần thành công, 0 thất bại.

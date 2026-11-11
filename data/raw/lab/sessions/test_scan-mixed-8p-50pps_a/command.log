@@ -1,0 +1,18 @@
+# run_id: test_scan-mixed-8p-50pps_a
+# lệnh: sudo nmap -sS -Pn -n -e eth1 --max-rate 50 -p 22,80,8080,9000-9001,20000-20002 192.168.56.20
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-11-11 09:48 -0500
+Nmap scan report for 192.168.56.20
+Host is up (0.00068s latency).
+
+PORT      STATE    SERVICE
+22/tcp    open     ssh
+80/tcp    open     http
+8080/tcp  open     http-proxy
+9000/tcp  filtered cslistener
+9001/tcp  filtered tor-orport
+20000/tcp closed   dnp
+20001/tcp closed   microsan
+20002/tcp closed   commtact-http
+MAC Address: 08:00:27:5A:3D:86 (Oracle VirtualBox virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 1.39 seconds

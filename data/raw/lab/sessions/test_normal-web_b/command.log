@@ -1,0 +1,3 @@
+# run_id: test_normal-web_b
+# lệnh: Kịch bản normal-web: lặp curl -sS -o /dev/null --interface 192.168.56.10 http://192.168.56.20:80/ và :8080/ trong 60 giây, khoảng 2 kết nối/giây (tải trang web thông thường).
+Tổng kết: 118 kết nối cần thành công, 0 thất bại.
