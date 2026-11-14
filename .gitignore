@@ -25,8 +25,42 @@ data/raw/**/*.pcapng
 # Disposable work products only
 experiments/.tmp/
 experiments/figures/generated/
-AGENTS.md
-docs
 # Thư mục tạm của bộ điều phối thu dữ liệu lab (experiments/lab_drive.py); không đưa vào Git.
 # Lưu ý: drive_log.jsonl (nhật ký điều phối) KHÔNG bị ignore.
 data/raw/lab/.drive_tmp/
+
+# Tài liệu làm việc cục bộ của chủ dự án: quy tắc điều phối (AGENTS.md), kế hoạch, mẫu của giảng viên
+# (docs/Overleaf), PDF mẫu của người khác và hướng dẫn nội bộ. Không đưa vào Git; cần sao lưu riêng.
+AGENTS.md
+docs/
+
+# Cấu hình và trạng thái cục bộ của công cụ AI/trình soạn thảo
+.claude/
+.vscode/
+.idea/
+
+# Cache của công cụ kiểm tra mã
+.ruff_cache/
+.mypy_cache/
+
+# Sản phẩm biên dịch LaTeX (giữ lại main.tex, figures/, tables/; PDF cuối nếu có thì vẫn cho phép đưa vào Git)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.bbl
+report/*.blg
+report/*.xdv
+
+# Tệp rác của hệ điều hành và tệp tạm
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*~
+
+# Bí mật cục bộ của Streamlit (không bao giờ commit)
+.streamlit/secrets.toml

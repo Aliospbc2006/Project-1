@@ -9,7 +9,6 @@ test nào gửi gói tin ra mạng. Mọi tệp ghi vào ``tmp_path``. Không c�
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 from pathlib import Path
 import re
@@ -1893,8 +1892,8 @@ def _prepare_real(tmp_path: Path, sandbox: dict, listening: list[int]):
 def test_prepare_real_mode_starts_every_missing_http_port_once_without_sudo_for_extras(tmp_path: Path, sandbox: dict) -> None:
     done, nohups, _home = _prepare_real(tmp_path, sandbox, [22])
     assert done.returncode == 0, (done.stdout, done.stderr)
-    expected = [f"nohup sudo python3 -m http.server 80 --bind 192.168.56.20 --directory ",
-                f"nohup python3 -m http.server 8080 --bind 192.168.56.20 --directory "] + [
+    expected = ["nohup sudo python3 -m http.server 80 --bind 192.168.56.20 --directory ",
+                "nohup python3 -m http.server 8080 --bind 192.168.56.20 --directory "] + [
         f"nohup python3 -m http.server {port} --bind 192.168.56.20 --directory " for port in EXTRA_HTTP_PORTS]
     # Đường dẫn ~/www có thể bị Git Bash đổi dạng (C:/... thành /tmp/...), nên chỉ so phần lệnh và đuôi /home/www
     assert all(line.endswith("/home/www") for line in nohups), nohups

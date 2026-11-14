@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict, deque
 
-from .models import Attempt, NormalizationResult, Response, ResponseKind, Trial, TrialOutcome
+from .models import Attempt, NormalizationResult, ResponseKind, Trial, TrialOutcome
 
 
 DEFAULT_DEDUP_INTERVAL_NS = 2_000_000_000     # SYN gửi lại cùng khóa (src_ip, dst_ip, src_port, dst_port, tcp_seq; không có giao thức) trong < 2 giây bị coi là lặp

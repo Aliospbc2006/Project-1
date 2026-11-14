@@ -8,7 +8,6 @@ nhưng ở đây nó chỉ phục vụ kiểm tra mã. Mọi tệp ghi vào ``tm
 from __future__ import annotations
 
 import ast
-import copy
 from datetime import datetime, timezone
 import hashlib
 import json

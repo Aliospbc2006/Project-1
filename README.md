@@ -1,6 +1,51 @@
 # HUST Project I — Port Scan Lab
 
-Đây là dự án cá nhân phân tích PCAP ngoại tuyến cho bài toán TCP SYN vertical scan, sử dụng SW, CUSUM và biến thể TRW dọc, không dùng Machine Learning. P01–P08 đã qua review kỹ thuật (mã do GPT-6 Luna viết, GPT-6.1 Sol review): đọc PCAP classic, chuẩn hóa và ghép phản hồi, ba detector SW/CUSUM/TRW dọc, xuất JSON/CSV. Kiểm tra dùng PCAP và oracle tổng hợp: 186 test toàn bộ đạt trên Windows/Python 3.12.14 (theo PROJECT_PLAN; điều phối viên chạy lại ngày 21/10/2026 và cũng thấy 186 passed khi dùng `--basetemp` có quyền ghi). P08.5 thêm `analyze_pcap` (chạy một PCAP qua cả chuỗi và tạo metadata truy nguyên; Sonnet viết, Opus review PASS). P08.6 rút gọn mã nguồn (bỏ Scapy, đầu vào là `bytes`, 1863 → 898 dòng) mà giữ nguyên thuật toán và định dạng xuất; Sonnet viết, Opus review PASS sau 5 vòng, hiện còn 100 test đạt (số test cũ 186/246 không còn áp dụng). Từ đó đã thêm `evaluate.py` (metrics, P10), `experiments/benchmark.py` (P11), `web_app.py` (giao diện Web, P13), công cụ thu dữ liệu lab (`experiments/lab/*.sh` chạy trong Kali và `experiments/lab_collect.py` đóng gói nhãn, P09), `experiments/param_search.py` (tìm và khóa tham số trên tập dev, P14) và `experiments/final_experiment.py` (thực nghiệm cuối, P15); `experiments/lab_drive.py` (điều phối thu 45 run test qua ssh) và `experiments/benchmark_final.py` (benchmark cuối với tham số đã khóa); toàn suite hiện 1163 test đạt, 2 bỏ qua (Windows, 11/11/2026). Đã thu và đóng gói 14 run dev và 45 run test lab (192.168.56.10 → 192.168.56.20 trên mạng host-only), khóa tham số trên tập dev (tag Git `p14-freeze`), rồi chạy đánh giá cuối đúng một lần trên tập test (`experiments/results/final/20261111T152934Z`; trên bộ test này F1 là SW 0,900, CUSUM 0,750, TRW 0,941). Kết quả chỉ áp dụng cho bộ test nhỏ này của một lab duy nhất; hai kịch bản `normal-multi-*` được thêm từ phân tích ngưỡng chứ không từ chạy detector trên dữ liệu lab, và TRW về cấu trúc không báo nhầm trên chuỗi toàn kết nối thành công, nên ưu thế FPR của TRW một phần do thiết kế bài test. Benchmark cuối chạy trên WSL2 Ubuntu 24.04 (Linux thật nhưng ảo hóa Hyper-V trên Windows, CPU dùng chung với host) tại `experiments/results/benchmark_final/20261111T162301Z`. Nghiệm thu của chủ dự án với P14/P15/P11 vẫn pending. Nếu pytest báo `PermissionError` ở bước `tmp_path`, thêm `--basetemp=<thư mục có quyền ghi>`. Sản phẩm chỉ có giao diện Web Streamlit; không xây CLI. PCAP dùng trong test là tổng hợp, không phải PCAP lab; PCAP lab thật nằm ở `data/raw/lab/` và không được đưa vào Git (xem `.gitignore`), nên cần sao lưu riêng. Comment/docstring trong mã và chữ hiển thị trong Web/TUI dùng tiếng Việt.
+Dự án cá nhân của Nguyễn Cảnh Châu Tuấn (MSSV 202416634), môn Project 1 (IT3150), Đại học Bách khoa Hà Nội.
+Hệ thống **phân tích PCAP ngoại tuyến** để phát hiện **quét cổng dọc bằng TCP SYN** (một máy nguồn thăm dò nhiều
+cổng của một máy đích) và so sánh ba thuật toán: **SW** (cửa sổ trượt), **CUSUM** (tổng tích lũy) và **TRW**
+(kiểm định tuần tự, biến thể quét dọc). Không dùng Machine Learning, không bắt gói trực tiếp.
+Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ; dự án không có CLI.
+
+## Thành phần
+
+| Thư mục / tệp | Nội dung |
+|---|---|
+| `src/portscan_lab/` | Lõi: `pcap.py` (đọc PCAP cổ điển), `normalize.py` (loại SYN lặp, ghép phản hồi), `detectors.py` (SW/CUSUM/TRW), `analysis.py` (chạy cả chuỗi + metadata truy nguyên), `evaluate.py` (chỉ số theo nhãn), `export.py` (JSON/CSV), `web_app.py` (giao diện Web) |
+| `tests/` | Bộ kiểm thử pytest (PCAP và oracle tổng hợp, kiểm tra vàng, kiểm tra công cụ thực nghiệm) |
+| `experiments/` | Công cụ thực nghiệm: `lab/*.sh` (chạy trong VM Kali), `lab_drive.py`, `lab_collect.py`, `lab_manifest.py`, `param_search.py` (khóa tham số trên tập dev), `final_experiment.py` (đánh giá cuối), `benchmark.py`, `benchmark_final.py`; kết quả đã chạy nằm ở `experiments/results/` |
+| `data/labels/` | Manifest nhãn (dev, test), báo cáo thu dữ liệu, tham số đã khóa `frozen_params.json` |
+| `data/raw/lab/` | Khai báo phạm vi lab, nhật ký điều phối và metadata từng phiên (`sessions/`); **tệp PCAP không nằm trong Git** |
+| `data/fixtures/` | Oracle tính tay cho các thuật toán |
+| `report/` | Báo cáo LaTeX của môn học (`main.tex`, `figures/`, `tables/`) |
+
+## Kết quả chính (tập test, 45 run)
+
+Đã thu và đóng gói 14 run dev và 45 run test (27 quét + 18 bình thường) trong lab hai máy ảo
+`192.168.56.10` → `192.168.56.20` trên mạng host-only. Tham số được khóa trên tập dev (tag Git `p14-freeze`),
+rồi đánh giá cuối chạy đúng một lần trên tập test (`experiments/results/final/20261111T152934Z`):
+
+| Thuật toán | Recall | FPR | Precision | F1 |
+|---|---|---|---|---|
+| SW (K=4, W=10 s) | 1,000 | 0,333 | 0,818 | 0,900 |
+| CUSUM (bin 1 s, κ=1, ngưỡng 4) | 0,667 | 0,167 | 0,857 | 0,750 |
+| TRW (θ 0,7/0,2, P_D 0,99, P_F 0,01, timeout 1 s) | 0,889 | 0,000 | 1,000 | 0,941 |
+
+**Điều kiện khi đọc kết quả:** chỉ áp dụng cho bộ test nhỏ của một lab duy nhất (mỗi ô lưới quét chỉ một run);
+hai kịch bản `normal-multi-*` được thêm từ phân tích ngưỡng chứ không từ việc chạy detector trên dữ liệu lab;
+TRW về cấu trúc không thể báo nhầm trên chuỗi toàn kết nối thành công nên ưu thế FPR của TRW một phần do thiết kế
+bài kiểm tra. Nhãn lấy từ kịch bản và nhật ký phiên, không lấy từ đầu ra detector.
+
+**Benchmark cuối** (`experiments/results/benchmark_final/20261111T162301Z`) chạy trên WSL2 Ubuntu 24.04: Linux thật
+nhưng ảo hóa Hyper-V và dùng chung CPU với máy chủ Windows, nên chỉ có giá trị cho môi trường đó. Số liệu đánh giá
+độ chính xác chạy trên Windows/Python 3.12.14. Chủ dự án đã xác nhận nghiệm thu P11, P14, P15 ngày 11/11/2026.
+
+## Tái lập và dữ liệu
+
+- Tệp PCAP lab thật (`data/raw/lab/**/*.pcap`) và PCAP công khai (`data/raw/public/`) bị `.gitignore` loại khỏi Git vì
+  dung lượng và quyền sử dụng. Repo giữ manifest, mã băm sha256, metadata phiên và toàn bộ kết quả đã chạy, nên có thể
+  kiểm tra toàn vẹn nhưng **không chạy lại đánh giá cuối nếu thiếu các tệp PCAP**. Bản sao lưu PCAP do chủ dự án giữ riêng.
+- Các PCAP dùng trong test là **tổng hợp**, không phải PCAP lab.
+- `AGENTS.md` và thư mục `docs/` (kế hoạch, hướng dẫn, mẫu của giảng viên) là tài liệu cục bộ của chủ dự án, không có trong Git.
 
 ## Yêu cầu
 
@@ -25,21 +70,14 @@ uv run --locked --offline --all-extras --dev python -c "import portscan_lab; pri
 uv run --locked --offline --all-extras --dev pytest
 ```
 
-`--no-bin` và `--no-registry` giữ lệnh cài interpreter khỏi tạo shim trong user bin hoặc đăng ký interpreter trong Windows Registry. Các biến môi trường chỉ có hiệu lực trong cửa sổ PowerShell hiện tại. Có thể dùng `uv sync --locked --dev` để cài phần lõi và công cụ phát triển mà không cần extras cho web, plots hoặc benchmark.
+`--no-bin` và `--no-registry` giữ lệnh cài interpreter khỏi tạo shim trong user bin hoặc đăng ký interpreter trong Windows Registry.
+Các biến môi trường chỉ có hiệu lực trong cửa sổ PowerShell hiện tại. Có thể dùng `uv sync --locked --dev` để cài phần lõi và
+công cụ phát triển mà không cần extras cho web, plots hoặc benchmark. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
+thêm `--basetemp=<thư mục có quyền ghi>`.
 
-## Chạy giao diện Web (cục bộ)
-
-Giao diện Streamlit là giao diện duy nhất của dự án; chỉ chạy trên máy này (`127.0.0.1`), tệp PCAP tải lên chỉ nằm trong bộ nhớ. Từ thư mục gốc dự án:
-
-```sh
-uv run --locked --extra web streamlit run src/portscan_lab/web_app.py --server.address 127.0.0.1 --server.port 8765 --server.headless true --browser.gatherUsageStats false
-```
-
-Rồi mở `http://127.0.0.1:8765`. Tệp `.streamlit/config.toml` đã đặt sẵn các giá trị trên khi chạy từ thư mục gốc, nhưng lệnh vẫn nên giữ các cờ tường minh. Chữ có sẵn của ô tải tệp ("Drag and drop", "Browse files") là tiếng Anh do Streamlit; phần còn lại là tiếng Việt. Web chưa được thử trên trình duyệt thật; chủ dự án tự kiểm tra trước khi dùng để demo.
+Kiểm thử: **1163 test đạt, 2 bỏ qua** (Windows, Python 3.12.14).
 
 ## Linux
-
-Từ thư mục gốc dự án:
 
 ```sh
 export UV_PYTHON_INSTALL_DIR="$PWD/.python"
@@ -52,4 +90,35 @@ uv run --locked --offline --all-extras --dev python -c 'import portscan_lab; pri
 uv run --locked --offline --all-extras --dev pytest
 ```
 
-Các lệnh trên được hướng dẫn cho Windows PowerShell và Linux; trong phase này chỉ Windows đã được chạy thực tế. Kiểm tra offline xác nhận lockfile và các gói đã cache có thể được dùng mà không truy cập mạng; lần cài mới đầu tiên cần mạng hoặc cache phù hợp. Smoke test chỉ xác nhận package/import trên máy đang chạy, không phải benchmark Linux, kết quả detector, hay bằng chứng dữ liệu lab. Dùng `uv lock --check` để kiểm tra lockfile khớp với cấu hình.
+Trên Linux, chuỗi dựng môi trường (`uv sync`) và benchmark cuối đã được chạy thật trong WSL2 Ubuntu 24.04; **toàn bộ suite pytest
+chỉ được chạy đầy đủ trên Windows** (log kiểm tra phụ trên Linux không nằm trong repo nên không được tính ở đây).
+Dùng `uv lock --check` để kiểm tra lockfile khớp với cấu hình.
+
+## Chạy giao diện Web (cục bộ)
+
+Giao diện Streamlit chạy chỉ trên máy này (`127.0.0.1`); tệp PCAP tải lên chỉ nằm trong bộ nhớ. Từ thư mục gốc dự án:
+
+```sh
+uv run --locked --extra web streamlit run src/portscan_lab/web_app.py --server.address 127.0.0.1 --server.port 8765 --server.headless true --browser.gatherUsageStats false
+```
+
+Rồi mở `http://127.0.0.1:8765`. Tệp `.streamlit/config.toml` đã đặt sẵn các giá trị trên khi chạy từ thư mục gốc,
+nhưng lệnh vẫn nên giữ các cờ tường minh. Chữ có sẵn của ô tải tệp ("Drag and drop", "Browse files") là tiếng Anh do
+Streamlit; phần còn lại là tiếng Việt. Giao diện đã được chạy và chụp ảnh trên trình duyệt thật (11/11/2026, hai ảnh trong `report/figures/`).
+
+**Lưu ý:** giá trị mặc định ở thanh bên là tham số minh họa, **không phải** tham số đã khóa; muốn tái hiện kết quả cuối
+cần nhập tay các giá trị trong `data/labels/frozen_params.json`. Tab "Kết quả benchmark đã lưu" đọc
+`experiments/results/benchmark/`, không phải `benchmark_final/`; thư mục đó chưa có trong repo nên trên bản clone tab này
+hiện "Chưa có kết quả benchmark đã lưu" (không phải lỗi). Kết quả benchmark cuối nằm ở `experiments/results/benchmark_final/`.
+
+## Báo cáo LaTeX
+
+`report/main.tex` dựa trên mẫu của giảng viên; cần biên dịch bằng XeLaTeX hoặc LuaLaTeX (fontspec + TeX Gyre Termes), ví dụ
+upload thư mục `report/` lên Overleaf với Compiler = XeLaTeX. Các bảng trong `report/tables/` được sinh từ CSV trong
+`experiments/results/` bằng một script tạm của điều phối viên (không nằm trong repo) và đã đối chiếu số liệu với CSV; không sửa tay. Trạng thái: bản nháp, chưa biên dịch và chưa kiểm tra giới hạn 20 trang.
+
+## Quy trình làm việc
+
+P01–P08 do GPT-6 Luna viết và GPT-6.1 Sol review (lịch sử, giữ nguyên). Từ P08.5, mã/test/script do Claude Sonnet 5.5 viết và
+mỗi phase được Claude Opus 5.5 review độc lập; phần chưa có review Opus được ghi rõ là "Claude review: chưa thực hiện" trong
+kế hoạch cục bộ. Comment/docstring trong mã và chữ hiển thị trong Web dùng tiếng Việt.

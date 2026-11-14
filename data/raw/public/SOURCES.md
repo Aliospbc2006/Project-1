@@ -88,4 +88,4 @@ Mỗi file của công cụ chứa nhiều kiểu quét (UDP, NULL, XMAS, FIN, A
 
 ## Kết quả chạy thử
 
-Kết quả chạy thử ba thuật toán trên các file này (tham số minh họa, chưa tune, không phải đánh giá) được ghi ở `docs/project-plan/PROJECT_PLAN.md`.
+Kết quả chạy thử ba thuật toán trên các file này (tham số minh họa, chưa tune, không phải đánh giá) được ghi ở `docs/project-plan/PROJECT_PLAN.md` (tài liệu cục bộ của chủ dự án, không nằm trong Git).
