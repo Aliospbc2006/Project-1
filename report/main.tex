@@ -23,7 +23,12 @@
 \usepackage{float}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{tikz}
 \usepackage{hyperref}
+
+% Màu khung bìa (xanh đậm giống bìa mẫu)
+\definecolor{bkblue}{RGB}{0,0,153}
 
 \hypersetup{
     colorlinks=true,
@@ -37,7 +42,8 @@
 % ==============================
 \newcommand{\tenTruong}{ĐẠI HỌC BÁCH KHOA HÀ NỘI}
 \newcommand{\tenKhoa}{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}
-\newcommand{\tenBaoCao}{BÁO CÁO MÔN HỌC PROJECT 1}
+\newcommand{\tenBaoCao}{BÁO CÁO MÔN HỌC}
+\newcommand{\tenMon}{Project 1}
 \newcommand{\tenDeTai}{Network traffic monitoring and basic threat detection system}
 \newcommand{\maHocPhan}{IT3150}
 \newcommand{\maLop}{767766}
@@ -68,26 +74,44 @@
 % ==============================
 \begin{titlepage}
     \thispagestyle{empty}
+    % Khung xanh hai viền (viền mảnh ngoài, viền dày giữa, viền mảnh trong) như bìa mẫu
+    \begin{tikzpicture}[remember picture,overlay]
+        \draw[line width=0.4pt,color=bkblue]
+            ([xshift=1.3cm,yshift=-1.3cm]current page.north west) rectangle
+            ([xshift=-1.3cm,yshift=1.3cm]current page.south east);
+        \draw[line width=2.6pt,color=bkblue]
+            ([xshift=1.5cm,yshift=-1.5cm]current page.north west) rectangle
+            ([xshift=-1.5cm,yshift=1.5cm]current page.south east);
+        \draw[line width=0.4pt,color=bkblue]
+            ([xshift=1.7cm,yshift=-1.7cm]current page.north west) rectangle
+            ([xshift=-1.7cm,yshift=1.7cm]current page.south east);
+    \end{tikzpicture}
+
     \begin{center}
-        {\large \textbf{\tenTruong}}\\[0.3cm]
-        {\large \textbf{\tenKhoa}}\\[2.5cm]
+        \vspace*{0.3cm}
+        {\large \tenTruong}\\[0.25cm]
+        {\large \tenKhoa}\\[1.8cm]
 
-        {\Large \textbf{\tenBaoCao}}\\[1.2cm]
+        \includegraphics[width=3.2cm]{figures/logo_hust.png}\\[1.8cm]
 
-        {\LARGE \bfseries \tenDeTai}\\[2.5cm]
+        {\LARGE \textbf{\tenBaoCao}}\\[0.4cm]
+        {\Large \tenMon}\\[0.4cm]
+        {\large \emph{Đề tài: \tenDeTai}}\\[1.6cm]
 
-        \begin{flushleft}
-            \large
-            \textbf{Mã lớp:} \maLop\\[0.3cm]
-            \textbf{Mã học phần:} \maHocPhan\\[0.3cm]
-            \textbf{Giảng viên hướng dẫn:} \giangVien\\[0.3cm]
-            \textbf{Sinh viên thực hiện:} \sinhVien\\[0.3cm]
-            \textbf{MSSV:} \mssv
-        \end{flushleft}
+        \begin{tabular}{@{}p{5cm}p{6.2cm}@{}}
+            \textbf{Mã lớp:} & \maLop\\[2mm]
+            \textbf{Mã học phần:} & \maHocPhan\\[2mm]
+            \textbf{Giảng viên hướng dẫn:} & \giangVien
+        \end{tabular}\\[1.2cm]
+
+        \begin{tabular}{@{}p{5cm}p{5cm}l@{}}
+            \textbf{Sinh viên thực hiện:} & \sinhVien & \mssv
+        \end{tabular}
 
         \vfill
 
         {\large Hà Nội, tháng 12 năm 2026}
+        \vspace*{0.5cm}
     \end{center}
 \end{titlepage}
 
