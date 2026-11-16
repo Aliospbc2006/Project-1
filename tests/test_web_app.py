@@ -1060,3 +1060,59 @@ def test_benchmark_table_has_no_stray_english_with_real_benchmark_output(monkeyp
     # Không còn cột nào mang tên mã máy đọc trần (có gạch dưới) trong bảng hiển thị.
     assert not [column for column in frame.columns if "_" in column]
     assert not [w for w in app.warning if any(f in w.value for f in RAW_PYTHON_FRAGMENTS)]
+
+
+# --------------------------------------------------------------------------
+# Hình thức giao diện: CSS tĩnh an toàn, theme trong cấu hình, nhóm tham số ở thanh bên
+# --------------------------------------------------------------------------
+def test_page_css_is_static_and_contains_no_scripts_or_external_resources() -> None:
+    css = web.PAGE_CSS.lower()
+
+    assert css.strip().startswith("<style>") and css.strip().endswith("</style>")
+    assert css.count("<style>") == 1 and css.count("</style>") == 1
+    # Chuỗi chỉ gồm CSS: không có mã chạy, không tải tài nguyên ngoài, không nhận chỗ trống để ghép dữ liệu.
+    for forbidden in ("<script", "javascript:", "http://", "https://", "url(", "@import", "{}", "%s", "$"):
+        assert forbidden not in css, forbidden
+
+
+def test_page_html_is_only_the_static_css_even_with_hostile_file_name(app) -> None:
+    hostile = '<img src=x onerror=alert(1)>.pcap'
+    app.file_uploader(key="tep_pcap").set_value((hostile, scan_and_normal_pcap(), "x")).run()
+    app.button(key="chay_phan_tich").click().run()
+
+    assert not app.exception
+    html_blocks = [element.proto.body for element in app.get("html")]
+    assert html_blocks == [web.PAGE_CSS.strip()]          # dữ liệu người dùng không đi vào HTML thô
+    assert not any("onerror" in block for block in html_blocks)
+
+
+def test_sidebar_groups_parameters_by_algorithm_without_changing_keys(app) -> None:
+    labels = [expander.label for expander in app.sidebar.expander]
+
+    assert labels == ["SW (cửa sổ trượt)", "CUSUM (cộng dồn)", "TRW (kiểm định tuần tự)"]
+    assert len(app.sidebar.checkbox) == 3 and len(app.sidebar.number_input) == 10
+
+
+def test_streamlit_theme_defines_light_and_dark_palettes_with_one_accent() -> None:
+    import re
+    import tomllib
+
+    config = tomllib.loads((PROJECT_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    theme = config["theme"]
+    hex_color = re.compile(r"#[0-9a-fA-F]{6}")
+
+    assert theme["light"].keys() == theme["dark"].keys() >= {
+        "primaryColor", "backgroundColor", "secondaryBackgroundColor", "textColor"}
+    for palette in (theme["light"], theme["dark"]):
+        assert all(hex_color.fullmatch(value) for value in palette.values())
+    assert theme["light"]["backgroundColor"] != theme["dark"]["backgroundColor"]
+
+
+def test_result_page_groups_blocks_in_bordered_containers_and_keeps_download_row(app) -> None:
+    run_with_file(app, scan_and_normal_pcap())
+
+    assert not app.exception
+    # Mỗi thuật toán một khối riêng có tiêu đề rõ; thứ tự tiêu đề khớp thứ tự bảng.
+    assert [s.value for s in app.subheader] == ["Thống kê tệp", "Thống kê sau chuẩn hóa", "SW (cửa sổ trượt)",
+                                                  "CUSUM (cộng dồn)", "TRW (kiểm định tuần tự)", "Tải kết quả"]
+    assert [b.key for b in app.get("download_button")] == ["tai_json", "tai_csv"]

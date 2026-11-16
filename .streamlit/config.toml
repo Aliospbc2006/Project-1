@@ -9,3 +9,21 @@ maxUploadSize = 100     # MiB; khớp DEFAULT_MAX_BYTES (100 MiB) trong src/port
 
 [browser]
 gatherUsageStats = false   # không gửi thống kê dùng
+
+# Giao diện (chỉ là màu sắc và phông chữ, không ảnh hưởng tới logic phân tích).
+# Một màu nhấn xanh lục lam; có hai bộ màu sáng/tối, trình duyệt tự chọn theo cài đặt hệ thống.
+[theme]
+font = "sans-serif"
+baseRadius = "0.6rem"
+
+[theme.light]
+primaryColor = "#0f766e"
+backgroundColor = "#f7f9fb"
+secondaryBackgroundColor = "#e9f0f2"
+textColor = "#1b2733"
+
+[theme.dark]
+primaryColor = "#2dd4bf"
+backgroundColor = "#0f1720"
+secondaryBackgroundColor = "#17232f"
+textColor = "#e6edf3"

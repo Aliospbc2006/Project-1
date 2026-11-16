@@ -1,23 +1,21 @@
 # HUST Project I — Port Scan Lab
 
-Dự án cá nhân của Nguyễn Cảnh Châu Tuấn (MSSV 202416634), môn Project 1 (IT3150), Đại học Bách khoa Hà Nội.
-Hệ thống **phân tích PCAP ngoại tuyến** để phát hiện **quét cổng dọc bằng TCP SYN** (một máy nguồn thăm dò nhiều
-cổng của một máy đích) và so sánh ba thuật toán: **SW** (cửa sổ trượt), **CUSUM** (tổng tích lũy) và **TRW**
-(kiểm định tuần tự, biến thể quét dọc). Không dùng Machine Learning, không bắt gói trực tiếp.
-Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ; dự án không có CLI.
+Nguyễn Cảnh Châu Tuấn (MSSV 202416634), môn Project 1 (IT3150), Đại học Bách khoa Hà Nội.
+Hệ thống **phân tích PCAP ngoại tuyến** để phát hiện **quét cổng dọc bằng TCP SYN** (một máy nguồn thăm dò nhiều cổng của một máy đích) và so sánh ba thuật toán: **SW** (cửa sổ trượt), **CUSUM** (tổng tích lũy) và **TRW**(kiểm định tuần tự, biến thể quét dọc). Không dùng Machine Learning, không bắt gói trực tiếp.
+Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ
 
 ## Thành phần
 
-| Thư mục / tệp | Nội dung |
-|---|---|
-| `src/portscan_lab/` | Lõi: `pcap.py` (đọc PCAP cổ điển), `normalize.py` (loại SYN lặp, ghép phản hồi), `detectors.py` (SW/CUSUM/TRW), `analysis.py` (chạy cả chuỗi + metadata truy nguyên), `evaluate.py` (chỉ số theo nhãn), `export.py` (JSON/CSV), `web_app.py` (giao diện Web) |
-| `tests/` | Bộ kiểm thử pytest (PCAP và oracle tổng hợp, kiểm tra vàng, kiểm tra công cụ thực nghiệm) |
-| `experiments/` | Công cụ thực nghiệm: `lab/*.sh` (chạy trong VM Kali), `lab_drive.py`, `lab_collect.py`, `lab_manifest.py`, `param_search.py` (khóa tham số trên tập dev), `final_experiment.py` (đánh giá cuối), `benchmark.py`, `benchmark_final.py`; kết quả đã chạy nằm ở `experiments/results/` |
-| `data/labels/` | Manifest nhãn (dev, test), báo cáo thu dữ liệu, tham số đã khóa `frozen_params.json` |
-| `data/raw/lab/` | Khai báo phạm vi lab, nhật ký điều phối và metadata từng phiên (`sessions/`); **tệp PCAP không nằm trong Git** |
-| `data/fixtures/` | Oracle tính tay cho các thuật toán |
-| `report/` | Báo cáo LaTeX của môn học (`main.tex`, `figures/`, `tables/`) |
-| `docs/` | Tài liệu cục bộ (không nằm trong Git): xem mục [Tài liệu](#tài-liệu) |
+| Thư mục / tệp      | Nội dung                                                                                                                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/portscan_lab/` | Lõi: `pcap.py` (đọc PCAP cổ điển), `normalize.py` (loại SYN lặp, ghép phản hồi), `detectors.py` (SW/CUSUM/TRW), `analysis.py` (chạy cả chuỗi + metadata truy nguyên), `evaluate.py` (chỉ số theo nhãn), `export.py` (JSON/CSV), `web_app.py` (giao diện Web)                             |
+| `tests/`            | Bộ kiểm thử pytest (PCAP và oracle tổng hợp, kiểm tra vàng, kiểm tra công cụ thực nghiệm)                                                                                                                                                                                                                    |
+| `experiments/`      | Công cụ thực nghiệm: `lab/*.sh` (chạy trong VM Kali), `lab_drive.py`, `lab_collect.py`, `lab_manifest.py`, `param_search.py` (khóa tham số trên tập dev), `final_experiment.py` (đánh giá cuối), `benchmark.py`, `benchmark_final.py`; kết quả đã chạy nằm ở `experiments/results/` |
+| `data/labels/`      | Manifest nhãn (dev, test), báo cáo thu dữ liệu, tham số đã khóa `frozen_params.json`                                                                                                                                                                                                                           |
+| `data/raw/lab/`     | Khai báo phạm vi lab, nhật ký điều phối và metadata từng phiên (`sessions/`); **tệp PCAP không nằm trong Git**                                                                                                                                                                                       |
+| `data/fixtures/`    | Oracle tính tay cho các thuật toán                                                                                                                                                                                                                                                                                    |
+| `report/`           | Báo cáo LaTeX của môn học (`main.tex`, `figures/`, `tables/`)                                                                                                                                                                                                                                                  |
+| `docs/`             | Tài liệu cục bộ (không nằm trong Git): xem mục [Tài liệu](#tài-liệu)                                                                                                                                                                                                                                            |
 
 ## Kết quả chính (tập test, 45 run)
 
@@ -25,11 +23,11 @@ Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ; dự á
 `192.168.56.10` → `192.168.56.20` trên mạng host-only. Tham số được khóa trên tập dev (commit mã nguồn `3c29386`,
 cây làm việc sạch), rồi đánh giá cuối chạy đúng một lần trên tập test (`experiments/results/final/20261111T152934Z`):
 
-| Thuật toán | Recall | FPR | Precision | F1 |
-|---|---|---|---|---|
-| SW (K=4, W=10 s) | 1,000 | 0,333 | 0,818 | 0,900 |
-| CUSUM (bin 1 s, κ=1, ngưỡng 4) | 0,667 | 0,167 | 0,857 | 0,750 |
-| TRW (θ 0,7/0,2, P_D 0,99, P_F 0,01, timeout 1 s) | 0,889 | 0,000 | 1,000 | 0,941 |
+| Thuật toán                                      | Recall | FPR   | Precision | F1    |
+| ------------------------------------------------- | ------ | ----- | --------- | ----- |
+| SW (K=4, W=10 s)                                  | 1,000  | 0,333 | 0,818     | 0,900 |
+| CUSUM (bin 1 s, κ=1, ngưỡng 4)                 | 0,667  | 0,167 | 0,857     | 0,750 |
+| TRW (θ 0,7/0,2, P_D 0,99, P_F 0,01, timeout 1 s) | 0,889  | 0,000 | 1,000     | 0,941 |
 
 **Điều kiện khi đọc kết quả:** chỉ áp dụng cho bộ test nhỏ của một lab duy nhất (mỗi ô lưới quét chỉ một run);
 hai kịch bản `normal-multi-*` được thêm từ phân tích ngưỡng chứ không từ việc chạy detector trên dữ liệu lab;
@@ -76,7 +74,7 @@ Các biến môi trường chỉ có hiệu lực trong cửa sổ PowerShell hi
 công cụ phát triển mà không cần extras cho web, plots hoặc benchmark. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
 thêm `--basetemp=<thư mục có quyền ghi>`.
 
-Kiểm thử: **1163 test đạt, 2 bỏ qua** (Windows, Python 3.12.14; hai test bị bỏ qua cần quyền tạo symlink).
+Kiểm thử: **1168 test đạt, 2 bỏ qua** (Windows, Python 3.12.14; hai test bị bỏ qua cần quyền tạo symlink).
 
 ## Linux
 
@@ -123,10 +121,10 @@ Trạng thái: bản nháp, chưa biên dịch và chưa kiểm tra giới hạn
 
 Thư mục `docs/` (cục bộ, không nằm trong Git) gồm ba tài liệu:
 
-| Tài liệu | Nội dung |
-|---|---|
+| Tài liệu                   | Nội dung                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `docs/PROJECT_OVERVIEW.md` | Tổng quan: bài toán, phạm vi, thiết kế, ba thuật toán, dữ liệu lab, quy trình thực nghiệm, kết quả, hạn chế |
-| `docs/TOM_TAT_DU_AN.md` | Bản tóm tắt ngắn của dự án và kết quả chính |
-| `docs/CODE_GUIDE.md` | Hướng dẫn đọc mã cho người mới: từ byte PCAP đến JSON kết quả, kèm ví dụ trace thật |
+| `docs/TOM_TAT_DU_AN.md`    | Bản tóm tắt ngắn của dự án và kết quả chính                                                                       |
+| `docs/CODE_GUIDE.md`       | Hướng dẫn đọc mã cho người mới: từ byte PCAP đến JSON kết quả, kèm ví dụ trace thật                        |
 
 Quy ước trong mã: comment và docstring bằng tiếng Việt; mọi chữ hiển thị trong Web bằng tiếng Việt; không có CLI.

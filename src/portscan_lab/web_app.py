@@ -432,8 +432,106 @@ def benchmark_notes(metadata: dict) -> dict:
 # --------------------------------------------------------------------------
 # 5. Giao diện Streamlit (chỉ phần này mới import streamlit)
 # --------------------------------------------------------------------------
+# CSS TĨNH để làm đẹp trang. Đây là chuỗi do mã dự án viết sẵn: TUYỆT ĐỐI không ghép dữ liệu người dùng,
+# tên tệp hay địa chỉ IP vào đây (tránh chèn mã độc vào trang). Dữ liệu động chỉ đi qua widget gốc của Streamlit.
+# Không đặt màu chữ/màu nền cố định, để giao diện vẫn đọc tốt khi Streamlit chuyển sang nền tối;
+# chỉ dùng màu nhấn (xanh lục lam) cho viền và các màu trung tính trong suốt.
+PAGE_CSS = """
+<style>
+/* Vùng nội dung: giới hạn bề rộng để dễ đọc trên màn hình rộng, vẫn co lại trên màn hình hẹp. */
+[data-testid="stMainBlockContainer"] {
+    max-width: 1180px;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+}
+/* Tiêu đề trang dạng "hero": chữ đậm, có đường nhấn mảnh bên dưới. */
+[data-testid="stMainBlockContainer"] h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid #14b8a6;
+    display: inline-block;
+}
+/* Tiêu đề phụ trong khối kết quả: gọn hơn, không có khoảng trống thừa phía trên. */
+[data-testid="stMainBlockContainer"] h3 {
+    padding-top: 0.2rem;
+    font-size: 1.3rem;
+    font-weight: 650;
+}
+/* Nhãn tab đậm hơn một chút để dễ nhìn. */
+[data-testid="stTabs"] button[role="tab"] {
+    font-weight: 600;
+}
+/* Thẻ số liệu: bo góc, viền nhấn bên trái, nền trong suốt nhẹ (đọc tốt cả nền sáng lẫn tối). */
+[data-testid="stMetric"] {
+    padding: 0.8rem 1.1rem;
+    border-radius: 0.7rem;
+    border-left: 4px solid #14b8a6;
+    background: rgba(20, 184, 166, 0.09);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+/* Khối có viền: bo góc và đổ bóng nhẹ như thẻ. */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 0.8rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+}
+/* Bảng dữ liệu: bo góc cho khớp với các thẻ. */
+[data-testid="stDataFrame"] {
+    border-radius: 0.6rem;
+    overflow: hidden;
+}
+/* Nút chính ("Chạy phân tích") và nút tải: chữ đậm, bo góc, cao thoải mái. */
+[data-testid="stBaseButton-primary"],
+[data-testid="stDownloadButton"] button {
+    font-weight: 600;
+    border-radius: 0.6rem;
+    min-height: 2.75rem;
+}
+/* Thanh bên: tiêu đề nhỏ gọn hơn, khoảng cách đều giữa các nhóm tham số. */
+[data-testid="stSidebar"] h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] {
+    border-radius: 0.7rem;
+    margin-bottom: 0.35rem;
+}
+/* Màn hình hẹp (khoảng 1000px trở xuống): bớt lề hai bên để bảng không bị chật. */
+@media (max-width: 1000px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+    }
+}
+</style>
+"""
+
+
+def inject_page_css() -> None:
+    """Chèn CSS tĩnh ``PAGE_CSS`` vào trang (một lần mỗi lần dựng trang)."""
+    import streamlit as st
+
+    st.html(PAGE_CSS)
+
+
+def render_header() -> None:
+    """Đầu trang: tiêu đề, một dòng mô tả và khối ghi chú quyền riêng tư (tách riêng khỏi tiêu đề)."""
+    import streamlit as st
+
+    st.title("Phát hiện quét cổng dọc từ tệp PCAP")
+    st.caption("Phân tích ngoại tuyến, chạy cục bộ trên máy của bạn.")
+    with st.container(border=True):
+        st.caption("Quyền riêng tư: tệp tải lên chỉ nằm trong bộ nhớ, không ghi ra đĩa. "
+                   "Kết quả chỉ là đầu ra của bộ phát hiện.")
+
+
 def render_sidebar() -> dict:
-    """Thanh bên: bật/tắt từng thuật toán và tham số; trả form (giây) để ``build_configs`` xử lý."""
+    """Thanh bên: bật/tắt từng thuật toán và tham số; trả form (giây) để ``build_configs`` xử lý.
+
+    Mỗi thuật toán nằm trong một khối gập (expander) riêng, mặc định mở sẵn. Khóa và nhãn của
+    từng ô nhập giữ nguyên; thuật toán bị tắt thì các ô tham số của nó bị vô hiệu hóa.
+    """
     import streamlit as st
 
     defaults = default_form_values()
@@ -441,55 +539,56 @@ def render_sidebar() -> dict:
     side.header("Tham số bộ phát hiện")
     side.caption("Tham số minh họa, chưa tinh chỉnh. Thời gian nhập bằng giây.")
     form = {}
-    side.subheader("SW (cửa sổ trượt)")
-    form["sw_on"] = side.checkbox("Bật SW", defaults["sw_on"], key="sw_on")
-    form["sw_threshold"] = side.number_input("Ngưỡng K (số cổng khác nhau)", min_value=1, step=1,
-                                             value=defaults["sw_threshold"], key="sw_threshold",
-                                             disabled=not form["sw_on"])
-    form["sw_window_s"] = side.number_input("Cửa sổ W (giây)", min_value=0.0, step=1.0, format="%g",
-                                            value=defaults["sw_window_s"], key="sw_window_s",
-                                            disabled=not form["sw_on"])
-    side.subheader("CUSUM (cộng dồn)")
-    form["cusum_on"] = side.checkbox("Bật CUSUM", defaults["cusum_on"], key="cusum_on")
-    off = not form["cusum_on"]
-    form["cusum_threshold"] = side.number_input("Ngưỡng", min_value=0.0, step=1.0, format="%g",
-                                                value=defaults["cusum_threshold"], key="cusum_threshold",
-                                                disabled=off)
-    form["cusum_bin_s"] = side.number_input("Độ rộng bin (giây)", min_value=0.0, step=0.5, format="%g",
-                                            value=defaults["cusum_bin_s"], key="cusum_bin_s", disabled=off)
-    form["cusum_kappa"] = side.number_input("Mức cho phép κ (kappa)", min_value=0.0, step=0.5, format="%g",
-                                            value=defaults["cusum_kappa"], key="cusum_kappa", disabled=off)
-    side.subheader("TRW (kiểm định tuần tự)")
-    form["trw_on"] = side.checkbox("Bật TRW", defaults["trw_on"], key="trw_on")
-    off = not form["trw_on"]
-    for name, label in (("trw_theta_normal", "θ bình thường (xác suất kết nối thành công)"),
-                        ("trw_theta_scan", "θ quét (xác suất kết nối thành công của máy quét)"),
-                        ("trw_p_detect", "Xác suất phát hiện P_D"),
-                        ("trw_p_false_alarm", "Xác suất báo động giả P_F")):
-        form[name] = side.number_input(label, min_value=0.0, max_value=1.0, step=0.01, format="%g",
-                                       value=defaults[name], key=name, disabled=off)
-    form["trw_timeout_s"] = side.number_input("Thời gian chờ phản hồi - timeout (giây)", min_value=0.0, step=0.5,
-                                              format="%g", value=defaults["trw_timeout_s"],
-                                              key="trw_timeout_s", disabled=off)
+    with side.expander("SW (cửa sổ trượt)", expanded=True):
+        form["sw_on"] = st.checkbox("Bật SW", defaults["sw_on"], key="sw_on")
+        form["sw_threshold"] = st.number_input("Ngưỡng K (số cổng khác nhau)", min_value=1, step=1,
+                                               value=defaults["sw_threshold"], key="sw_threshold",
+                                               disabled=not form["sw_on"])
+        form["sw_window_s"] = st.number_input("Cửa sổ W (giây)", min_value=0.0, step=1.0, format="%g",
+                                              value=defaults["sw_window_s"], key="sw_window_s",
+                                              disabled=not form["sw_on"])
+    with side.expander("CUSUM (cộng dồn)", expanded=True):
+        form["cusum_on"] = st.checkbox("Bật CUSUM", defaults["cusum_on"], key="cusum_on")
+        off = not form["cusum_on"]
+        form["cusum_threshold"] = st.number_input("Ngưỡng", min_value=0.0, step=1.0, format="%g",
+                                                  value=defaults["cusum_threshold"], key="cusum_threshold",
+                                                  disabled=off)
+        form["cusum_bin_s"] = st.number_input("Độ rộng bin (giây)", min_value=0.0, step=0.5, format="%g",
+                                              value=defaults["cusum_bin_s"], key="cusum_bin_s", disabled=off)
+        form["cusum_kappa"] = st.number_input("Mức cho phép κ (kappa)", min_value=0.0, step=0.5, format="%g",
+                                              value=defaults["cusum_kappa"], key="cusum_kappa", disabled=off)
+    with side.expander("TRW (kiểm định tuần tự)", expanded=True):
+        form["trw_on"] = st.checkbox("Bật TRW", defaults["trw_on"], key="trw_on")
+        off = not form["trw_on"]
+        for name, label in (("trw_theta_normal", "θ bình thường (xác suất kết nối thành công)"),
+                            ("trw_theta_scan", "θ quét (xác suất kết nối thành công của máy quét)"),
+                            ("trw_p_detect", "Xác suất phát hiện P_D"),
+                            ("trw_p_false_alarm", "Xác suất báo động giả P_F")):
+            form[name] = st.number_input(label, min_value=0.0, max_value=1.0, step=0.01, format="%g",
+                                         value=defaults[name], key=name, disabled=off)
+        form["trw_timeout_s"] = st.number_input("Thời gian chờ phản hồi - timeout (giây)", min_value=0.0, step=0.5,
+                                                format="%g", value=defaults["trw_timeout_s"],
+                                                key="trw_timeout_s", disabled=off)
     return form
 
 
 def render_pair_section(run: AnalysisRun, algorithm: Algorithm) -> None:
-    """Một phần của một thuật toán: số cặp, số cặp có cảnh báo và bảng cặp (đã cắt bớt nếu quá dài)."""
+    """Một khối của một thuật toán: số cặp, số cặp có cảnh báo và bảng cặp (đã cắt bớt nếu quá dài)."""
     import streamlit as st
 
     table = pair_table(run.results[algorithm], run.summary.start_ns)
-    st.subheader(ALGORITHM_TITLES[algorithm])
-    left, right = st.columns(2)
-    left.metric("Số cặp (nguồn, đích)", table.total)
-    right.metric("Số cặp có cảnh báo", table.alerted)
-    if not table.rows:
-        st.info("Không có cặp nào (không có SYN nào được phát hiện).")
-        return
-    st.dataframe(display_frame(table.rows), hide_index=True)
-    note = truncation_note(table)
-    if note:
-        st.warning(note)
+    with st.container(border=True):
+        st.subheader(ALGORITHM_TITLES[algorithm])
+        left, right = st.columns(2)
+        left.metric("Số cặp (nguồn, đích)", table.total)
+        right.metric("Số cặp có cảnh báo", table.alerted)
+        if not table.rows:
+            st.info("Không có cặp nào (không có SYN nào được phát hiện).")
+            return
+        st.dataframe(display_frame(table.rows), hide_index=True, width="stretch")
+        note = truncation_note(table)
+        if note:
+            st.warning(note)
 
 
 def render_result(stored: StoredResult) -> None:
@@ -500,20 +599,25 @@ def render_result(stored: StoredResult) -> None:
         st.error(stored.error)
         return
     run = stored.run
-    st.subheader("Thống kê tệp")
-    st.dataframe(file_stat_rows(run), hide_index=True)
-    st.subheader("Thống kê sau chuẩn hóa")
-    st.dataframe(normalization_rows(run), hide_index=True)
+    # Thứ tự bảng giữ nguyên: [0] thống kê tệp, [1] sau chuẩn hóa, rồi bảng của từng thuật toán.
+    with st.container(border=True):
+        st.subheader("Thống kê tệp")
+        st.dataframe(file_stat_rows(run), hide_index=True, width="stretch")
+    with st.container(border=True):
+        st.subheader("Thống kê sau chuẩn hóa")
+        st.dataframe(normalization_rows(run), hide_index=True, width="stretch")
     for algorithm in Algorithm:
         if algorithm in run.results:
             render_pair_section(run, algorithm)
     if Algorithm.TRW in run.results:
         st.caption("TRW chỉ biết kết quả kết nối khi có phản hồi hoặc hết timeout, nên cảnh báo của TRW "
                    "muộn hơn SW/CUSUM cỡ thời gian timeout.")
-    st.subheader("Tải kết quả")
-    for spec in download_specs(stored.downloads):
-        st.download_button(spec["label"], spec["data"], file_name=spec["file_name"], mime=spec["mime"],
-                           key=spec["key"])
+    with st.container(border=True):
+        st.subheader("Tải kết quả")
+        specs = download_specs(stored.downloads)
+        for column, spec in zip(st.columns(len(specs)), specs):   # mỗi nút một cột, cùng một hàng
+            column.download_button(spec["label"], spec["data"], file_name=spec["file_name"], mime=spec["mime"],
+                                   key=spec["key"], width="stretch")
 
 
 def render_analysis_tab(form: dict) -> None:
@@ -527,30 +631,33 @@ def render_analysis_tab(form: dict) -> None:
             "(cỡ timeout khi cổng không phản hồi).\n"
             "- Nhãn và đánh giá (recall, FPR...) nằm ngoài giao diện này.\n"
             "- Chỉ số gói bằng chứng tính từ 0; Wireshark đánh số gói từ 1.")
-    uploaded = st.file_uploader("Tải lên tệp PCAP cổ điển (chưa hỗ trợ PCAPNG)", key="tep_pcap")
-    # Kiểm tra kích thước bằng ``uploaded.size`` TRƯỚC khi đọc/băm: tệp quá lớn không bị đọc thêm.
-    size_error = file_size_error(uploaded.size, DEFAULT_MAX_BYTES) if uploaded is not None else None
-    if size_error:
-        st.error(size_error)
-    data = uploaded.getvalue() if uploaded is not None and not size_error else None   # chỉ giữ trong bộ nhớ
+    # Khối đầu vào (tải tệp + nút chạy + thông báo trạng thái) gom trong một khung có viền.
+    with st.container(border=True):
+        uploaded = st.file_uploader("Tải lên tệp PCAP cổ điển (chưa hỗ trợ PCAPNG)", key="tep_pcap")
+        # Kiểm tra kích thước bằng ``uploaded.size`` TRƯỚC khi đọc/băm: tệp quá lớn không bị đọc thêm.
+        size_error = file_size_error(uploaded.size, DEFAULT_MAX_BYTES) if uploaded is not None else None
+        if size_error:
+            st.error(size_error)
+        data = uploaded.getvalue() if uploaded is not None and not size_error else None   # chỉ giữ trong bộ nhớ
 
-    configs = None
-    try:
-        configs = build_configs(form)
-    except (ConfigError, InputError) as error:
-        st.error(str(error))
-    current_key = input_key(data, configs) if data is not None and configs else None
+        configs = None
+        try:
+            configs = build_configs(form)
+        except (ConfigError, InputError) as error:
+            st.error(str(error))
+        current_key = input_key(data, configs) if data is not None and configs else None
 
-    if st.button("Chạy phân tích", type="primary", disabled=current_key is None, key="chay_phan_tich"):
-        with st.spinner("Đang phân tích..."):
-            st.session_state[SESSION_KEY] = compute_result(data, configs)
+        if st.button("Chạy phân tích", type="primary", disabled=current_key is None, key="chay_phan_tich",
+                     width="stretch"):
+            with st.spinner("Đang phân tích..."):
+                st.session_state[SESSION_KEY] = compute_result(data, configs)
 
-    stored, state = select_current_result(st.session_state.get(SESSION_KEY), current_key)
-    if current_key is not None:
-        if state == "cu":
-            st.warning("Kết quả cũ không còn khớp tệp/tham số hiện tại, hãy bấm Chạy phân tích.")
-    elif uploaded is None and configs:   # nút đang khóa vì chưa có tệp: nhắc tải tệp, không nhắc bấm nút
-        st.info("Hãy tải lên một tệp PCAP cổ điển rồi bấm Chạy phân tích.")
+        stored, state = select_current_result(st.session_state.get(SESSION_KEY), current_key)
+        if current_key is not None:
+            if state == "cu":
+                st.warning("Kết quả cũ không còn khớp tệp/tham số hiện tại, hãy bấm Chạy phân tích.")
+        elif uploaded is None and configs:   # nút đang khóa vì chưa có tệp: nhắc tải tệp, không nhắc bấm nút
+            st.info("Hãy tải lên một tệp PCAP cổ điển rồi bấm Chạy phân tích.")
     if stored is not None:
         render_result(stored)
 
@@ -585,21 +692,21 @@ def render_benchmark_tab() -> None:
         else:
             st.caption("Không xác định được trạng thái cây làm việc Git lúc đo.")
     if view.summary_rows:
-        st.subheader("Tóm tắt thời gian")
-        st.dataframe(summary_display_rows(view.summary_rows), hide_index=True)
+        with st.container(border=True):
+            st.subheader("Tóm tắt thời gian")
+            st.dataframe(summary_display_rows(view.summary_rows), hide_index=True, width="stretch")
     if view.metadata is not None:
         with st.expander("Siêu dữ liệu đầy đủ (metadata.json)"):
             st.json(view.metadata)
 
 
 def main() -> None:
-    """Dựng trang: tiêu đề, thanh bên tham số và hai tab."""
+    """Dựng trang: CSS tĩnh, đầu trang, thanh bên tham số và hai tab."""
     import streamlit as st
 
     st.set_page_config(page_title="Phát hiện quét cổng dọc từ PCAP", layout="wide")
-    st.title("Phát hiện quét cổng dọc từ tệp PCAP")
-    st.caption("Phân tích ngoại tuyến, chạy cục bộ. Tệp tải lên chỉ nằm trong bộ nhớ, không ghi ra đĩa. "
-               "Kết quả chỉ là đầu ra của bộ phát hiện.")
+    inject_page_css()
+    render_header()
     form = render_sidebar()
     analysis_tab, benchmark_tab = st.tabs(["Phân tích PCAP", "Kết quả benchmark đã lưu"])
     with analysis_tab:
