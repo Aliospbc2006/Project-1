@@ -1,4 +1,4 @@
-"""Kiểm tra ``experiments/benchmark_final.py`` (P11: benchmark CUỐI với tham số đã khóa).
+"""Kiểm tra ``experiments/benchmark_final.py`` (benchmark CUỐI với tham số đã khóa).
 
 Các PCAP dựng trong ``tmp_path`` là dữ liệu TỔNG HỢP nhỏ chỉ để thử logic; chúng được khai ``data_origin = "lab"``
 trong manifest tạm vì script từ chối đầu vào không phải lab, nhưng KHÔNG phải PCAP lab thật và không bao giờ được ghi
@@ -328,7 +328,7 @@ def test_small_end_to_end_writes_final_context(tmp_path: Path, monkeypatch) -> N
         assert stale not in text
     note = metadata["config"]["detector_params_note"]
     assert note == bf.frozen_params_note(bf.frozen_detector_configs(frozen))
-    for expected in ("frozen_params.json", "P14", "SW K=4, W=10 s", "CUSUM bin 1 s, kappa=1, ngưỡng 4",
+    for expected in ("frozen_params.json", "đã khóa trên tập dev", "SW K=4, W=10 s", "CUSUM bin 1 s, kappa=1, ngưỡng 4",
                      "TRW theta 0,7/0,2, P_D=0,99, P_F=0,01, timeout 1 s"):
         assert expected in note
     assert result.benchmark_result.metadata["config"]["detector_params_note"] == note   # dict trả về khớp tệp

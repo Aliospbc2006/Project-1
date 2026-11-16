@@ -1,4 +1,4 @@
-"""Kiểm tra ``experiments/lab_drive.py`` (P15: tự động hóa thu 45 run TEST qua ssh/scp).
+"""Kiểm tra ``experiments/lab_drive.py`` (tự động hóa thu 45 run TEST qua ssh/scp).
 
 AN TOÀN: KHÔNG test nào chạy ssh/scp/subprocess thật hay chạm mạng. Toàn bộ VM được thay bằng bộ chạy GIẢ
 (``FakeLab``) và phiên ``ssh -tt`` GIẢ (``FakeSession``) ghi mọi bước vào một danh sách sự kiện chung. Mọi tệp ghi vào
@@ -287,7 +287,7 @@ def test_estimate_formula():
 
 
 def test_filtered_scenarios_use_send_factor_and_timeout_has_margin():
-    """scan-filtered-128p-0.5pps: nmap gửi 3 SYN/cổng lọc nên thực tế ~811 s; timeout phải dư rộng (m1)."""
+    """scan-filtered-128p-0.5pps: nmap gửi 3 SYN/cổng lọc nên thực tế ~811 s; timeout phải dư rộng."""
     worst = next(i for i in PLAN if i.scenario == "scan-filtered-128p-0.5pps")
     real_expected = 3 * 128 / 0.5 + 5 + 20 + 3
     assert worst.est_seconds == 826 and worst.est_seconds >= real_expected
@@ -933,7 +933,7 @@ def test_write_log_appends_json_lines(lab_dirs):
 
 
 # --------------------------------------------------------------------------
-# Vòng review 1: tiến trình sót (M1), gợi ý sudo (m2), lỗi OSError (m3), Ctrl+C lần hai (m4), lỗ hổng test (m5)
+# Kiểm tra tiến trình sót, gợi ý sudo, lỗi OSError, cảnh báo Ctrl+C lần hai và các lỗ hổng kiểm thử còn lại
 # --------------------------------------------------------------------------
 def test_process_check_commands_are_self_matching_safe():
     steps = ld.process_steps()

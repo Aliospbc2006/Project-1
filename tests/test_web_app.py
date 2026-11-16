@@ -1,4 +1,4 @@
-"""Kiểm tra giao diện web (P13): phần thuần Python và (khi có extra ``web``) trang Streamlit bằng ``AppTest``.
+"""Kiểm tra giao diện web: phần thuần Python và (khi có extra ``web``) trang Streamlit bằng ``AppTest``.
 
 Dữ liệu là PCAP TỔNG HỢP dựng bằng ``pcap_builder`` (không phải PCAP lab hay PCAP công khai).
 Các test hàm thuần chạy chỉ với ``--dev``; test dùng Streamlit bị bỏ qua nếu thiếu streamlit.

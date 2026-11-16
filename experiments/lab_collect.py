@@ -1,4 +1,4 @@
-"""P09: gom log phiên + PCAP lab thành manifest nháp có nhãn (script nghiên cứu, KHÔNG phải CLI).
+"""Gom log phiên + PCAP lab thành manifest nháp có nhãn (script nghiên cứu, KHÔNG phải CLI).
 
 Cách dùng: chạy ``python experiments/lab_collect.py`` (không đọc tham số dòng lệnh). Mọi lựa chọn nằm ở các hằng số
 ``DEFAULT_*`` đầu tệp. Script chỉ ĐỌC dữ liệu đã chép về Windows, KHÔNG chạy nmap/tcpdump, KHÔNG gửi gói tin nào
@@ -14,7 +14,7 @@ chép về bằng scp)::
 
 Đầu ra (không ghi đè, không để dở dang)::
 
-    data/labels/<set>_manifest.json               (portscan-manifest-1, dùng cho P14/P15)
+    data/labels/<set>_manifest.json               (portscan-manifest-1, dùng cho bước khóa tham số và đánh giá cuối)
     data/labels/<set>_collect_report.json         (run đạt, run bị loại + lý do, cảnh báo, số run theo kịch bản)
 
 NHÃN ĐỘC LẬP VỚI DETECTOR: mỗi run chỉ có MỘT nhãn cho cặp 192.168.56.10 -> 192.168.56.20, lấy từ ``kind`` của kịch bản
@@ -69,8 +69,8 @@ from portscan_lab.pcap import read_pcap
 # --------------------------------------------------------------------------
 # Hằng số cấu hình (sửa ở đây, không có dòng lệnh)
 # --------------------------------------------------------------------------
-# Tập đang gom: "dev" hoặc "test". Tập dev đã gom xong và P14 đã khóa tham số trên đó, nên giá trị hiện tại là "test"
-# (dành cho P15). Muốn gom lại dev thì phải tự đổi hằng số này; lưu ý công cụ không ghi đè, nên sẽ không thay được
+# Tập đang gom: "dev" hoặc "test". Tập dev đã gom xong và tham số đã được khóa trên đó, nên giá trị hiện tại là "test"
+# (dành cho đánh giá cuối). Muốn gom lại dev thì phải tự đổi hằng số này; lưu ý công cụ không ghi đè, nên sẽ không thay được
 # dev_manifest.json / dev_collect_report.json đã có.
 DEFAULT_SET_NAME = "test"
 DEFAULT_SESSIONS_DIR = _REPO_ROOT / "data" / "raw" / "lab" / "sessions"
@@ -83,7 +83,7 @@ LAB_SRC_IP = "192.168.56.10"            # ps-scanner (nguồn duy nhất đượ
 LAB_DST_IP = "192.168.56.20"            # ps-target (đích duy nhất được phép)
 LAB_IFACE = "eth1"
 CLOCK_SKEW_MAX_NS = 50_000_000          # 0,05 giây: ngưỡng độ lệch chrony và dung sai mốc thời gian
-MAX_TRW_TIMEOUT_NS = 3 * SECOND_NS      # timeout TRW lớn nhất của lưới P14 (để cảnh báo cửa sổ nhãn)
+MAX_TRW_TIMEOUT_NS = 3 * SECOND_NS      # timeout TRW lớn nhất của lưới tham số (để cảnh báo cửa sổ nhãn)
 MIN_QUIET_TAIL_S = 4                    # phải lớn hơn timeout TRW lớn nhất (3 giây)
 MAX_SESSION_JSON_BYTES = 64 * 1024
 MAX_COMMAND_LOG_BYTES = 16 * 1024 * 1024
@@ -628,7 +628,7 @@ def build_manifest(set_name: str, sessions_dir: Path | str, pcap_base_dir: Path 
     kinds = {item["kind"] for item in report.accepted}
     for kind in ("scan", "normal"):
         if kind not in kinds:
-            report.warnings.append(f"Chưa có run nào thuộc loại '{kind}'; P14/P15 cần cả scan lẫn normal.")
+            report.warnings.append(f"Chưa có run nào thuộc loại '{kind}'; bước khóa tham số và đánh giá cuối cần cả scan lẫn normal.")
     report.warnings.append(f"Mới có {len(report.runs_by_scenario)}/{len(catalog)} kịch bản trong danh mục (không bắt buộc đủ hết); "
                            "xem 'missing_scenarios' trong báo cáo để biết kịch bản còn thiếu.")
     return manifest, report
@@ -733,7 +733,7 @@ def main() -> None:
         print(line)
     print(f"Đã ghi manifest: {manifest_path}")
     print(f"Đã ghi báo cáo:  {report_path}")
-    print("Hãy tự kiểm tra manifest và báo cáo trước khi dùng cho P14/P15; công cụ này không xác nhận thay bạn.")
+    print("Hãy tự kiểm tra manifest và báo cáo trước khi dùng cho bước khóa tham số và đánh giá cuối; công cụ này không xác nhận thay bạn.")
 
 
 if __name__ == "__main__":

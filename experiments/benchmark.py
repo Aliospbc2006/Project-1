@@ -49,8 +49,7 @@ Dữ liệu đầu vào có ba nguồn, luôn được đánh dấu trong metada
   * ``lab``: PCAP lab thật (chỉ khi chủ dự án cung cấp).
 
 Tham số detector mặc định là THAM SỐ MINH HỌA, CHƯA TUNE (SW K=8, W=10 s; CUSUM bin 1 s,
-kappa=1, ngưỡng 8; TRW theta 0,8/0,2, P_D=0,99, P_F=0,01, timeout 3 s; xem mục "Chạy thử trên
-PCAP công khai" trong ``docs/project-plan/PROJECT_PLAN.md``). Big-O KHÔNG được suy ra từ
+kappa=1, ngưỡng 8; TRW theta 0,8/0,2, P_D=0,99, P_F=0,01, timeout 3 s). Big-O KHÔNG được suy ra từ
 benchmark này.
 
 Phạm vi thời gian đo: KHÔNG gồm việc đọc tệp PCAP từ đĩa. Mỗi tệp được đọc vào bộ nhớ MỘT lần
@@ -117,8 +116,7 @@ STATISTICS_METHOD = (
 )
 DETECTOR_PARAMS_NOTE = (
     "Tham số detector là tham số minh họa, chưa tune (SW K=8, W=10 s; CUSUM bin 1 s, kappa=1, ngưỡng 8; "
-    "TRW theta 0,8/0,2, P_D=0,99, P_F=0,01, timeout 3 s; xem mục chạy thử PCAP công khai trong "
-    "docs/project-plan/PROJECT_PLAN.md)."
+    "TRW theta 0,8/0,2, P_D=0,99, P_F=0,01, timeout 3 s)."
 )
 TIMING_SCOPE_NOTE = (
     "Thời gian đo KHÔNG gồm việc đọc tệp PCAP từ đĩa: tệp được đọc vào bộ nhớ một lần, ngoài vùng đo; "

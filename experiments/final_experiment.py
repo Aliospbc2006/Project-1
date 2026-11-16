@@ -1,4 +1,4 @@
-"""P15: chạy đánh giá CUỐI trên dữ liệu TEST với tham số đã khóa (script nghiên cứu, KHÔNG phải CLI).
+"""Chạy đánh giá CUỐI trên dữ liệu TEST với tham số đã khóa (script nghiên cứu, KHÔNG phải CLI).
 
 Cách dùng: chạy ``python experiments/final_experiment.py`` (không đọc tham số dòng lệnh). Điều kiện cần, do chủ dự án
 chuẩn bị theo thứ tự: (1) chạy ``param_search.py`` trên tập dev để khóa tham số; (2) CHÉP NGUYÊN VẸN
@@ -76,7 +76,7 @@ LIMITATIONS = (
     "không cảnh báo (đếm ở alerts_outside_window).",
     "Số run và số đơn vị theo từng nhóm kịch bản thường rất nhỏ (cột n_units): tỉ lệ theo nhóm rất không ổn định, "
     "không suy diễn quá mức; kết quả chỉ áp dụng cho đúng kịch bản và môi trường đã thu.",
-    "Tham số đã khóa lấy từ lưới minh họa của P14, không được chứng minh là tối ưu.",
+    "Tham số đã khóa lấy từ lưới tham số minh họa ở bước khóa tham số, không được chứng minh là tối ưu.",
     "Độ trễ của TRW gồm cả thời gian chờ phản hồi/timeout nên không so sánh trực tiếp với SW/CUSUM; độ trễ chỉ tính cho "
     "TP có scan_start_ns và là thời gian trong PCAP, không phải thời gian chạy của máy.",
     "Kiểm tra 'khóa trước khi thu' dựa trên collected_at do chủ dự án tự ghi trong manifest và mã băm tự thân của tệp "

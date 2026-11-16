@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chuẩn bị ps-target cho thí nghiệm lab (P09). Công cụ lab trong terminal Kali, KHÔNG phải CLI của ứng dụng.
+# Chuẩn bị ps-target cho thí nghiệm lab. Công cụ lab trong terminal Kali, KHÔNG phải CLI của ứng dụng.
 #
 # Cách dùng:   target_prepare.sh        (không có đối số)
 # Chạy được nhiều lần (idempotent): việc gì đã có sẵn thì bỏ qua.

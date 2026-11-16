@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Danh mục kịch bản thu dữ liệu lab (P09). Tệp này được `source` bởi scanner_session.sh, chạy trên ps-scanner.
+# Danh mục kịch bản thu dữ liệu lab. Tệp này được `source` bởi scanner_session.sh, chạy trên ps-scanner.
 #
 # Đây là công cụ lab chạy trong terminal Kali, KHÔNG phải CLI của ứng dụng.
 #
@@ -31,7 +31,7 @@
 # normal-retry-closed chỉ thử lại MỘT cổng đóng (20000) để không giống một lượt quét dọc nhỏ.
 # normal-multi-slow và normal-multi-fast là hai ca bình thường KHÓ: một client hợp lệ dùng 12 dịch vụ thật (cổng
 # 22, 80, 8080, 8081-8089, MỖI cổng đều mở và kết nối thành công), mỗi cổng đúng một lần. Nhãn normal chỉ vì ý định
-# của kịch bản (client dùng dịch vụ hợp lệ), KHÔNG được tinh chỉnh theo kết quả detector. Trong lưới tham số P14 hiện
+# của kịch bản (client dùng dịch vụ hợp lệ), KHÔNG được tinh chỉnh theo kết quả detector. Trong lưới tham số hiện
 # tại, bốn ca cũ không thể làm detector nào báo nhầm vì chỉ chạm 2-3 cổng. Hai ca normal-multi-* chạm 12 cổng khác
 # nhau nên DỰ KIẾN làm SW và CUSUM báo nhầm tùy tham số; TRW theo cấu tạo không thể báo nhầm trên chuỗi mà mọi kết
 # nối đều thành công. Đây là GIẢ THUYẾT thiết kế, KHÔNG phải kết quả đo.

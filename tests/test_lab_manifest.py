@@ -1,4 +1,4 @@
-"""Kiểm tra ``experiments/lab_manifest.py`` (P14/P15: manifest, nhãn độc lập, tiện ích dùng chung).
+"""Kiểm tra ``experiments/lab_manifest.py`` (manifest, nhãn độc lập, tiện ích dùng chung).
 
 Mọi PCAP là dữ liệu TỔNG HỢP dựng bằng byte trong test (không phải PCAP lab thật). Mọi thứ ghi vào ``tmp_path``.
 """

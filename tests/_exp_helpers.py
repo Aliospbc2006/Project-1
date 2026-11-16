@@ -1,4 +1,4 @@
-"""Hàm dùng chung cho test của các script thực nghiệm P14/P15 (``experiments/``).
+"""Hàm dùng chung cho test của các script thực nghiệm khóa tham số và đánh giá cuối (``experiments/``).
 
 Mọi PCAP ở đây là dữ liệu TỔNG HỢP dựng bằng byte trong test (qua ``pcap_builder``), KHÔNG phải PCAP lab
 thật. Mọi manifest dựng ở đây đặt ``data_origin = "synthetic"`` (hoặc ``lab`` chỉ để thử đường đi của mã, vẫn

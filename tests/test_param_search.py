@@ -1,4 +1,4 @@
-"""Kiểm tra ``experiments/param_search.py`` (P14: tìm tham số trên tập dev và khóa).
+"""Kiểm tra ``experiments/param_search.py`` (tìm tham số trên tập dev và khóa).
 
 Mọi PCAP là dữ liệu TỔNG HỢP dựng bằng byte trong test (xem ``_exp_helpers``), không phải PCAP lab thật. Kết quả
 ghi vào ``tmp_path``. Kỳ vọng tính tay nằm trong comment; bộ dữ liệu dev gồm 4 cặp:

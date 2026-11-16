@@ -17,12 +17,13 @@ Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ; dự á
 | `data/raw/lab/` | Khai báo phạm vi lab, nhật ký điều phối và metadata từng phiên (`sessions/`); **tệp PCAP không nằm trong Git** |
 | `data/fixtures/` | Oracle tính tay cho các thuật toán |
 | `report/` | Báo cáo LaTeX của môn học (`main.tex`, `figures/`, `tables/`) |
+| `docs/` | Tài liệu cục bộ (không nằm trong Git): xem mục [Tài liệu](#tài-liệu) |
 
 ## Kết quả chính (tập test, 45 run)
 
 Đã thu và đóng gói 14 run dev và 45 run test (27 quét + 18 bình thường) trong lab hai máy ảo
-`192.168.56.10` → `192.168.56.20` trên mạng host-only. Tham số được khóa trên tập dev (tag Git `p14-freeze`),
-rồi đánh giá cuối chạy đúng một lần trên tập test (`experiments/results/final/20261111T152934Z`):
+`192.168.56.10` → `192.168.56.20` trên mạng host-only. Tham số được khóa trên tập dev (commit mã nguồn `3c29386`,
+cây làm việc sạch), rồi đánh giá cuối chạy đúng một lần trên tập test (`experiments/results/final/20261111T152934Z`):
 
 | Thuật toán | Recall | FPR | Precision | F1 |
 |---|---|---|---|---|
@@ -37,15 +38,15 @@ bài kiểm tra. Nhãn lấy từ kịch bản và nhật ký phiên, không l�
 
 **Benchmark cuối** (`experiments/results/benchmark_final/20261111T162301Z`) chạy trên WSL2 Ubuntu 24.04: Linux thật
 nhưng ảo hóa Hyper-V và dùng chung CPU với máy chủ Windows, nên chỉ có giá trị cho môi trường đó. Số liệu đánh giá
-độ chính xác chạy trên Windows/Python 3.12.14. Chủ dự án đã xác nhận nghiệm thu P11, P14, P15 ngày 11/11/2026.
+độ chính xác chạy trên Windows/Python 3.12.14.
 
 ## Tái lập và dữ liệu
 
 - Tệp PCAP lab thật (`data/raw/lab/**/*.pcap`) và PCAP công khai (`data/raw/public/`) bị `.gitignore` loại khỏi Git vì
   dung lượng và quyền sử dụng. Repo giữ manifest, mã băm sha256, metadata phiên và toàn bộ kết quả đã chạy, nên có thể
-  kiểm tra toàn vẹn nhưng **không chạy lại đánh giá cuối nếu thiếu các tệp PCAP**. Bản sao lưu PCAP do chủ dự án giữ riêng.
+  kiểm tra toàn vẹn nhưng **không chạy lại đánh giá cuối nếu thiếu các tệp PCAP**. Bản sao lưu PCAP do tác giả giữ riêng.
 - Các PCAP dùng trong test là **tổng hợp**, không phải PCAP lab.
-- `AGENTS.md` và thư mục `docs/` (kế hoạch, hướng dẫn, mẫu của giảng viên) là tài liệu cục bộ của chủ dự án, không có trong Git.
+- `AGENTS.md` và thư mục `docs/` là tài liệu cục bộ của tác giả, được `.gitignore` loại khỏi Git.
 
 ## Yêu cầu
 
@@ -75,7 +76,7 @@ Các biến môi trường chỉ có hiệu lực trong cửa sổ PowerShell hi
 công cụ phát triển mà không cần extras cho web, plots hoặc benchmark. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
 thêm `--basetemp=<thư mục có quyền ghi>`.
 
-Kiểm thử: **1163 test đạt, 2 bỏ qua** (Windows, Python 3.12.14).
+Kiểm thử: **1163 test đạt, 2 bỏ qua** (Windows, Python 3.12.14; hai test bị bỏ qua cần quyền tạo symlink).
 
 ## Linux
 
@@ -115,10 +116,17 @@ hiện "Chưa có kết quả benchmark đã lưu" (không phải lỗi). Kết 
 
 `report/main.tex` dựa trên mẫu của giảng viên; cần biên dịch bằng XeLaTeX hoặc LuaLaTeX (fontspec + TeX Gyre Termes), ví dụ
 upload thư mục `report/` lên Overleaf với Compiler = XeLaTeX. Các bảng trong `report/tables/` được sinh từ CSV trong
-`experiments/results/` bằng một script tạm của điều phối viên (không nằm trong repo) và đã đối chiếu số liệu với CSV; không sửa tay. Trạng thái: bản nháp, chưa biên dịch và chưa kiểm tra giới hạn 20 trang.
+`experiments/results/` bằng một script tạm (không nằm trong repo) và đã đối chiếu số liệu với CSV; không sửa tay.
+Trạng thái: bản nháp, chưa biên dịch và chưa kiểm tra giới hạn 20 trang.
 
-## Quy trình làm việc
+## Tài liệu
 
-P01–P08 do GPT-6 Luna viết và GPT-6.1 Sol review (lịch sử, giữ nguyên). Từ P08.5, mã/test/script do Claude Sonnet 5.5 viết và
-mỗi phase được Claude Opus 5.5 review độc lập; phần chưa có review Opus được ghi rõ là "Claude review: chưa thực hiện" trong
-kế hoạch cục bộ. Comment/docstring trong mã và chữ hiển thị trong Web dùng tiếng Việt.
+Thư mục `docs/` (cục bộ, không nằm trong Git) gồm ba tài liệu:
+
+| Tài liệu | Nội dung |
+|---|---|
+| `docs/PROJECT_OVERVIEW.md` | Tổng quan: bài toán, phạm vi, thiết kế, ba thuật toán, dữ liệu lab, quy trình thực nghiệm, kết quả, hạn chế |
+| `docs/TOM_TAT_DU_AN.md` | Bản tóm tắt ngắn của dự án và kết quả chính |
+| `docs/CODE_GUIDE.md` | Hướng dẫn đọc mã cho người mới: từ byte PCAP đến JSON kết quả, kèm ví dụ trace thật |
+
+Quy ước trong mã: comment và docstring bằng tiếng Việt; mọi chữ hiển thị trong Web bằng tiếng Việt; không có CLI.

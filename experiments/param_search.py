@@ -1,4 +1,4 @@
-"""P14: tìm tham số detector trên dữ liệu DEV và KHÓA chúng (script nghiên cứu, KHÔNG phải CLI).
+"""Tìm tham số detector trên dữ liệu DEV và KHÓA chúng (script nghiên cứu, KHÔNG phải CLI).
 
 Cách dùng: chạy ``python experiments/param_search.py`` (không đọc tham số dòng lệnh). Mọi lựa chọn nằm trong
 ``SearchConfig`` hoặc các hằng số ``DEFAULT_*`` ở đầu tệp. Điều kiện cần: chủ dự án đã tạo manifest dev
@@ -17,7 +17,7 @@ Quy trình:
      hợp lệ); FPR ``None`` coi là kém nhất khi hòa. So sánh bằng phân số chính xác (``Fraction``), không dùng
      số thực nên không có chuyện hòa giả hay lệch do làm tròn.
   5. Ghi ``experiments/results/param_search/<run_id>/`` gồm ``grid_results.csv`` (mọi ứng viên),
-     ``frozen_params.json`` (cấu hình đã khóa, nguồn DUY NHẤT cho P15) và ``metadata.json``. Không ghi đè thư
+     ``frozen_params.json`` (cấu hình đã khóa, nguồn DUY NHẤT cho bước đánh giá cuối) và ``metadata.json``. Không ghi đè thư
      mục có sẵn và không để lại thư mục dở dang khi lỗi.
 
 Lưới mặc định (``default_grid``; thứ tự dưới đây cũng là thứ tự phá hòa, vòng ngoài trước, vòng trong sau):
@@ -29,7 +29,7 @@ Lưới mặc định (``default_grid``; thứ tự dưới đây cũng là th�
 
 Cơ chế khóa (freeze): ``frozen_params.json`` chứa ``content_sha256`` = SHA-256 của JSON chuẩn tắc của MỌI trường
 còn lại. ``load_frozen`` tính lại và so; sửa tay bất kỳ giá trị nào (kể cả ``frozen_at``) sẽ bị phát hiện. Đây
-chỉ là phát hiện sửa nhầm/sửa tay, KHÔNG phải chữ ký: ai cố ý có thể tính lại mã băm. Nhờ vậy P15 chỉ cần tệp
+chỉ là phát hiện sửa nhầm/sửa tay, KHÔNG phải chữ ký: ai cố ý có thể tính lại mã băm. Nhờ vậy bước đánh giá cuối chỉ cần tệp
 này (kèm danh sách run_id và sha256 PCAP của tập dev để chặn rò rỉ dữ liệu) mà không cần đọc lại tập dev.
 """
 
@@ -96,7 +96,7 @@ LIMITATIONS = (
     "Các giá trị trong lưới là tham số minh họa, CHƯA được tinh chỉnh trước khi chạy tìm kiếm; ứng viên tốt nhất "
     "trong lưới không nhất thiết là tối ưu ngoài lưới.",
     "F1 được gộp (micro) qua mọi run dev; số run và số đơn vị nhỏ thì lựa chọn có thể không ổn định, và kết quả "
-    "tune không phải bằng chứng hiệu quả (chỉ kết quả P15 trên tập test mới được báo cáo như vậy).",
+    "tune không phải bằng chứng hiệu quả (chỉ kết quả đánh giá cuối trên tập test mới được báo cáo như vậy).",
     "Độ trễ của TRW gồm cả thời gian chờ phản hồi/timeout nên không so sánh trực tiếp với SW/CUSUM.",
     "Tệp khóa và content_sha256 chỉ phát hiện việc sửa tay sau khi khóa, không phải chữ ký số và không xác thực người tạo.",
     "Có thể lùi frozen_at (qua SearchConfig.now) và final_experiment có thể chạy nhiều lần với các tệp khóa khác nhau, "
@@ -110,7 +110,7 @@ LIMITATIONS = (
 # Lưới tham số và (de)serialize cấu hình
 # --------------------------------------------------------------------------
 def default_grid() -> tuple[DetectorConfig, ...]:
-    """Lưới thật của P14: 12 ứng viên SW, 9 CUSUM, 16 TRW (thứ tự này cũng là thứ tự phá hòa)."""
+    """Lưới tham số thật: 12 ứng viên SW, 9 CUSUM, 16 TRW (thứ tự này cũng là thứ tự phá hòa)."""
     grid: list[DetectorConfig] = []
     for threshold, window_s in product(SW_THRESHOLDS, SW_WINDOWS_S):
         grid.append(DetectorConfig(Algorithm.SW, threshold=threshold, window_ns=seconds_to_ns(window_s)))
@@ -182,7 +182,7 @@ class SearchConfig:
     * ``manifest_path``: manifest DEV; ``pcap_base_dir``: thư mục gốc của đường dẫn PCAP (mặc định: thư mục chứa manifest);
     * ``output_root``: nơi tạo ``<run_id>/``; ``run_id``: mặc định lấy từ giờ UTC lúc bắt đầu;
     * ``grid``: các ứng viên theo THỨ TỰ (cũng là thứ tự phá hòa), mỗi thuật toán cần ít nhất một ứng viên;
-    * ``dedup_interval_ns``: ngưỡng loại SYN lặp của bước chuẩn hóa, được khóa cùng tham số và dùng lại ở P15;
+    * ``dedup_interval_ns``: ngưỡng loại SYN lặp của bước chuẩn hóa, được khóa cùng tham số và dùng lại ở bước đánh giá cuối;
     * ``now``: thời điểm khóa ``frozen_at`` (có múi giờ; mặc định giờ hiện tại); ``commit``: thay commit Git (dùng cho test).
     """
 
@@ -399,7 +399,7 @@ def run_search(config: SearchConfig, *, progress: Callable[[str], None] | None =
     manifest = load_manifest(config.manifest_path, config.pcap_base_dir)
     if manifest.set_name != "dev":
         raise ExperimentError(f"Chỉ được tìm tham số trên manifest 'dev'; manifest này là '{manifest.set_name}'. "
-                              "Không được tune trên dữ liệu test (tập test chỉ dùng ở P15, sau khi khóa tham số).")
+                              "Không được tune trên dữ liệu test (tập test chỉ dùng ở bước đánh giá cuối, sau khi khóa tham số).")
     future = [run.run_id for run in manifest.runs if run.collected_at_utc > now]
     if future:
         raise ExperimentError("collected_at nằm ở tương lai so với thời điểm khóa (kiểm tra lại giờ UTC trong "

@@ -1,4 +1,4 @@
-"""Kiểm tra ``experiments/lab_collect.py`` (P09: gom log phiên + PCAP lab thành manifest nháp có nhãn).
+"""Kiểm tra ``experiments/lab_collect.py`` (gom log phiên + PCAP lab thành manifest nháp có nhãn).
 
 QUAN TRỌNG: mọi phiên và PCAP ở đây là dữ liệu TỔNG HỢP dựng bằng byte trong test (``tests/pcap_builder.py``),
 KHÔNG phải PCAP lab thật. Manifest do công cụ sinh có ``data_origin = "lab"`` (đúng thiết kế của công cụ thu thật)
@@ -820,9 +820,9 @@ def test_main_with_no_valid_run_writes_nothing(tmp_path: Path, monkeypatch, caps
 
 
 # --------------------------------------------------------------------------
-# P15: mặc định của công cụ là tập test (dev đã gom xong và không được ghi đè)
+# Đánh giá cuối: mặc định của công cụ là tập test (dev đã gom xong và không được ghi đè)
 # --------------------------------------------------------------------------
-def test_default_set_name_is_test_for_p15() -> None:
+def test_default_set_name_is_test_for_final_evaluation() -> None:
     assert lc.DEFAULT_SET_NAME == "test"
 
 

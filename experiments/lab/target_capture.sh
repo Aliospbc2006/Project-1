@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bắt gói cho MỘT phiên lab trên ps-target (P09). Công cụ lab trong terminal Kali, KHÔNG phải CLI của ứng dụng.
+# Bắt gói cho MỘT phiên lab trên ps-target. Công cụ lab trong terminal Kali, KHÔNG phải CLI của ứng dụng.
 #
 # Cách dùng:   target_capture.sh <run_id>
 #   run_id phải trùng với run_id mà scanner_session.sh in ra (dạng <dev|test>_<scenario>_<chữ cái>).

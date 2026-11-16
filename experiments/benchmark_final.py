@@ -1,7 +1,7 @@
-"""P11: benchmark CUỐI trên Linux với tham số đã khóa ở P14 (script nghiên cứu, KHÔNG phải CLI).
+"""Benchmark CUỐI trên Linux với tham số đã khóa trên tập dev (script nghiên cứu, KHÔNG phải CLI).
 
 Cách dùng: chạy ``python experiments/benchmark_final.py`` (không đọc tham số dòng lệnh; mọi lựa chọn nằm trong
-``FinalBenchmarkConfig``). Script này chỉ là LỚP MỎNG bọc quanh ``benchmark.run_benchmark`` (đã được review, giữ
+``FinalBenchmarkConfig``). Script này chỉ là LỚP MỎNG bọc quanh ``benchmark.run_benchmark`` (giữ
 nguyên) và khác ``benchmark.main()`` ở các điểm sau:
 
   * tham số detector KHÔNG phải tham số minh họa mà lấy từ ``data/labels/frozen_params.json`` (qua ``load_frozen``,
@@ -301,7 +301,7 @@ def build_final_context(config: FinalBenchmarkConfig, prepared: PreparedBenchmar
         "final_context_schema_version": FINAL_CONTEXT_SCHEMA_VERSION,
         "run_id": run_id,
         "original_detector_params_note": original_detector_params_note,
-        "purpose": ("Benchmark CUỐI (P11) với tham số đã khóa ở P14; chỉ đo tốc độ/bộ nhớ, không đánh giá độ chính "
+        "purpose": ("Benchmark CUỐI với tham số đã khóa trên tập dev; chỉ đo tốc độ/bộ nhớ, không đánh giá độ chính "
                     "xác của detector."),
         "platform": {"system": platform.system(), "linux_required": config.require_linux},
         "frozen_params": {
@@ -329,7 +329,7 @@ def frozen_params_note(configs: tuple[DetectorConfig, ...]) -> str:
     by_algo = {c.algorithm_id: c for c in configs}
     sw, cusum, trw = by_algo[Algorithm.SW], by_algo[Algorithm.CUSUM], by_algo[Algorithm.TRW]
     return (
-        "Tham số detector lấy từ data/labels/frozen_params.json, đã khóa ở P14 trên tập dev và KHÔNG tune lại ở benchmark "
+        "Tham số detector lấy từ data/labels/frozen_params.json, đã khóa trên tập dev và KHÔNG tune lại ở benchmark "
         f"này (SW K={sw.threshold}, W={_seconds_text(sw.window_ns)} s; "
         f"CUSUM bin {_seconds_text(cusum.bin_width_ns)} s, kappa={cusum.kappa}, ngưỡng {cusum.threshold}; "
         f"TRW theta {str(trw.theta_normal).replace('.', ',')}/{str(trw.theta_scan).replace('.', ',')}, "

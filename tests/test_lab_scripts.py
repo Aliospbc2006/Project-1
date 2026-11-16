@@ -1,4 +1,4 @@
-"""Kiểm tra các script bash của P09 trong ``experiments/lab/`` (công cụ lab chạy trên Kali, không phải CLI ứng dụng).
+"""Kiểm tra các script bash lab trong ``experiments/lab/`` (công cụ lab chạy trên Kali, không phải CLI ứng dụng).
 
 AN TOÀN: test chỉ chạy script ở chế độ khô (``LAB_DRY_RUN=1``) hoặc ở các nhánh TỪ CHỐI xảy ra trước mọi lệnh
 ngoài. PATH được chèn các "bẫy" (shim) tên nmap/curl/tcpdump/iptables/sudo/nc/ip/chronyc/ss/sleep/python3/timeout:
@@ -488,11 +488,11 @@ def test_normal_finish_without_third_argument_keeps_ten_percent_rule(tmp_path: P
 
 
 def test_header_presents_multi_false_alarm_expectation_as_hypothesis() -> None:
-    """F2: comment đầu tệp không được khẳng định như sự thật rằng bốn ca cũ/TRW không bao giờ báo nhầm; đó là giả thuyết."""
+    """Comment đầu tệp không được khẳng định như sự thật rằng bốn ca cũ/TRW không bao giờ báo nhầm; đó là giả thuyết."""
     text = (LAB_DIR / "scenarios.sh").read_text(encoding="utf-8")
     header = text[:text.index("\nset -euo pipefail")]
     flat = " ".join(line.lstrip("# ").strip() for line in header.splitlines())
-    assert "Trong lưới tham số P14 hiện tại" in flat and "DỰ KIẾN" in flat
+    assert "Trong lưới tham số hiện tại" in flat and "DỰ KIẾN" in flat
     assert "GIẢ THUYẾT" in flat and "KHÔNG phải kết quả đo" in flat
     assert "nên không thể gây báo nhầm" not in flat and "(dựa trên phản hồi thành công) thì không" not in flat
     assert "yêu cầu 0 kết nối thất bại" in flat
@@ -811,7 +811,7 @@ def test_target_prepare_dry_run_prints_plan(sandbox: dict) -> None:
 
 
 # ==========================================================================
-# BỔ SUNG SAU REVIEW (M1): kiểm tra nhánh CHẾ ĐỘ THẬT bằng harness
+# Kiểm tra nhánh CHẾ ĐỘ THẬT bằng harness
 # --------------------------------------------------------------------------
 # Kỹ thuật: tách hàm bash thật ra tệp tạm rồi `source` cùng các HÀM GIẢ (stub) thay cho ip/sudo/iptables/chronyc/
 # command; hoặc chạy cả script thật với các "công cụ giả" tự viết (thư mục fake) đặt trước PATH. Công cụ giả không
@@ -924,7 +924,7 @@ def test_safety_accepts_correct_scanner_state(tmp_path: Path, sandbox: dict) -> 
 @needs_bash
 @pytest.mark.parametrize("allow", [False, True])
 def test_safety_rejects_missing_ping_command_even_with_allow_clock_skew(tmp_path: Path, sandbox: dict, allow: bool) -> None:
-    """MINOR-3: thiếu `ping` thì không gửi được gói đánh dấu cuối phiên -> từ chối ở chế độ thật (thông báo tiếng Việt)."""
+    """Thiếu `ping` thì không gửi được gói đánh dấu cuối phiên -> từ chối ở chế độ thật (thông báo tiếng Việt)."""
     done = run_safety(tmp_path, sandbox, has_ping=False, allow=allow)
     assert done.returncode == 2 and "LỖI:" in done.stderr and "ping" in done.stderr and "iputils-ping" in done.stderr
     assert "RC=" not in done.stdout
@@ -1297,7 +1297,7 @@ def test_scanner_full_real_mode_with_fake_tools_writes_session_files(tmp_path: P
     assert sudo_log.read_text(encoding="utf-8").splitlines() == ["-v"]           # sudo -v đúng một lần, sau khi xác nhận
     # Đúng MỘT gói ping đánh dấu, đích/nguồn cứng, sau khi quiet tail kết thúc
     assert ping_log.read_text(encoding="utf-8").splitlines() == ["-c 1 -W 2 -I 192.168.56.10 192.168.56.20"]
-    # MINOR-3: sau ping còn chờ 3 giây (libpcap flush theo khối) rồi MỚI nhắc dừng tcpdump
+    # Sau ping còn chờ 3 giây (libpcap flush theo khối) rồi MỚI nhắc dừng tcpdump
     assert events.read_text(encoding="utf-8").splitlines() == ["sleep 5", "sleep 20", "ping", "sleep 3"]
     assert done.stdout.index("FAKE_SLEEP 3") < done.stdout.index("BÂY GIỜ dừng tcpdump bên target (Ctrl+C)")
     assert done.stdout.index("Đã gửi gói đánh dấu") < done.stdout.index("FAKE_SLEEP 3")
@@ -1385,7 +1385,7 @@ def test_target_capture_real_mode_with_fake_tcpdump_that_exits_by_itself(tmp_pat
 
 @needs_bash
 def test_target_capture_real_mode_runs_tcpdump_with_exact_arguments(tmp_path: Path, sandbox: dict) -> None:
-    """M40: tcpdump giả ghi lại đối số; phải đúng `-i eth1 -s 0 -nn -Z root -w <pcap>`, không có `-i any`."""
+    """tcpdump giả ghi lại đối số; phải đúng `-i eth1 -s 0 -nn -Z root -w <pcap>`, không có `-i any`."""
     args_file = tmp_path / "tcpdump.args"
     done = run_target_capture_real(tmp_path, sandbox, LAB_FAKE_TCPDUMP_ARGS=args_file.as_posix())
     assert done.returncode == 0, (done.stdout, done.stderr)
@@ -1528,7 +1528,7 @@ def test_target_stop_term_stage_is_enough_but_still_marks_run_invalid(tmp_path: 
     assert not _target_json_exists(sandbox)
 
 
-# --- MINOR-1: số giây bắt đầu bằng 0 không được bị hiểu là bát phân ---
+# --- Số giây bắt đầu bằng 0 không được bị hiểu là bát phân ---
 @needs_bash
 def test_target_stop_octal_looking_wait_does_not_write_target_json_while_tcpdump_still_runs(tmp_path: Path,
                                                                                          sandbox: dict) -> None:
@@ -1562,7 +1562,7 @@ def test_target_stop_zero_wait_escalates_immediately_and_marks_run_invalid(tmp_p
     assert [line.split()[1] for line in done.sudo_kills if line.endswith(done.tcpdump_pid)][:2] == ["-INT", "-TERM"]
 
 
-# --- MINOR-2: pgrep giả kiểm đối số; nhánh -P và nhánh -f dự phòng đều được thử thật ---
+# --- pgrep giả kiểm đối số; nhánh -P và nhánh -f dự phòng đều được thử thật ---
 @needs_bash
 def test_target_stop_finds_real_pid_with_parent_and_exact_name_args(tmp_path: Path, sandbox: dict) -> None:
     done = run_target_stop(tmp_path, sandbox, LAB_FAKE_SUDO_NO_RELAY="1")
@@ -1677,7 +1677,7 @@ def test_target_capture_stops_tcpdump_with_bounded_sudo_kill_escalation() -> Non
 
 
 def test_target_capture_wait_seconds_are_decimal_validated_and_forced_to_base_ten() -> None:
-    """MINOR-1 (tĩnh): mọi giá trị giây đều qua lab_seconds_from_env (regex 1-4 chữ số + 10#), lab_wait_gone cũng ép 10#."""
+    """Kiểm tĩnh: mọi giá trị giây đều qua lab_seconds_from_env (regex 1-4 chữ số + 10#), lab_wait_gone cũng ép 10#."""
     real = _target_capture_real_section()
     assert "num_re='^[0-9]{1,4}$'" in real and '$(( 10#$value ))' in real
     assert "$(( SECONDS + 10#$1 ))" in real
@@ -1689,7 +1689,7 @@ def test_target_capture_wait_seconds_are_decimal_validated_and_forced_to_base_te
 
 
 def test_target_capture_refuses_to_write_target_json_when_tcpdump_may_still_run() -> None:
-    """MINOR-1 (tĩnh): lớp phòng thủ cuối đứng SAU giai đoạn 2 và TRƯỚC chmod/sha256sum/ghi target.json, thoát mã 3."""
+    """Kiểm tĩnh: lớp phòng thủ cuối đứng SAU giai đoạn 2 và TRƯỚC chmod/sha256sum/ghi target.json, thoát mã 3."""
     real = _target_capture_real_section()
     guard = '[[ -z "$TCPDUMP_EXIT" ]] || lab_tcpdump_alive'
     assert guard in real
@@ -1703,7 +1703,7 @@ def test_target_capture_refuses_to_write_target_json_when_tcpdump_may_still_run(
 
 
 def test_target_capture_pgrep_fallback_pattern_is_tied_to_this_runs_pcap() -> None:
-    """MINOR-2 (tĩnh): mẫu `-f` neo đầu/cuối dòng, chứa đường dẫn PCAP của run (đã thoát ký tự ERE), không phải mẫu rộng."""
+    """Kiểm tĩnh: mẫu `-f` neo đầu/cuối dòng, chứa đường dẫn PCAP của run (đã thoát ký tự ERE), không phải mẫu rộng."""
     real = _target_capture_real_section()
     assert 'pattern="^([^ ]*/)?tcpdump -i ${LAB_IFACE} -s 0 -nn -Z root -w $(lab_ere_escape "$PCAP_FILE")\\$"' in real
     assert 'pgrep -n -f -- "$pattern"' in real
@@ -1725,11 +1725,11 @@ def test_target_capture_sudo_prompt_retry_is_time_bounded() -> None:
 
 def test_target_capture_never_waits_unbounded_after_a_stop_request() -> None:
     real = _target_capture_real_section()
-    after_phase2 = real[real.index("# Giai đoạn 2"):]
+    after_stage2 = real[real.index("# Giai đoạn 2"):]
     # `wait` chỉ được gọi khi tcpdump ĐÃ thoát (đứng sau phép kiểm lab_tcpdump_alive), không chờ treo
-    waits = [m.start() for m in re.finditer(r'wait "\$TCPDUMP_PID"', after_phase2)]
+    waits = [m.start() for m in re.finditer(r'wait "\$TCPDUMP_PID"', after_stage2)]
     assert len(waits) == 1
-    before = after_phase2[:waits[0]]
+    before = after_stage2[:waits[0]]
     assert "if lab_tcpdump_alive; then\n    trap - INT TERM" in before
     # vòng chờ giai đoạn 1 chỉ chạy khi chưa có yêu cầu dừng
     assert "(( STOP_REQUESTED == 0 ))" in real
@@ -1754,7 +1754,7 @@ def test_target_capture_dry_run_mentions_sudo_prompt() -> None:
 
 
 # --------------------------------------------------------------------------
-# Hướng dẫn chép tệp (MINOR 1): đích khớp bố cục mà lab_collect đọc
+# Hướng dẫn chép tệp: đích khớp bố cục mà lab_collect đọc
 # --------------------------------------------------------------------------
 def _relative(path: Path) -> str:
     return path.relative_to(lc._REPO_ROOT).as_posix()

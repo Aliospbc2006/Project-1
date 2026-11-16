@@ -1,4 +1,4 @@
-"""Kiểm tra script benchmark ``experiments/benchmark.py`` (P11).
+"""Kiểm tra script benchmark ``experiments/benchmark.py``.
 
 Mọi PCAP ở đây là dữ liệu TỔNG HỢP nhỏ (do ``generate_synthetic_pcap`` tạo), KHÔNG phải
 PCAP lab hay PCAP công khai. Kết quả ghi vào ``tmp_path``, không đụng ``experiments/results``.
@@ -781,7 +781,9 @@ def test_configure_output_encoding_tolerates_streams_without_reconfigure(monkeyp
 def test_source_does_not_point_to_missing_scratchpad_script() -> None:
     assert "run_public" not in _BENCHMARK_PATH.read_text(encoding="utf-8")
     assert "scratchpad" not in benchmark.DETECTOR_PARAMS_NOTE
-    assert "PROJECT_PLAN.md" in benchmark.DETECTOR_PARAMS_NOTE
+    assert "docs/" not in benchmark.DETECTOR_PARAMS_NOTE
+    assert ".md" not in benchmark.DETECTOR_PARAMS_NOTE      # không nhắc tệp tài liệu kế hoạch đã xóa
+    assert "tham số minh họa, chưa tune" in benchmark.DETECTOR_PARAMS_NOTE
 
 
 def test_docs_explain_measured_runs_for_final_benchmark() -> None:

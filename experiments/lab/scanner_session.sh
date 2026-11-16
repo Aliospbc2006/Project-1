@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy MỘT phiên thu dữ liệu lab trên ps-scanner (P09). Công cụ lab trong terminal Kali, KHÔNG phải CLI của ứng dụng.
+# Chạy MỘT phiên thu dữ liệu lab trên ps-scanner. Công cụ lab trong terminal Kali, KHÔNG phải CLI của ứng dụng.
 #
 # Cách dùng:   scanner_session.sh <set> <scenario> <letter>
 #   set      : dev hoặc test

@@ -8,7 +8,7 @@ from portscan_lab.normalize import normalize_events
 
 S = 1_000_000_000          # 1 giây tính bằng ns
 CLIENT, SERVER = "192.0.2.10", "198.51.100.20"
-FIXTURE = json.loads((Path(__file__).parents[1] / "data/fixtures/p02v2_algorithm_oracles.json").read_text("utf-8"))
+FIXTURE = json.loads((Path(__file__).parents[1] / "data/fixtures/algorithm_oracles_v2.json").read_text("utf-8"))
 ORACLE = {case["id"]: case for case in FIXTURE["cases"]}
 
 

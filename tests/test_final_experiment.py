@@ -1,4 +1,4 @@
-"""Test cho ``experiments/final_experiment.py`` (P15: chạy đánh giá cuối trên tập test với tham số đã khóa).
+"""Test cho ``experiments/final_experiment.py`` (chạy đánh giá cuối trên tập test với tham số đã khóa).
 
 Mọi dữ liệu là TỔNG HỢP dựng trong test (``_exp_helpers``), KHÔNG phải PCAP lab thật; mọi kết quả ghi vào ``tmp_path``.
 Bộ dữ liệu dev/test được thiết kế để TÍNH TAY, phép tính nằm ở các comment bên dưới.

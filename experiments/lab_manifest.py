@@ -1,4 +1,4 @@
-"""Manifest dữ liệu thực nghiệm + nhãn độc lập + tiện ích dùng chung cho P14/P15 (script nghiên cứu, KHÔNG phải CLI).
+"""Manifest dữ liệu thực nghiệm + nhãn độc lập + tiện ích dùng chung cho bước khóa tham số và đánh giá cuối (script nghiên cứu, KHÔNG phải CLI).
 
 Mô-đun này KHÔNG chạy detector và KHÔNG suy nhãn từ kết quả detector. Nhãn chỉ đến từ tệp manifest
 do CON NGƯỜI cung cấp (ghi lại từ kịch bản tạo traffic và log của lab). Nếu thiếu manifest thì không có nhãn,
@@ -41,7 +41,7 @@ Quy tắc chính (vi phạm thì ``ManifestError`` tiếng Việt):
     chỉ có MỘT nhãn trong một run; run ``kind = "normal"`` không được chứa nhãn scan, run ``kind = "scan"``
     phải có ít nhất một nhãn scan.
 
-Quy tắc "nhãn cửa sổ" (xem P10): detector chỉ giữ cảnh báo ĐẦU TIÊN của mỗi cặp; cảnh báo ngoài [start_ns, end_ns)
+Quy tắc "nhãn cửa sổ" (xem mô-đun đánh giá ``evaluate``): detector chỉ giữ cảnh báo ĐẦU TIÊN của mỗi cặp; cảnh báo ngoài [start_ns, end_ns)
 bị coi là không cảnh báo. Vì vậy ``end_ns`` phải lớn hơn thời điểm cảnh báo muộn nhất có thể xảy ra, tức
 ``min(gói SYN cuối của cặp + timeout TRW lớn nhất, gói cuối của capture)``. ``check_label_windows`` trả CẢNH BÁO
 (không phải lỗi) khi quy tắc này bị vi phạm; cửa sổ ngắn của nhãn ``normal`` cũng bị cảnh báo vì nó che mất FP.

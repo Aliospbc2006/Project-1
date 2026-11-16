@@ -1,4 +1,4 @@
-"""Kiểm tra metric đánh giá (P10) bằng số tính tay độc lập với công thức trong mã.
+"""Kiểm tra metric đánh giá bằng số tính tay độc lập với công thức trong mã.
 
 Mọi dữ liệu ở đây là TỔNG HỢP (kết quả detector và PCAP dựng bằng ``pcap_builder``),
 KHÔNG phải dữ liệu lab thật và không phải bằng chứng hiệu quả thực tế của detector.
@@ -299,7 +299,7 @@ def test_valid_run_passes_validation() -> None:
     assert evaluate_runs([valid_run()])[SW].confusion == Confusion(tp=1, fp=0, tn=0, fn=0)
 
 
-# ------------------------------------------------------------------ bổ sung sau review (F1, F2)
+# ------------------------------------------------------------------ đếm cặp không nhãn, cặp đảo chiều, missed, nhãn dạng chuỗi
 def test_unlabeled_counts_accumulate_across_runs() -> None:
     # r1: P1 scan có nhãn (có cảnh báo); P7 không nhãn có cảnh báo.            -> r1: không nhãn 1, có cảnh báo 1.
     # r2: chỉ P2 có nhãn. P1 KHÔNG có nhãn ở r2 (dù có nhãn ở r1) nên là không nhãn, có cảnh báo;

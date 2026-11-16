@@ -134,10 +134,10 @@ def detect_trw(trials, config: DetectorConfig) -> tuple[PairResult, ...]:
     #   failure_inc = log((1-theta_scan) / (1-theta_normal))    (> 0)
     #   upper       = log(p_detect / p_false_alarm)             (ngưỡng báo động)
     #   lower       = log((1-p_detect) / (1-p_false_alarm))     (ngưỡng "bình thường")
-    # Code viết các biểu thức đó dưới dạng log1p(tỉ số - 1) y hệt bản đã review trước
-    # khi tinh gọn. Hai dạng bằng nhau về toán học nhưng số thực làm tròn khác nhau ở
-    # vài chữ số cuối; khi điểm L rơi đúng ngưỡng thì chênh lệch đó có thể làm quyết định
-    # (báo động/reset) đổi chiều. Vì vậy giữ nguyên log1p để hành vi không đổi.
+    # Code viết các biểu thức đó dưới dạng log1p(tỉ số - 1) thay vì log(a / b). Hai dạng
+    # bằng nhau về toán học nhưng số thực làm tròn khác nhau ở vài chữ số cuối; khi điểm L
+    # rơi đúng ngưỡng thì chênh lệch đó có thể làm quyết định (báo động/reset) đổi chiều.
+    # Vì vậy dạng log1p được giữ cố định; ba test `test_trw_*_threshold_keeps_original_*` trong tests/test_detectors.py khóa lại.
     success_ratio = (config.theta_normal - config.theta_scan) / config.theta_scan
     success_inc = (
         -log1p(success_ratio)

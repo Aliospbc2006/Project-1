@@ -9,7 +9,7 @@ import pytest
 from portscan_lab.detectors import detect_cusum, detect_sw, detect_trw
 from portscan_lab.models import Algorithm, Attempt, ConfigError, DetectorConfig, Trial, TrialOutcome
 
-FIXTURE = json.loads((Path(__file__).parents[1] / "data/fixtures/p02v2_algorithm_oracles.json").read_text("utf-8"))
+FIXTURE = json.loads((Path(__file__).parents[1] / "data/fixtures/algorithm_oracles_v2.json").read_text("utf-8"))
 ORACLE = {case["id"]: case for case in FIXTURE["cases"]}
 PAIR_A, PAIR_B = ("192.0.2.10", "198.51.100.20"), ("192.0.2.11", "198.51.100.21")
 NAMED_PAIRS = {"pair_a": PAIR_A, "pair_b": PAIR_B}

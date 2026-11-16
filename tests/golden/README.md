@@ -1,8 +1,8 @@
-# Golden output của P08.6-B0
+# Golden output của mã trước khi tinh gọn
 
-**Đây là fixture TỔNG HỢP**, do script dựng bằng tay. Chúng **không phải PCAP lab thực** và **không phải kết quả thực nghiệm** của dự án; chỉ dùng để kiểm tra rằng bản viết lại (P08.6-B1) cho cùng đầu ra với mã cũ.
+**Đây là fixture TỔNG HỢP**, do script dựng bằng tay. Chúng **không phải PCAP lab thực** và **không phải kết quả thực nghiệm** của dự án; chỉ dùng để kiểm tra rằng bản mã đã tinh gọn cho cùng đầu ra với mã cũ.
 
-Toàn bộ `*.json`, `*.csv`, `*.trials.json` được sinh từ **mã cũ, commit `fcaa963`** (trước refactor), lấy bằng `git archive`, không phải từ mã đang sửa.
+Toàn bộ `*.json`, `*.csv`, `*.trials.json` được sinh từ **mã cũ, commit `fcaa963`** (mã trước khi tinh gọn), lấy bằng `git archive`, không phải từ mã đang sửa.
 
 ## Tệp
 
@@ -36,7 +36,7 @@ export_json(run.summary, run.normalization, run.metadata.configs, run.metadata, 
 export_csv(run.summary, run.normalization, run.metadata.configs, run.metadata, run.results)
 ```
 
-API mới dự kiến của B1:
+API của mã đã tinh gọn:
 
 ```python
 run = analyze_pcap(data_bytes, configs, now=NOW, commit="0" * 40)

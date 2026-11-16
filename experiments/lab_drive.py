@@ -1,4 +1,4 @@
-"""P15: tự động hóa thu 45 run TEST qua ssh/scp (script nghiên cứu, KHÔNG phải CLI).
+"""Tự động hóa thu 45 run TEST qua ssh/scp (script nghiên cứu, KHÔNG phải CLI).
 
 Cách dùng: chạy ``python experiments/lab_drive.py`` (không đọc tham số dòng lệnh). Cấu hình CHỈ bằng các hằng số đầu
 tệp và HAI biến môi trường:
