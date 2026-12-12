@@ -1,30 +1,3 @@
-"""Tính metric đánh giá (TP/FP/TN/FN, Recall, FPR, Precision, F1, độ trễ) từ kết quả detector và nhãn độc lập.
-
-Mô-đun này thuần tính toán: không đọc/ghi tệp, không tự sinh nhãn từ kết quả detector.
-
-Đơn vị đánh giá là MỘT cặp (src_ip, dst_ip) trong MỘT phiên (``run_id``) có nhãn ``scan`` hoặc ``normal``.
-Đơn vị "có cảnh báo" khi ``first_alert`` tồn tại VÀ ``start_ns <= first_alert.first_timestamp_ns < end_ns``
-(đầu đóng, cuối mở). Detector chỉ giữ cảnh báo ĐẦU TIÊN của mỗi cặp; nếu nó rơi ngoài cửa sổ nhãn thì đơn vị
-được coi là không cảnh báo (đếm ở ``alerts_outside_window``) dù có thể có cảnh báo khác trong cửa sổ.
-Đó là giới hạn đã biết, không phải lỗi. Cặp có nhãn mà detector không trả kết quả (không có SYN) = không cảnh báo.
-``UnitOutcome.first_alert_ns`` giữ thời điểm ``first_alert`` dù trong hay ngoài cửa sổ (để tra nguyên nhân FN);
-``alert_ns`` chỉ có khi cảnh báo nằm trong cửa sổ. Nhãn được chuẩn hóa bằng ``Label(...)``: chuỗi hợp lệ
-("scan", "normal", "unknown") được chấp nhận như enum, giá trị lạ gây ``InputError``.
-
-Ví dụ tính tay (một phiên, 7 đơn vị có nhãn; cửa sổ nhãn nào cũng chứa các thời điểm nêu dưới đây):
-    * 2 cặp scan có cảnh báo trong cửa sổ  -> TP = 2 (scan bắt đầu lúc 10 s, cảnh báo lúc 14 s và 16 s)
-    * 1 cặp scan không có cảnh báo         -> FN = 1
-    * 1 cặp normal có cảnh báo             -> FP = 1
-    * 3 cặp normal không cảnh báo          -> TN = 3
-    Recall = 2/(2+1) = 2/3; FPR = 1/(1+3) = 1/4; Precision = 2/(2+1) = 2/3; F1 = 2*2/(2*2+1+1) = 2/3.
-    Độ trễ = 4 s và 6 s -> median 5 s; FN đếm vào ``missed`` và KHÔNG tham gia median.
-
-Gộp nhiều phiên: ``evaluate_runs`` cộng dồn ma trận qua mọi ``EvaluationRun`` (micro/pooled). Muốn metric theo
-nhóm kịch bản (ví dụ chỉ scan 32 cổng) thì người gọi truyền vào đúng tập phiên con.
-
-Độ trễ là thời gian trong PCAP (không phải thời gian chạy máy). Độ trễ của TRW đã gồm thời gian chờ timeout phản hồi.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -36,8 +9,6 @@ from .models import Algorithm, GroundTruth, InputError, Label, PairResult
 
 
 class Outcome(str, Enum):
-    """Kết quả của một đơn vị trong ma trận nhầm lẫn."""
-
     TP = "TP"
     FP = "FP"
     TN = "TN"
@@ -46,8 +17,6 @@ class Outcome(str, Enum):
 
 @dataclass(frozen=True)
 class EvaluationRun:
-    """Một phiên: kết quả detector (lấy thẳng từ ``AnalysisRun.results``) và nhãn độc lập của phiên đó."""
-
     run_id: str
     results: Mapping[Algorithm, Sequence[PairResult]]
     truths: Sequence[GroundTruth]
@@ -55,8 +24,6 @@ class EvaluationRun:
 
 @dataclass(frozen=True)
 class UnitOutcome:
-    """Kết quả của một đơn vị; chủ dự án có thể đếm tay từng dòng này để kiểm tra."""
-
     run_id: str
     pair: tuple[str, str]
     label: Label
@@ -78,8 +45,6 @@ class Confusion:
 
 @dataclass(frozen=True)
 class Metrics:
-    """Mỗi metric là ``None`` (N/A) khi mẫu số bằng 0; không phải 0."""
-
     recall: float | None
     fpr: float | None
     precision: float | None
@@ -88,8 +53,6 @@ class Metrics:
 
 @dataclass(frozen=True)
 class LatencySummary:
-    """Độ trễ phát hiện (ns, thời gian trong PCAP) của các đơn vị TP."""
-
     detected: int                 # số TP có độ trễ hợp lệ
     missed: int                   # số FN của đơn vị scan (quan sát bị kiểm duyệt phải, không vào median)
     unavailable: int              # TP nhưng nhãn thiếu scan_start_ns
@@ -102,8 +65,6 @@ class LatencySummary:
 
 @dataclass(frozen=True)
 class Diagnostics:
-    """Các con số giúp người phân tích thấy dữ liệu nào không nằm trong ma trận."""
-
     excluded_unknown: int           # đơn vị nhãn UNKNOWN bị loại
     no_detector_result: int         # đơn vị scan/normal mà detector không có kết quả
     unlabeled_pairs: int            # cặp có kết quả detector nhưng không có nhãn
@@ -126,13 +87,11 @@ def _ratio(numerator: int, denominator: int) -> float | None:
 
 
 def compute_metrics(confusion: Confusion) -> Metrics:
-    """Recall, FPR, Precision, F1 từ ma trận nhầm lẫn; mẫu số 0 cho ``None``."""
     tp, fp, tn, fn = confusion.tp, confusion.fp, confusion.tn, confusion.fn
     return Metrics(_ratio(tp, tp + fn), _ratio(fp, fp + tn), _ratio(tp, tp + fp), _ratio(2 * tp, 2 * tp + fp + fn))
 
 
 def _label(truth: GroundTruth) -> Label:
-    """Chuẩn hóa nhãn về ``Label`` (chuỗi hợp lệ như "scan" được chấp nhận); nhãn lạ thì ``InputError``."""
     try:
         return Label(truth.label)
     except ValueError:
@@ -141,7 +100,6 @@ def _label(truth: GroundTruth) -> Label:
 
 
 def _validate(runs: Sequence[EvaluationRun]) -> None:
-    """Kiểm tra đầu vào; sai thì ``InputError`` với thông báo tiếng Việt."""
     if not runs:
         raise InputError("Cần ít nhất một phiên (EvaluationRun) để đánh giá.")
     run_ids = [run.run_id for run in runs]
@@ -178,7 +136,6 @@ def _validate(runs: Sequence[EvaluationRun]) -> None:
 
 
 def _judge(run_id: str, truth: GroundTruth, result: PairResult | None) -> UnitOutcome:
-    """Xếp một đơn vị scan/normal vào TP/FN/FP/TN và tính độ trễ nếu là TP."""
     alert = result.first_alert if result else None
     in_window = alert is not None and truth.start_ns <= alert.first_timestamp_ns < truth.end_ns
     alert_ns = alert.first_timestamp_ns if in_window else None
@@ -193,10 +150,6 @@ def _judge(run_id: str, truth: GroundTruth, result: PairResult | None) -> UnitOu
 
 
 def evaluate_runs(runs: Sequence[EvaluationRun]) -> dict[Algorithm, AlgorithmEvaluation]:
-    """Đánh giá mọi thuật toán, gộp (cộng dồn) qua các phiên; khóa trả về theo thứ tự ``Algorithm.value``.
-
-    Lỗi: ``InputError`` nếu đầu vào không hợp lệ (xem ``_validate``).
-    """
     _validate(runs)
     evaluations = {}
     for algorithm in sorted(runs[0].results, key=lambda a: a.value):

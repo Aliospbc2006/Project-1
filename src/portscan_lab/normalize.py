@@ -1,5 +1,3 @@
-"""Chuẩn hóa dữ liệu: sắp thứ tự, loại SYN lặp, ghép phản hồi với SYN thành ``Trial``."""
-
 from __future__ import annotations
 
 from collections import defaultdict, deque
@@ -12,17 +10,10 @@ DEFAULT_RESPONSE_TIMEOUT_NS = 5_000_000_000   # chờ phản hồi tối đa 5 g
 
 
 def _key(attempt: Attempt) -> tuple[str, str, int, int, int]:
-    """Khóa nhận diện một lần thử: (nguồn, đích, cổng nguồn, cổng đích, số seq TCP)."""
     return attempt.src_ip, attempt.dst_ip, attempt.src_port, attempt.dst_port, attempt.tcp_seq
 
 
 def _dedup(attempts: list[Attempt], dedup_interval_ns: int) -> tuple[list[Attempt], int]:
-    """Loại các SYN gửi lại (retransmit); trả ``(danh sách giữ lại, số bản bị loại)``.
-
-    ``attempts`` đã sắp theo thời gian. Một SYN bị loại nếu cùng khóa với SYN đã GIỮ
-    gần nhất và cách nó CHƯA đủ ``dedup_interval_ns`` (đúng bằng thì vẫn giữ).
-    Bản bị loại không làm dời mốc, nên mốc luôn là SYN được giữ gần nhất.
-    """
     last_kept: dict[tuple, int] = {}
     kept: list[Attempt] = []
     for attempt in attempts:
@@ -42,16 +33,6 @@ def normalize_events(
     dedup_interval_ns: int = DEFAULT_DEDUP_INTERVAL_NS,
     response_timeout_ns: int = DEFAULT_RESPONSE_TIMEOUT_NS,
 ) -> NormalizationResult:
-    """Sắp xếp, loại lặp và ghép mỗi SYN với tối đa một phản hồi.
-
-    Đầu vào: các ``Attempt``/``Response`` từ ``read_pcap`` (có thể sai thứ tự thời gian),
-    thời điểm gói cuối cùng ``capture_end_ns`` và hai tham số thời gian.
-    Đầu ra: ``NormalizationResult`` với ``trials`` theo đúng thứ tự attempt đã chuẩn hóa.
-
-    Quy tắc ghép: phản hồi của SYN (src, dst, sport, dport, seq) là gói có
-    (dst, src, dport, sport) đảo chiều và ack = seq + 1 (mod 2^32). Nhiều SYN cùng
-    khóa được ghép theo thứ tự vào trước ra trước (FIFO).
-    """
     if not attempts and not responses:  # PCAP rỗng: capture_end_ns có thể là None
         return NormalizationResult((), (), 0, 0)
 

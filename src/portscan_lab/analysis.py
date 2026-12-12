@@ -1,5 +1,3 @@
-"""Ghép chuỗi xử lý: đọc PCAP -> chuẩn hóa -> chạy detector -> tạo metadata của lần chạy."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -21,8 +19,6 @@ from .pcap import read_pcap
 
 @dataclass(frozen=True)
 class AnalysisRun:
-    """Toàn bộ kết quả một lần phân tích; đưa thẳng vào ``export_json``/``export_csv``."""
-
     summary: ParseSummary
     normalization: NormalizationResult
     configs: tuple[DetectorConfig, ...]                  # sắp theo algorithm_id.value
@@ -31,12 +27,6 @@ class AnalysisRun:
 
 
 def read_git_commit(repo_dir: Path | None = None) -> str | None:
-    """Đọc commit Git của mã nguồn dự án: ``"<sha>"``, ``"<sha>+dirty"`` hoặc ``None``.
-
-    ``repo_dir`` (tùy chọn, mặc định là gốc dự án) cho phép test chạy ở thư mục khác.
-    ``+dirty`` nghĩa là còn thay đổi chưa commit (kể cả tệp mới chưa theo dõi).
-    Mọi lỗi (không có git, không phải repo, chưa có commit...) đều trả ``None``.
-    """
     root = repo_dir or Path(__file__).resolve().parents[2]
     try:
         run = lambda *args: subprocess.run(["git", *args], cwd=root, capture_output=True,
@@ -56,16 +46,6 @@ def analyze_pcap(
     now: datetime | None = None,
     commit: str | None = None,
 ) -> AnalysisRun:
-    """Chạy một PCAP (``data`` là các byte của tệp) qua toàn bộ chuỗi xử lý.
-
-    ``configs``: các ``DetectorConfig``, mỗi thuật toán tối đa một cấu hình (và ít nhất một).
-    ``now``/``commit``: để test cố định giờ và commit; mặc định lấy giờ UTC hiện tại
-    và commit Git thật (``read_git_commit``). ``now`` nếu có thì phải kèm múi giờ
-    xác định được (``now.utcoffset()`` khác ``None``).
-    Chỉ chạy các thuật toán có trong ``configs``.
-    Lỗi: ``ConfigError`` nếu ``configs`` rỗng hoặc trùng thuật toán;
-    ``InputError`` nếu ``now`` không có múi giờ (hoặc ``utcoffset()`` là ``None``) hoặc PCAP không hợp lệ.
-    """
     configs = tuple(sorted(configs, key=lambda config: config.algorithm_id.value))
     if not configs or len({c.algorithm_id for c in configs}) != len(configs):
         raise ConfigError("Cần ít nhất một cấu hình detector, và mỗi thuật toán "

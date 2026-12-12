@@ -1,11 +1,3 @@
-﻿"""Ba detector quét cổng dọc: SW, CUSUM và TRW. Mỗi detector xử lý riêng từng cặp (nguồn, đích).
-
-Quy ước chung:
-* "điểm" (score) càng cao càng giống quét cổng; điểm >= ngưỡng thì báo động;
-* chỉ giữ cảnh báo ĐẦU TIÊN của mỗi cặp, nhưng ``max_score`` là điểm cao nhất cả lượt chạy;
-* kết quả trả về là tuple ``PairResult`` sắp theo cặp.
-"""
-
 from __future__ import annotations
 
 from collections import Counter, deque
@@ -15,7 +7,6 @@ from .models import Alert, Algorithm, DetectorConfig, PairResult, TrialOutcome
 
 
 def _alert(algo: Algorithm, pair, timestamp_ns, score, threshold, evidence_index) -> Alert:
-    """Tạo ``Alert``; mã cảnh báo có dạng ``<THUẬT TOÁN>:<nguồn>:<đích>:<gói bằng chứng>``."""
     return Alert(
         alert_id=f"{algo.value}:{pair[0]}:{pair[1]}:{evidence_index}",
         pair=pair,
@@ -28,7 +19,6 @@ def _alert(algo: Algorithm, pair, timestamp_ns, score, threshold, evidence_index
 
 
 def _results(algo: Algorithm, max_scores: dict, first_alerts: dict) -> tuple[PairResult, ...]:
-    """Gom điểm cao nhất và cảnh báo đầu tiên của từng cặp thành tuple ``PairResult``."""
     return tuple(
         PairResult(pair, first_alerts.get(pair), max_scores[pair], algo)
         for pair in sorted(max_scores)
@@ -36,12 +26,6 @@ def _results(algo: Algorithm, max_scores: dict, first_alerts: dict) -> tuple[Pai
 
 
 def detect_sw(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
-    """Sliding Window: điểm = số cổng đích KHÁC NHAU mà cặp đã thử trong cửa sổ (t-W, t].
-
-    ``attempts`` phải theo thứ tự thời gian (``normalize_events`` đã làm). Cửa sổ nửa mở:
-    SYN đúng tại thời điểm t-W đã hết hạn. Mỗi SYN (kể cả gửi lại tới cùng cổng) được
-    giữ trong hàng đợi để cổng còn được tính cho tới khi SYN cuối cùng tới cổng đó hết hạn.
-    """
     queued: deque = deque()          # (timestamp, pair, port) theo thứ tự thời gian
     syn_count: Counter = Counter()   # (pair, port) -> số SYN còn trong cửa sổ
     active_ports: Counter = Counter()  # pair -> số cổng khác nhau còn trong cửa sổ
@@ -71,14 +55,6 @@ def detect_sw(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
 
 
 def detect_cusum(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
-    """CUSUM một phía: cộng dồn số cổng MỚI theo từng bin thời gian.
-
-    Công thức mỗi bin: ``S = max(0, S + x - kappa)`` với ``x`` là số cổng mới trong bin
-    và ``kappa`` là mức "bình thường cho phép"; chỉ khi liên tục có nhiều cổng mới hơn
-    kappa thì S mới tăng đủ lớn để vượt ngưỡng. Bin rỗng chỉ trừ kappa (S giảm dần).
-    Một cổng chỉ được coi là "mới" ở lần đầu cặp đó chạm tới nó trong cả lượt chạy.
-    Gốc thời gian của các bin là attempt đầu tiên, dùng chung cho mọi cặp.
-    """
     origin_ns = None
     bin_of: dict = {}        # pair -> chỉ số bin hiện tại
     score_of: dict = {}      # pair -> điểm S đã chốt ở các bin trước
@@ -119,16 +95,6 @@ def detect_cusum(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
 
 
 def detect_trw(trials, config: DetectorConfig) -> tuple[PairResult, ...]:
-    """TRW (kiểm định tỉ số xác suất tuần tự, SPRT) cho từng cặp.
-
-    Mỗi cổng đích mới là một "quan sát": kết nối thành công xảy ra với xác suất
-    ``theta_normal`` ở máy bình thường nhưng chỉ ``theta_scan`` ở máy quét (quét hay
-    đụng cổng đóng). Điểm L là log-tỉ số khả dĩ cộng dồn (scan so với normal):
-      * SUCCESS:  L += log(theta_scan / theta_normal)             (âm, kéo L xuống)
-      * FAILURE hoặc TIMEOUT: L += log((1-theta_scan) / (1-theta_normal))  (dương, kéo L lên)
-    Báo động khi L >= log(p_detect / p_false_alarm); khi L <= log((1-p_detect)/(1-p_false_alarm))
-    thì kết luận "bình thường" và reset L về 0 để tiếp tục theo dõi. CENSORED bị bỏ qua.
-    """
     # Các hằng số toán học (log-tỉ-số hợp lý và hai ngưỡng Wald):
     #   success_inc = log(theta_scan / theta_normal)            (< 0)
     #   failure_inc = log((1-theta_scan) / (1-theta_normal))    (> 0)

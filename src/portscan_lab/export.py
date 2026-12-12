@@ -1,5 +1,3 @@
-"""Xuất kết quả của một ``AnalysisRun`` thành JSON hoặc CSV (kết quả giống nhau mỗi lần chạy)."""
-
 from __future__ import annotations
 
 import csv
@@ -14,7 +12,6 @@ _CSV_FIELDS = ("record_type", "algorithm_id", "pair_src_ip", "pair_dst_ip", "rec
 
 
 def _bundle(run: AnalysisRun) -> dict:
-    """Dựng dict thuần chứa toàn bộ kết quả; kết quả sắp theo (thuật toán, cặp)."""
     results = [
         result.to_dict()
         for algorithm in sorted(run.results, key=lambda a: a.value)
@@ -37,12 +34,10 @@ def _bundle(run: AnalysisRun) -> dict:
 
 
 def export_json(run: AnalysisRun) -> str:
-    """Trả chuỗi JSON (khóa sắp xếp, thụt 2 dấu cách, kết thúc bằng xuống dòng)."""
     return json.dumps(_bundle(run), ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
 
 def export_csv(run: AnalysisRun) -> str:
-    """Trả chuỗi CSV: một dòng ``metadata`` (mọi thứ trừ kết quả) rồi mỗi ``PairResult`` một dòng."""
     bundle = _bundle(run)
     compact = lambda obj: json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     stream = io.StringIO(newline="")

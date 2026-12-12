@@ -1,24 +1,3 @@
-"""Giao diện web CỤC BỘ (Streamlit) của dự án: tải PCAP, chỉnh tham số, chạy, xem và tải kết quả.
-
-Chạy (chỉ nghe trên 127.0.0.1, không gửi thống kê dùng). Hãy chạy từ THƯ MỤC GỐC dự án:
-
-    uv run --locked --extra web streamlit run src/portscan_lab/web_app.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
-
-Tệp ``.streamlit/config.toml`` ở thư mục gốc đặt sẵn cùng các giá trị an toàn đó (địa chỉ 127.0.0.1,
-cổng 8765, tắt thống kê, giới hạn tải lên 100 MiB), nên nếu quên cờ thì Streamlit vẫn không mở ra
-mạng ngoài. Cấu hình này chỉ có tác dụng khi chạy từ thư mục gốc, vì vậy lệnh trên vẫn giữ các cờ tường minh.
-
-Nguyên tắc:
-* Giao diện KHÔNG chứa logic phát hiện: chỉ gọi ``analyze_pcap``, ``export_json``, ``export_csv``.
-* Phần "thuần Python" (đổi tham số, dựng bảng, khóa nhập, đọc benchmark đã lưu) nằm riêng,
-  không cần Streamlit nên test được; ``import streamlit`` chỉ nằm trong các hàm giao diện.
-* Tệp tải lên chỉ nằm trong bộ nhớ, không ghi ra đĩa.
-* Cảnh báo là đầu ra của detector, KHÔNG phải nhãn thật; nhãn và đánh giá nằm ngoài giao diện này.
-
-Giới hạn đã biết: vài dòng chữ có sẵn của chính Streamlit (ví dụ "Drag and drop file here",
-"Browse files" trong ô tải tệp) là tiếng Anh và nằm trong framework, mã của dự án không đổi được.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -76,7 +55,6 @@ COL_EVIDENCE = "Gói bằng chứng (evidence_index, tính từ 0)"
 # 1. Tham số: từ form (đơn vị giây) sang DetectorConfig (đơn vị nanosecond)
 # --------------------------------------------------------------------------
 def default_form_values() -> dict:
-    """Giá trị mặc định của form, thời gian tính bằng giây. Đây là tham số MINH HỌA, chưa tune."""
     return {
         "sw_on": True, "sw_threshold": 8, "sw_window_s": 10.0,
         "cusum_on": True, "cusum_threshold": 8.0, "cusum_bin_s": 1.0, "cusum_kappa": 1.0,
@@ -86,7 +64,6 @@ def default_form_values() -> dict:
 
 
 def _number(value, name: str, *, minimum_exclusive: bool = True) -> int | float:
-    """Kiểm tra ``value`` là số hữu hạn (không phải bool) và > 0 (hoặc >= 0); số nguyên-trị thì trả int."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
         raise ConfigError(f"{name} phải là một số hợp lệ.")
     if value < 0 or (minimum_exclusive and value == 0):
@@ -95,7 +72,6 @@ def _number(value, name: str, *, minimum_exclusive: bool = True) -> int | float:
 
 
 def _seconds_to_ns(seconds, name: str) -> int:
-    """Đổi giây sang nanosecond NGUYÊN bằng ``round(giây * 1e9)``; giây phải > 0."""
     ns = round(_number(seconds, name) * NS_PER_SECOND)
     if ns < 1:
         raise ConfigError(f"{name} quá nhỏ: tối thiểu 1 nano giây (ns).")
@@ -103,11 +79,6 @@ def _seconds_to_ns(seconds, name: str) -> int:
 
 
 def build_configs(form: dict) -> tuple[DetectorConfig, ...]:
-    """Tạo cấu hình cho các thuật toán đang BẬT (sắp theo tên thuật toán, như ``AnalysisRun.configs``).
-
-    ``DetectorConfig`` chỉ kiểm tra đủ/thiếu tham số, không kiểm tra miền giá trị; còn các detector
-    sẽ chia cho 0 nếu tham số sai. Vì vậy miền giá trị được kiểm tra ở đây, báo ``ConfigError`` tiếng Việt.
-    """
     form = {**default_form_values(), **form}
     configs = []
     if form["sw_on"]:
@@ -143,15 +114,10 @@ def build_configs(form: dict) -> tuple[DetectorConfig, ...]:
 # 2. Chạy phân tích, khóa nhập, "không dùng lại kết quả cũ", dữ liệu tải xuống
 # --------------------------------------------------------------------------
 def run_analysis(data: bytes, configs, **options) -> AnalysisRun:
-    """Gọi lõi ``analyze_pcap``; ``options`` (ví dụ ``now``, ``commit``) chuyển nguyên cho lõi."""
     return analyze_pcap(data, configs, **options)
 
 
 def file_size_error(size: int, limit: int) -> str | None:
-    """Thông báo lỗi tiếng Việt nếu tệp ``size`` byte vượt ``limit`` byte; ``None`` nếu chấp nhận được.
-
-    Giao diện gọi hàm này TRƯỚC khi băm hay phân tích, để tệp quá lớn không tốn thêm thời gian ở mỗi lần vẽ lại.
-    """
     if size <= limit:
         return None
     mib = 1024 * 1024
@@ -160,26 +126,17 @@ def file_size_error(size: int, limit: int) -> str | None:
 
 
 def input_key(data: bytes, configs) -> str:
-    """Khóa nhập = SHA-256 của byte tệp + SHA-256 của bộ cấu hình (dạng nanosecond).
-
-    Đổi tệp hoặc đổi bất kỳ tham số nào (kể cả 1 ns) thì khóa đổi.
-    """
     plain = [c.to_dict() for c in sorted(configs, key=lambda c: c.algorithm_id.value)]
     config_digest = hashlib.sha256(json.dumps(plain, sort_keys=True).encode()).hexdigest()
     return f"{hashlib.sha256(data).hexdigest()}:{config_digest}"
 
 
 def download_files(run: AnalysisRun) -> tuple[str, str, str, str]:
-    """Trả ``(tên JSON, nội dung JSON, tên CSV, nội dung CSV)``; nội dung chính là chuỗi lõi xuất."""
     stem = f"portscan_{run.metadata.input_sha256[:12]}"
     return f"{stem}.json", export_json(run), f"{stem}.csv", export_csv(run)
 
 
 def download_specs(downloads: tuple[str, str, str, str]) -> list[dict]:
-    """Thông số hai nút tải xuống (nhãn, nội dung, tên tệp, kiểu MIME, khóa widget); nội dung là chuỗi lõi xuất.
-
-    Tách riêng khỏi ``render_result`` để test được mà không cần Streamlit.
-    """
     json_name, json_text, csv_name, csv_text = downloads
     return [
         {"label": "Tải kết quả JSON", "data": json_text, "file_name": json_name,
@@ -191,11 +148,6 @@ def download_specs(downloads: tuple[str, str, str, str]) -> list[dict]:
 
 @dataclass(frozen=True)
 class StoredResult:
-    """Kết quả một lần bấm "Chạy phân tích", gắn với khóa nhập lúc chạy.
-
-    Nếu đầu vào lỗi thì ``run`` và ``downloads`` là ``None`` và ``error`` chứa thông báo tiếng Việt.
-    """
-
     key: str
     run: AnalysisRun | None
     error: str | None
@@ -203,7 +155,6 @@ class StoredResult:
 
 
 def compute_result(data: bytes, configs, **options) -> StoredResult:
-    """Chạy phân tích; lỗi nhập liệu dự đoán được (``InputError``/``ConfigError``) không làm sập ứng dụng."""
     key = input_key(data, configs)
     try:
         run = run_analysis(data, configs, **options)
@@ -213,11 +164,6 @@ def compute_result(data: bytes, configs, **options) -> StoredResult:
 
 
 def select_current_result(stored: StoredResult | None, current_key: str | None):
-    """Quyết định có hiển thị kết quả đã lưu không. Trả ``(kết quả hoặc None, trạng thái)``.
-
-    Trạng thái: ``"chua_co"`` (chưa chạy lần nào), ``"khop"`` (khớp tệp/tham số hiện tại),
-    ``"cu"`` (đã có kết quả nhưng tệp/tham số hiện tại khác -> KHÔNG hiển thị).
-    """
     if stored is None:
         return None, "chua_co"
     if current_key is not None and stored.key == current_key:
@@ -229,18 +175,15 @@ def select_current_result(stored: StoredResult | None, current_key: str | None):
 # 3. Dựng bảng hiển thị (thuần Python)
 # --------------------------------------------------------------------------
 def format_seconds(ns: int) -> str:
-    """Số nanosecond (>= 0) thành chuỗi giây chính xác, ví dụ 2_600_000_000 -> ``"2.600000000"``."""
     return f"{ns // NS_PER_SECOND}.{ns % NS_PER_SECOND:09d}"
 
 
 def format_utc(ns: int) -> str:
-    """Mốc epoch nanosecond thành chuỗi UTC đủ 9 chữ số lẻ, ví dụ ``1970-01-01T00:01:42.600000000Z``."""
     moment = datetime.fromtimestamp(ns // NS_PER_SECOND, timezone.utc)
     return f"{moment:%Y-%m-%dT%H:%M:%S}.{ns % NS_PER_SECOND:09d}Z"
 
 
 def file_stat_rows(run: AnalysisRun) -> list[dict]:
-    """Thống kê tệp: trạng thái, số gói, số byte, thời lượng traffic, đếm giao thức, gói bị bỏ qua."""
     summary = run.summary
     rows = [("Trạng thái đọc", STATUS_TEXT.get(summary.status.value, summary.status.value)),
             ("Số gói", summary.packet_count), ("Số byte (phần đã bắt)", summary.byte_count)]
@@ -254,7 +197,6 @@ def file_stat_rows(run: AnalysisRun) -> list[dict]:
 
 
 def normalization_rows(run: AnalysisRun) -> list[dict]:
-    """Thống kê sau chuẩn hóa: attempt, SYN lặp bị loại, phản hồi không ghép được, trial theo kết quả."""
     normalization = run.normalization
     outcomes = {outcome: 0 for outcome in TrialOutcome}
     for trial in normalization.trials:
@@ -268,19 +210,12 @@ def normalization_rows(run: AnalysisRun) -> list[dict]:
 
 @dataclass(frozen=True)
 class PairTable:
-    """Bảng cặp đã cắt: ``rows`` (tối đa N dòng), ``total`` cặp và ``alerted`` cặp có cảnh báo (đếm ĐỦ)."""
-
     rows: list[dict]
     total: int
     alerted: int
 
 
 def pair_table(results: tuple[PairResult, ...], start_ns: int | None, limit: int = MAX_TABLE_ROWS) -> PairTable:
-    """Dựng bảng cặp của một thuật toán.
-
-    Thứ tự xác định: cặp CÓ cảnh báo trước, rồi điểm cao nhất giảm dần, rồi theo (nguồn, đích).
-    Thời điểm tương đối tính từ ``start_ns`` (gói đầu tiên của capture).
-    """
     ordered = sorted(results, key=lambda r: (r.first_alert is None, -r.max_score, r.pair))
     rows = []
     for result in ordered[:limit]:
@@ -301,11 +236,6 @@ PAIR_NULLABLE_COLUMNS = (COL_SCORE, COL_THRESHOLD, COL_EVIDENCE)   # cột có t
 
 
 def integer_columns(rows: list[dict]) -> list[str]:
-    """Tên các cột (trong ``PAIR_NULLABLE_COLUMNS``) chỉ chứa số nguyên và ``None``, có ít nhất một số nguyên.
-
-    Lý do: pandas biến cột "số nguyên lẫn None" thành ``float64`` nên ``st.dataframe`` sẽ hiện "14.0"
-    thay vì "14". Hàm này chỉ trả TÊN cột; dữ liệu thuần của ``pair_table`` không bị đổi.
-    """
     names = []
     for name in PAIR_NULLABLE_COLUMNS:
         values = [row[name] for row in rows if row[name] is not None]
@@ -315,10 +245,6 @@ def integer_columns(rows: list[dict]) -> list[str]:
 
 
 def display_frame(rows: list[dict]):
-    """Bảng cặp dạng pandas DataFrame để hiển thị: cột số nguyên có ô trống dùng kiểu ``Int64`` ("14", không "14.0").
-
-    Chỉ dùng cho hiển thị; ``import pandas`` nằm trong hàm nên module vẫn import được khi chưa có pandas.
-    """
     import pandas as pd
 
     frame = pd.DataFrame(rows)
@@ -328,7 +254,6 @@ def display_frame(rows: list[dict]):
 
 
 def truncation_note(table: PairTable, limit: int = MAX_TABLE_ROWS) -> str | None:
-    """Dòng thông báo khi bảng bị cắt bớt; ``None`` nếu hiển thị đủ."""
     if table.total <= limit:
         return None
     return f"Đang hiển thị {limit}/{table.total} cặp; tải JSON/CSV để xem đầy đủ."
@@ -358,7 +283,6 @@ STAGE_TITLES = {
 
 
 def summary_display_rows(rows: list[dict]) -> list[dict]:
-    """Dòng tóm tắt benchmark để HIỂN THỊ: tiêu đề cột tiếng Việt, cột nguồn/công đoạn có giải thích."""
     values = {"source": SOURCE_TITLES, "stage": STAGE_TITLES}
     return [{SUMMARY_HEADERS.get(key, key): values.get(key, {}).get(value, value) for key, value in row.items()}
             for row in rows]
@@ -366,8 +290,6 @@ def summary_display_rows(rows: list[dict]) -> list[dict]:
 
 @dataclass(frozen=True)
 class BenchmarkView:
-    """Kết quả đọc một thư mục benchmark: ``status`` là ``"ok"``, ``"partial"`` hoặc ``"error"``."""
-
     status: str
     problems: tuple[str, ...]
     summary_rows: list[dict]
@@ -375,7 +297,6 @@ class BenchmarkView:
 
 
 def list_benchmark_runs(root: Path | None = None) -> list[str]:
-    """Tên các thư mục con của thư mục benchmark, mới nhất trước (tên là mốc giờ UTC). Thiếu thư mục -> ``[]``."""
     folder = BENCHMARK_DIR if root is None else Path(root)
     try:
         return sorted((p.name for p in folder.iterdir() if p.is_dir()), reverse=True)
@@ -384,7 +305,6 @@ def list_benchmark_runs(root: Path | None = None) -> list[str]:
 
 
 def load_benchmark_run(run_dir: Path) -> BenchmarkView:
-    """Đọc ``summary.csv`` và ``metadata.json`` của một lần benchmark; tệp thiếu/hỏng được báo, không ném lỗi."""
     run_dir = Path(run_dir)
     problems, rows, metadata = [], [], None
     try:
@@ -419,7 +339,6 @@ def load_benchmark_run(run_dir: Path) -> BenchmarkView:
 
 
 def benchmark_notes(metadata: dict) -> dict:
-    """Lấy các ghi chú cần hiển thị nổi bật; khóa thiếu thì trả ``None``."""
     timing, git = metadata.get("timing"), metadata.get("git")
     return {
         "platform_note": metadata.get("platform_note"),
@@ -509,14 +428,12 @@ PAGE_CSS = """
 
 
 def inject_page_css() -> None:
-    """Chèn CSS tĩnh ``PAGE_CSS`` vào trang (một lần mỗi lần dựng trang)."""
     import streamlit as st
 
     st.html(PAGE_CSS)
 
 
 def render_header() -> None:
-    """Đầu trang: tiêu đề, một dòng mô tả và khối ghi chú quyền riêng tư (tách riêng khỏi tiêu đề)."""
     import streamlit as st
 
     st.title("Phát hiện quét cổng dọc từ tệp PCAP")
@@ -527,11 +444,6 @@ def render_header() -> None:
 
 
 def render_sidebar() -> dict:
-    """Thanh bên: bật/tắt từng thuật toán và tham số; trả form (giây) để ``build_configs`` xử lý.
-
-    Mỗi thuật toán nằm trong một khối gập (expander) riêng, mặc định mở sẵn. Khóa và nhãn của
-    từng ô nhập giữ nguyên; thuật toán bị tắt thì các ô tham số của nó bị vô hiệu hóa.
-    """
     import streamlit as st
 
     defaults = default_form_values()
@@ -573,7 +485,6 @@ def render_sidebar() -> dict:
 
 
 def render_pair_section(run: AnalysisRun, algorithm: Algorithm) -> None:
-    """Một khối của một thuật toán: số cặp, số cặp có cảnh báo và bảng cặp (đã cắt bớt nếu quá dài)."""
     import streamlit as st
 
     table = pair_table(run.results[algorithm], run.summary.start_ns)
@@ -592,7 +503,6 @@ def render_pair_section(run: AnalysisRun, algorithm: Algorithm) -> None:
 
 
 def render_result(stored: StoredResult) -> None:
-    """Hiển thị kết quả (hoặc lỗi nhập liệu) của một lần chạy, kèm nút tải JSON/CSV."""
     import streamlit as st
 
     if stored.run is None:
@@ -621,7 +531,6 @@ def render_result(stored: StoredResult) -> None:
 
 
 def render_analysis_tab(form: dict) -> None:
-    """Tab phân tích: tải tệp, nút chạy, và kết quả CHỈ KHI còn khớp tệp + tham số hiện tại."""
     import streamlit as st
 
     with st.expander("Cách đọc kết quả"):
@@ -663,7 +572,6 @@ def render_analysis_tab(form: dict) -> None:
 
 
 def render_benchmark_tab() -> None:
-    """Tab xem kết quả benchmark đã lưu (chỉ đọc; giao diện không chạy benchmark)."""
     import streamlit as st
 
     st.caption("Chỉ xem kết quả đã lưu trong experiments/results/benchmark/; giao diện này không chạy benchmark.")
@@ -701,7 +609,6 @@ def render_benchmark_tab() -> None:
 
 
 def main() -> None:
-    """Dựng trang: CSS tĩnh, đầu trang, thanh bên tham số và hai tab."""
     import streamlit as st
 
     st.set_page_config(page_title="Phát hiện quét cổng dọc từ PCAP", layout="wide")

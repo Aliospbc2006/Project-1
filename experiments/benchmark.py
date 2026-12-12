@@ -844,6 +844,36 @@ class BenchmarkResult:
     metadata: dict[str, Any]
 
 
+def _measure_stage(input_id: str, stage: str, run: Callable[[], Any], fingerprint_of: Callable[[Any], dict],
+                   common: dict, config: BenchmarkConfig, sequence_start: int) -> tuple[list[dict], list[int], dict]:
+    """Đo một công đoạn, giữ mọi dòng thô và chỉ đưa lượt sau làm nóng vào thống kê."""
+    rows: list[dict] = []
+    measured: list[int] = []
+    reference: dict | None = None
+    for run_index in range(config.warmup_runs + config.measured_runs):
+        is_warmup = run_index < config.warmup_runs
+        elapsed, result = _time_call(run)
+        current = fingerprint_of(result)  # Kiểm tra kết quả sau khi đồng hồ đã dừng.
+        del result
+        if reference is None:
+            reference = current
+        else:
+            label = f"lần chạy #{run_index}{' (warm-up)' if is_warmup else ''}"
+            _ensure_same_work(input_id, stage, reference, current, label)
+
+        rows.append({
+            **common, "sequence": sequence_start + run_index, "stage": stage, "run_index": run_index,
+            "is_warmup": int(is_warmup), "elapsed_ns": elapsed,
+            "alerted_pairs": json.dumps(current.get("alerted_pairs", {}), sort_keys=True),
+            "result_digest": current["digest"],
+        })
+        if not is_warmup:
+            measured.append(elapsed)
+
+    assert reference is not None  # Cấu hình yêu cầu ít nhất một lượt đo.
+    return rows, measured, reference
+
+
 def measure_input(item: BenchmarkInput, data: bytes, config: BenchmarkConfig, sequence_start: int,
                   progress: Callable[[str], None]) -> tuple[list[dict], list[dict], dict, int]:
     """Đo mọi công đoạn của một đầu vào; trả ``(dòng_thô, dòng_tóm_tắt, thông_tin_đầu_vào, sequence_kế)``."""
@@ -858,27 +888,11 @@ def measure_input(item: BenchmarkInput, data: bytes, config: BenchmarkConfig, se
 
     for stage, (run, fingerprint_of) in runners.items():
         progress(f"  đo {item.input_id} / {stage} ...")
-        reference: dict | None = None
-        measured: list[int] = []
-        for run_index in range(config.warmup_runs + config.measured_runs):
-            is_warmup = run_index < config.warmup_runs
-            elapsed, result = _time_call(run)
-            current = fingerprint_of(result)  # ngoài vùng đo
-            del result
-            label = f"lần chạy #{run_index}{' (warm-up)' if is_warmup else ''}"
-            if reference is None:
-                reference = current
-            else:
-                _ensure_same_work(item.input_id, stage, reference, current, label)
-            raw_rows.append({
-                **common, "sequence": sequence, "stage": stage, "run_index": run_index,
-                "is_warmup": int(is_warmup), "elapsed_ns": elapsed,
-                "alerted_pairs": json.dumps(current.get("alerted_pairs", {}), sort_keys=True),
-                "result_digest": current["digest"],
-            })
-            sequence += 1
-            if not is_warmup:
-                measured.append(elapsed)
+        rows, measured, reference = _measure_stage(
+            item.input_id, stage, run, fingerprint_of, common, config, sequence,
+        )
+        raw_rows.extend(rows)
+        sequence += len(rows)
         fingerprints[stage] = reference
         stats = compute_statistics(measured)
         per_second, mib_per_second = compute_throughput(summary.packet_count, len(data), stats.median_ns)
