@@ -1,10 +1,3 @@
-"""Đọc tệp PCAP cổ điển (Ethernet) và trích các gói SYN / SYN-ACK / RST-ACK.
-
-Cấu trúc tệp PCAP cổ điển:
-    [header toàn tệp 24 byte] [header gói 16 byte][dữ liệu gói] [header gói][dữ liệu gói] ...
-Hàm ``read_pcap`` đọc đúng MỘT lượt từ đầu đến cuối bằng ``struct``.
-"""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -28,17 +21,6 @@ _PCAP_FORMATS = {
 
 
 def _decode_frame(frame: bytes, wirelen: int):
-    """Phân tích một khung Ethernet.
-
-    Đầu vào: ``frame`` là các byte của khung (đã bỏ header record của PCAP);
-    ``wirelen`` là độ dài GỐC của khung trên dây (trường orig_len của record), có thể lớn
-    hơn ``len(frame)`` nếu snaplen đã cắt bớt khi capture.
-    Đầu ra: ``(lý_do, lớp, tcp)`` trong đó
-      * ``lý_do``: ``"tcp"`` nếu là TCP/IPv4 dùng được; ngược lại là lý do gói bị bỏ qua
-        (``malformed_frame``, ``non_ipv4``, ``fragmented_ipv4``, ``non_tcp``);
-      * ``lớp``: các nhãn giao thức đã nhận ra (để đếm ``protocol_counts``);
-      * ``tcp``: ``(src_ip, dst_ip, src_port, dst_port, seq, ack, flags)`` hoặc ``None``.
-    """
     if len(frame) < 14:  # chưa đủ header Ethernet (6+6+2 byte)
         return "malformed_frame", (), None
 
@@ -108,13 +90,6 @@ def _decode_frame(frame: bytes, wirelen: int):
 def read_pcap(
     data: bytes, max_bytes: int = DEFAULT_MAX_BYTES
 ) -> tuple[ParseSummary, tuple[Attempt, ...], tuple[Response, ...]]:
-    """Đọc nội dung một tệp PCAP và trả ``(thống kê, các SYN, các phản hồi)``.
-
-    Đầu vào: ``data`` là toàn bộ byte của tệp; ``max_bytes`` là kích thước tối đa cho phép.
-    Lỗi ``InputError``: tệp rỗng/sai magic/header bị cắt, PCAPNG, link type khác Ethernet,
-    vượt ``max_bytes`` hoặc record cuối bị cắt.
-    Timestamp được đổi sang số nguyên nanosecond để không mất độ chính xác.
-    """
     if len(data) > max_bytes:
         raise InputError(f"PCAP vượt giới hạn {max_bytes} byte.")
     if data[:4] == _PCAPNG_MAGIC:
