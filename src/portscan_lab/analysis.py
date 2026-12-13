@@ -16,7 +16,6 @@ from .models import (
 from .normalize import DEFAULT_DEDUP_INTERVAL_NS, DEFAULT_RESPONSE_TIMEOUT_NS, normalize_events
 from .pcap import read_pcap
 
-
 @dataclass(frozen=True)
 class AnalysisRun:
     summary: ParseSummary
@@ -25,7 +24,7 @@ class AnalysisRun:
     results: dict[Algorithm, tuple[PairResult, ...]]     # kết quả theo từng thuật toán
     metadata: RunMetadata
 
-
+# Lấy mã commit Git hiện tại (kèm +dirty nếu có thay đổi chưa commit).
 def read_git_commit(repo_dir: Path | None = None) -> str | None:
     root = repo_dir or Path(__file__).resolve().parents[2]
     try:
@@ -37,7 +36,7 @@ def read_git_commit(repo_dir: Path | None = None) -> str | None:
         return None
     return f"{sha}+dirty" if dirty else sha
 
-
+# Chạy trọn chuỗi: đọc PCAP -> chuẩn hóa -> chạy các detector -> tạo metadata.
 def analyze_pcap(
     data: bytes,
     configs,

@@ -6,7 +6,6 @@ import struct
 
 from .models import Attempt, InputError, ParseStatus, ParseSummary, Response, ResponseKind
 
-
 DEFAULT_MAX_BYTES = 100 * 1024 * 1024  # giới hạn kích thước tệp: 100 MiB
 
 _PCAPNG_MAGIC = b"\x0a\x0d\x0d\x0a"
@@ -43,7 +42,7 @@ _FLAG_SYN = 0x02
 _FLAG_SYN_ACK = 0x12
 _FLAG_RST_ACK = 0x14
 
-
+# Bóc header Ethernet và nhảy qua các thẻ VLAN (nếu có), trả (ether_type, offset).
 def _skip_vlan(frame: bytes) -> tuple[int, int] | None:
     if len(frame) < _ETH_HEADER_LEN:  # chưa đủ header Ethernet (6+6+2 byte)
         return None
@@ -58,7 +57,7 @@ def _skip_vlan(frame: bytes) -> tuple[int, int] | None:
         offset += _VLAN_TAG_LEN
     return ether_type, offset
 
-
+# Đọc header IPv4 và tách 7 trường của header TCP.
 def _decode_ipv4_tcp(frame: bytes, offset: int, wirelen: int):
     # --- Header IPv4 (tối thiểu 20 byte) ---
     if len(frame) < offset + _MIN_IPV4_HEADER_LEN:
@@ -103,7 +102,7 @@ def _decode_ipv4_tcp(frame: bytes, offset: int, wirelen: int):
     flags = frame[transport + 13]
     return "tcp", ("ipv4", "tcp"), (src_ip, dst_ip, src_port, dst_port, seq, ack, flags)
 
-
+# Phân luồng một khung Ethernet: chỉ cho gói IPv4 đi vào giải mã TCP.
 def _decode_frame(frame: bytes, wirelen: int):
     eth = _skip_vlan(frame)
     if eth is None:
@@ -118,7 +117,7 @@ def _decode_frame(frame: bytes, wirelen: int):
         return "non_ipv4", ("other_network",), None
     return _decode_ipv4_tcp(frame, offset, wirelen)
 
-
+# Đọc toàn bộ tệp PCAP và trả về (ParseSummary, các SYN, các phản hồi).
 def read_pcap(
     data: bytes, max_bytes: int = DEFAULT_MAX_BYTES
 ) -> tuple[ParseSummary, tuple[Attempt, ...], tuple[Response, ...]]:

@@ -10,7 +10,7 @@ EXPORT_BUNDLE_VERSION = 1   # phiên bản của "gói" xuất ra
 EXPORT_SCHEMA_VERSION = 2   # phiên bản schema (khớp schema_version trong mỗi model)
 _CSV_FIELDS = ("record_type", "algorithm_id", "pair_src_ip", "pair_dst_ip", "record_json")
 
-
+# Gom toàn bộ kết quả AnalysisRun thành một dict thuần đã sắp thứ tự.
 def _bundle(run: AnalysisRun) -> dict:
     results = [
         result.to_dict()
@@ -32,11 +32,11 @@ def _bundle(run: AnalysisRun) -> dict:
         "results": results,
     }
 
-
+# Xuất kết quả phân tích thành chuỗi JSON đẹp và ổn định.
 def export_json(run: AnalysisRun) -> str:
     return json.dumps(_bundle(run), ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
-
+# Xuất kết quả thành chuỗi CSV (dòng đầu metadata, các dòng sau là từng cặp).
 def export_csv(run: AnalysisRun) -> str:
     bundle = _bundle(run)
     compact = lambda obj: json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

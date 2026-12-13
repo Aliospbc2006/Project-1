@@ -8,20 +8,17 @@ from statistics import median
 
 from .models import Algorithm, GroundTruth, InputError, Label, PairResult
 
-
 class Outcome(str, Enum):
     TP = "TP"
     FP = "FP"
     TN = "TN"
     FN = "FN"
 
-
 @dataclass(frozen=True)
 class EvaluationRun:
     run_id: str
     results: Mapping[Algorithm, Sequence[PairResult]]
     truths: Sequence[GroundTruth]
-
 
 @dataclass(frozen=True)
 class UnitOutcome:
@@ -35,7 +32,6 @@ class UnitOutcome:
     alert_outside_window: bool    # có first_alert nhưng nằm ngoài [start_ns, end_ns)
     had_detector_result: bool     # cặp có xuất hiện trong kết quả detector (có SYN)
 
-
 @dataclass(frozen=True)
 class Confusion:
     tp: int
@@ -43,14 +39,12 @@ class Confusion:
     tn: int
     fn: int
 
-
 @dataclass(frozen=True)
 class Metrics:
     recall: float | None
     fpr: float | None
     precision: float | None
     f1: float | None
-
 
 @dataclass(frozen=True)
 class LatencySummary:
@@ -63,7 +57,6 @@ class LatencySummary:
     max_ns: int | None
     values_ns: tuple[int, ...]    # các độ trễ hợp lệ, sắp tăng dần
 
-
 @dataclass(frozen=True)
 class Diagnostics:
     excluded_unknown: int           # đơn vị nhãn UNKNOWN bị loại
@@ -71,7 +64,6 @@ class Diagnostics:
     unlabeled_pairs: int            # cặp có kết quả detector nhưng không có nhãn
     unlabeled_alerted_pairs: int    # trong số đó, số cặp có first_alert (FP tiềm ẩn)
     alerts_outside_window: int      # đơn vị có first_alert nằm ngoài cửa sổ nhãn
-
 
 @dataclass(frozen=True)
 class AlgorithmEvaluation:
@@ -82,16 +74,16 @@ class AlgorithmEvaluation:
     diagnostics: Diagnostics
     units: tuple[UnitOutcome, ...]   # sắp theo (run_id, pair)
 
-
+# Chia tử cho mẫu; trả None nếu mẫu bằng 0 để tránh lỗi chia 0.
 def _ratio(numerator: int, denominator: int) -> float | None:
     return numerator / denominator if denominator else None
 
-
+# Tính Recall, FPR, Precision và F1 từ ma trận nhầm lẫn.
 def compute_metrics(confusion: Confusion) -> Metrics:
     tp, fp, tn, fn = confusion.tp, confusion.fp, confusion.tn, confusion.fn
     return Metrics(_ratio(tp, tp + fn), _ratio(fp, fp + tn), _ratio(tp, tp + fp), _ratio(2 * tp, 2 * tp + fp + fn))
 
-
+# Chuyển nhãn về kiểu Label; báo InputError nếu nhãn không hợp lệ.
 def _label(truth: GroundTruth) -> Label:
     try:
         return Label(truth.label)
@@ -99,7 +91,7 @@ def _label(truth: GroundTruth) -> Label:
         raise InputError(f"Phiên {truth.run_id}, cặp {truth.pair}: nhãn '{truth.label}' không hợp lệ "
                          "(chỉ nhận scan, normal hoặc unknown, viết thường).") from None
 
-
+# Kiểm tra tính hợp lệ của một nhãn GroundTruth.
 def _validate_truth(run_id: str, truth: GroundTruth, seen_pairs: set[tuple[str, str]]) -> None:
     where = f"Phiên {run_id}, cặp {truth.pair}"
     label = _label(truth)
@@ -117,7 +109,7 @@ def _validate_truth(run_id: str, truth: GroundTruth, seen_pairs: set[tuple[str, 
     if not truth.start_ns <= truth.scan_start_ns < truth.end_ns:
         raise InputError(f"{where}: scan_start_ns phải nằm trong [start_ns, end_ns).")
 
-
+# Kiểm tra một phiên đánh giá: tập thuật toán, kết quả cặp và từng nhãn.
 def _validate_run(run: EvaluationRun, expected_algorithms: set[Algorithm]) -> None:
     if set(run.results) != expected_algorithms:
         raise InputError(f"Phiên {run.run_id} có tập thuật toán khác các phiên còn lại.")
@@ -131,7 +123,7 @@ def _validate_run(run: EvaluationRun, expected_algorithms: set[Algorithm]) -> No
     for truth in run.truths:
         _validate_truth(run.run_id, truth, seen_pairs)
 
-
+# Kiểm tra danh sách các phiên đầu vào trước khi tính điểm.
 def _validate(runs: Sequence[EvaluationRun]) -> None:
     if not runs:
         raise InputError("Cần ít nhất một phiên (EvaluationRun) để đánh giá.")
@@ -144,7 +136,7 @@ def _validate(runs: Sequence[EvaluationRun]) -> None:
     for run in runs:
         _validate_run(run, algorithms)
 
-
+# Xếp một cặp vào TP/FP/TN/FN và tính độ trễ phát hiện (nếu là TP).
 def _judge(run_id: str, truth: GroundTruth, result: PairResult | None) -> UnitOutcome:
     alert = result.first_alert if result else None
     in_window = alert is not None and truth.start_ns <= alert.first_timestamp_ns < truth.end_ns
@@ -163,7 +155,7 @@ def _judge(run_id: str, truth: GroundTruth, result: PairResult | None) -> UnitOu
         latency, alert is not None and not in_window, result is not None,
     )
 
-
+# Tổng hợp ma trận nhầm lẫn, metric, độ trễ và chẩn đoán cho một thuật toán.
 def _evaluate_algorithm(algorithm: Algorithm, ordered_runs: list[EvaluationRun]) -> AlgorithmEvaluation:
     units: list[UnitOutcome] = []
     excluded_unknown = unlabeled = unlabeled_alerted = 0
@@ -203,7 +195,7 @@ def _evaluate_algorithm(algorithm: Algorithm, ordered_runs: list[EvaluationRun])
     )
     return AlgorithmEvaluation(algorithm, confusion, compute_metrics(confusion), latency, diagnostics, tuple(units))
 
-
+# Đánh giá gộp tất cả thuật toán qua mọi phiên EvaluationRun.
 def evaluate_runs(runs: Sequence[EvaluationRun]) -> dict[Algorithm, AlgorithmEvaluation]:
     _validate(runs)
     ordered_runs = sorted(runs, key=lambda r: r.run_id)

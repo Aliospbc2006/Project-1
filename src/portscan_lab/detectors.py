@@ -5,7 +5,7 @@ from math import isfinite, log, log1p
 
 from .models import Alert, Algorithm, DetectorConfig, PairResult, TrialOutcome
 
-
+# Tạo đối tượng cảnh báo Alert với mã định danh chuẩn.
 def _alert(algo: Algorithm, pair, timestamp_ns, score, threshold, evidence_index) -> Alert:
     return Alert(
         alert_id=f"{algo.value}:{pair[0]}:{pair[1]}:{evidence_index}",
@@ -17,14 +17,14 @@ def _alert(algo: Algorithm, pair, timestamp_ns, score, threshold, evidence_index
         algorithm_id=algo,
     )
 
-
+# Gom điểm cao nhất và cảnh báo đầu của từng cặp thành tuple PairResult.
 def _results(algo: Algorithm, max_scores: dict, first_alerts: dict) -> tuple[PairResult, ...]:
     return tuple(
         PairResult(pair, first_alerts.get(pair), max_scores[pair], algo)
         for pair in sorted(max_scores)
     )
 
-
+# Thuật toán Sliding Window: đếm số cổng khác nhau trong cửa sổ trượt (t - W, t].
 def detect_sw(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
     queued: deque = deque()          # (timestamp, pair, port) theo thứ tự thời gian
     syn_count: Counter = Counter()   # (pair, port) -> số SYN còn trong cửa sổ
@@ -53,7 +53,7 @@ def detect_sw(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
                                         config.threshold, item.packet_index)
     return _results(Algorithm.SW, max_scores, first_alerts)
 
-
+# Thuật toán CUSUM: cộng dồn phần vượt mức cổng mới theo từng khoảng thời gian (bin).
 def detect_cusum(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
     origin_ns = None
     bin_of: dict = {}        # pair -> chỉ số bin hiện tại
@@ -93,7 +93,7 @@ def detect_cusum(attempts, config: DetectorConfig) -> tuple[PairResult, ...]:
                                         config.threshold, item.packet_index)
     return _results(Algorithm.CUSUM, max_scores, first_alerts)
 
-
+# Thuật toán TRW: kiểm định tuần tự cộng/trừ điểm theo kết quả mở/đóng cổng.
 def detect_trw(trials, config: DetectorConfig) -> tuple[PairResult, ...]:
     # Các hằng số toán học (log-tỉ-số hợp lý và hai ngưỡng Wald):
     #   success_inc = log(theta_scan / theta_normal)            (< 0)

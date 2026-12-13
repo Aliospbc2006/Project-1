@@ -4,15 +4,14 @@ from collections import defaultdict, deque
 
 from .models import Attempt, NormalizationResult, ResponseKind, Trial, TrialOutcome
 
-
 DEFAULT_DEDUP_INTERVAL_NS = 2_000_000_000     # SYN gửi lại cùng khóa (src_ip, dst_ip, src_port, dst_port, tcp_seq; không có giao thức) trong < 2 giây bị coi là lặp
 DEFAULT_RESPONSE_TIMEOUT_NS = 5_000_000_000   # chờ phản hồi tối đa 5 giây
 
-
+# Tạo khóa 5 thành phần để nhận diện cùng một lần thử SYN.
 def _key(attempt: Attempt) -> tuple[str, str, int, int, int]:
     return attempt.src_ip, attempt.dst_ip, attempt.src_port, attempt.dst_port, attempt.tcp_seq
 
-
+# Loại các gói SYN gửi lặp lại quá gần nhau (nhỏ hơn dedup_interval_ns).
 def _dedup(attempts: list[Attempt], dedup_interval_ns: int) -> tuple[list[Attempt], int]:
     last_kept: dict[tuple, int] = {}
     kept: list[Attempt] = []
@@ -24,7 +23,7 @@ def _dedup(attempts: list[Attempt], dedup_interval_ns: int) -> tuple[list[Attemp
         last_kept[_key(attempt)] = attempt.timestamp_ns
     return kept, len(attempts) - len(kept)
 
-
+# Sắp thời gian, bỏ SYN lặp và ghép phản hồi với SYN thành danh sách Trial.
 def normalize_events(
     attempts,
     responses,
