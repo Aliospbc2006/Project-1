@@ -23,16 +23,14 @@ data/raw/**/*.pcap
 data/raw/**/*.pcapng
 
 # Disposable work products only
-experiments/.tmp/
-experiments/figures/generated/
-# Thư mục tạm của bộ điều phối thu dữ liệu lab (experiments/lab_drive.py); không đưa vào Git.
+# Thư mục tạm cũ của quá trình thu dữ liệu lab được giữ ngoài Git.
 # Lưu ý: drive_log.jsonl (nhật ký điều phối) KHÔNG bị ignore.
 data/raw/lab/.drive_tmp/
 
-# Tài liệu làm việc cục bộ của chủ dự án: quy tắc điều phối (AGENTS.md), kế hoạch, mẫu của giảng viên
-# (docs/Overleaf), PDF mẫu của người khác và hướng dẫn nội bộ. Không đưa vào Git; cần sao lưu riêng.
+# Tài liệu nội bộ của chủ dự án. Hướng dẫn đánh giá theo PCAP đi cùng repo.
 AGENTS.md
-docs/
+/docs/*
+!/docs/BENCHMARK.md
 
 # Cấu hình và trạng thái cục bộ của công cụ AI/trình soạn thảo
 .claude/

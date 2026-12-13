@@ -13,7 +13,6 @@ dependencies = []
 [project.optional-dependencies]
 web = ["streamlit>=1.40,<2", "pandas>=2.2,<4"]
 plots = ["matplotlib>=3.9,<4"]
-benchmark = ["psutil>=6,<8"]
 
 [dependency-groups]
 dev = ["pytest>=8.3,<9"]

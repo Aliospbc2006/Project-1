@@ -18,7 +18,7 @@ NS_PER_SECOND = 1_000_000_000
 MAX_TABLE_ROWS = 500   # một bảng cặp chỉ hiển thị tối đa chừng này dòng
 SESSION_KEY = "ket_qua_phan_tich"   # chỗ cất kết quả trong st.session_state
 # Gốc dự án xác định từ vị trí tệp này, không phụ thuộc thư mục đang làm việc.
-BENCHMARK_DIR = Path(__file__).resolve().parents[2] / "experiments" / "results" / "benchmark"
+BENCHMARK_DIR = Path(__file__).resolve().parents[2] / "data" / "results" / "benchmark_final"
 
 ALGORITHM_TITLES = {
     Algorithm.SW: "SW (cửa sổ trượt)",
@@ -574,7 +574,7 @@ def render_analysis_tab(form: dict) -> None:
 def render_benchmark_tab() -> None:
     import streamlit as st
 
-    st.caption("Chỉ xem kết quả đã lưu trong experiments/results/benchmark/; giao diện này không chạy benchmark.")
+    st.caption("Xem số đo benchmark đã lưu từ lần làm báo cáo.")
     st.warning("Số đo trên hệ điều hành không phải Linux chỉ là sơ bộ; benchmark cuối cùng phải chạy trên Linux.")
     runs = list_benchmark_runs()
     if not runs:

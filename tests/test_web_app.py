@@ -2,7 +2,7 @@
 
 Dữ liệu là PCAP TỔNG HỢP dựng bằng ``pcap_builder`` (không phải PCAP lab hay PCAP công khai).
 Các test hàm thuần chạy chỉ với ``--dev``; test dùng Streamlit bị bỏ qua nếu thiếu streamlit.
-Không test nào ghi vào ``experiments/results`` hay ``data/``.
+Không test nào ghi vào ``data/``.
 
 PCAP mẫu (``scan_and_normal_pcap``), mốc thời gian là giây từ epoch, 24 gói, mỗi khung 54 byte:
 * máy quét 192.0.2.10 -> 198.51.100.20: SYN thứ i (i = 0..9) tới cổng 1000+i lúc 100 + 0,5*i s
@@ -12,11 +12,9 @@ PCAP mẫu (``scan_and_normal_pcap``), mốc thời gian là giây từ epoch, 2
 """
 
 import csv
-import importlib.util
 import json
 import math
 import re
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -376,7 +374,7 @@ def test_timeout_and_censored_labels_on_the_streamlit_page(app) -> None:
     run_with_file(app, late_reply_and_out_of_order_pcap())
 
     assert not app.exception
-    frame = app.dataframe[1].value      # bảng thống kê sau chuẩn hóa (bảng 0 là thống kê tệp)
+    frame = app.tabs[0].dataframe[1].value      # bảng thống kê sau chuẩn hóa (bảng 0 là thống kê tệp)
     shown = dict(zip(frame["Chỉ số"], frame["Giá trị"]))
     assert shown[LABEL_TIMEOUT] == "2" and shown[LABEL_CENSORED] == "1" and shown[LABEL_UNMATCHED] == "1"
 
@@ -493,7 +491,7 @@ def test_list_benchmark_runs_sorted_newest_first_and_missing_root(tmp_path: Path
     assert web.list_benchmark_runs(tmp_path / "khong_ton_tai") == []
     assert not (tmp_path / "khong_ton_tai").exists()      # chỉ đọc, không tạo thư mục
     assert web.list_benchmark_runs(tmp_path / "ghi_chu.txt") == []
-    assert web.BENCHMARK_DIR.parts[-3:] == ("experiments", "results", "benchmark")
+    assert web.BENCHMARK_DIR.parts[-3:] == ("data", "results", "benchmark_final")
 
 
 def test_load_complete_benchmark_run(tmp_path: Path) -> None:
@@ -576,8 +574,8 @@ def test_upload_run_shows_core_numbers_and_downloads(app) -> None:
     # trên. Cả 3 thuật toán đều thấy 2 cặp.
     assert [m.value for m in app.metric] == ["2", "1", "2", "0", "2", "1"]
     # 2 bảng thống kê (0, 1) + 3 bảng cặp (2 = SW, 3 = CUSUM, 4 = TRW).
-    assert len(app.dataframe) == 5
-    sw_table, cusum_table = app.dataframe[2].value, app.dataframe[3].value
+    assert len(app.tabs[0].dataframe) == 5
+    sw_table, cusum_table = app.tabs[0].dataframe[2].value, app.tabs[0].dataframe[3].value
     # SW: cổng khác nhau thứ 8 là i = 7, lúc 100 + 3,5 s = 3,5 s sau gói đầu, SYN là gói số 14.
     assert sw_table[web.COL_SRC][0] == SCANNER
     assert (sw_table[web.COL_REL][0], sw_table[web.COL_EVIDENCE][0]) == ("3.500000000", 14)
@@ -596,18 +594,18 @@ def test_upload_run_shows_core_numbers_and_downloads(app) -> None:
 
 def test_changing_parameters_hides_old_result_until_rerun(app) -> None:
     run_with_file(app, scan_and_normal_pcap())
-    assert len(app.dataframe) == 5
+    assert len(app.tabs[0].dataframe) == 5
 
     app.number_input(key="sw_threshold").set_value(5).run()
-    assert not app.exception and len(app.dataframe) == 0 and len(app.get("download_button")) == 0
+    assert not app.exception and len(app.tabs[0].dataframe) == 0 and len(app.get("download_button")) == 0
     assert any("không còn khớp" in w.value for w in app.warning)
 
     app.number_input(key="sw_threshold").set_value(8).run()      # trả lại đúng tham số cũ -> khớp lại
-    assert len(app.dataframe) == 5 and not any("không còn khớp" in w.value for w in app.warning)
+    assert len(app.tabs[0].dataframe) == 5 and not any("không còn khớp" in w.value for w in app.warning)
 
     app.number_input(key="sw_threshold").set_value(5).run()
     app.button(key="chay_phan_tich").click().run()               # chạy lại với tham số mới
-    assert len(app.dataframe) == 5
+    assert len(app.tabs[0].dataframe) == 5
     assert app.session_state[web.SESSION_KEY].run.configs[1].threshold == 5
 
 
@@ -615,7 +613,7 @@ def test_changing_file_hides_old_result(app) -> None:
     run_with_file(app, scan_and_normal_pcap())
     app.file_uploader(key="tep_pcap").set_value(("khac.pcap", make_pcap([(1, 0, syn())]), "x")).run()
 
-    assert len(app.dataframe) == 0 and any("không còn khớp" in w.value for w in app.warning)
+    assert len(app.tabs[0].dataframe) == 0 and any("không còn khớp" in w.value for w in app.warning)
 
 
 @pytest.mark.parametrize("data, message", [
@@ -736,7 +734,7 @@ def test_visible_text_has_no_stray_english_words(app) -> None:
     texts += [b.proto.label for b in app.get("download_button")]
     texts += [tab.label for tab in app.tabs]
     words = {w.lower() for text in texts for w in text.replace("-", " ").replace("/", " ").split()}
-    # "results" không nằm trong danh sách vì có trong đường dẫn thư mục experiments/results/benchmark/.
+    # "results" có thể xuất hiện trong đường dẫn đến dữ liệu đã lưu.
     stray = {"detector", "tune", "traffic", "upload", "download", "threshold", "settings", "run", "enable", "window", "file", "files", "error", "warning", "analysis"}
 
     assert texts and not (words & stray), words & stray
@@ -802,7 +800,7 @@ def test_oversized_upload_is_rejected_without_hashing_and_hides_old_result(monke
     calls = count_input_key_calls(monkeypatch)
     app = module_app().run()
     run_with_file(app, scan_and_normal_pcap())               # một lần chạy hợp lệ trước
-    assert len(app.dataframe) == 5 and calls            # có kết quả cũ và đã băm
+    assert len(app.tabs[0].dataframe) == 5 and calls            # có kết quả cũ và đã băm
 
     calls.clear()
     big = bytes(limit + 1)
@@ -813,7 +811,7 @@ def test_oversized_upload_is_rejected_without_hashing_and_hides_old_result(monke
     assert "vượt giới hạn 1 MiB" in app.error[0].value and str(len(big)) in app.error[0].value
     assert calls == []                                       # KHÔNG băm tệp quá lớn
     assert app.button(key="chay_phan_tich").disabled         # khóa nút chạy
-    assert len(app.dataframe) == 0 and len(app.get("download_button")) == 0   # không hiện kết quả cũ
+    assert len(app.tabs[0].dataframe) == 0 and len(app.get("download_button")) == 0   # không hiện kết quả cũ
     assert not any("không còn khớp" in w.value for w in app.warning)
     assert not any("Hãy tải lên" in i.value for i in app.info)   # đã có tệp (dù quá lớn) nên không nhắc tải lên
 
@@ -824,19 +822,19 @@ def test_upload_exactly_at_limit_is_accepted(monkeypatch) -> None:
     app = module_app().run()
     run_with_file(app, data)
 
-    assert not app.exception and not app.error and len(app.dataframe) == 5
+    assert not app.exception and not app.error and len(app.tabs[0].dataframe) == 5
 
 
 def test_removing_file_locks_button_without_stale_rerun_hint(monkeypatch) -> None:
     app = module_app().run()
     run_with_file(app, scan_and_normal_pcap())
-    assert len(app.dataframe) == 5
+    assert len(app.tabs[0].dataframe) == 5
 
     app.file_uploader(key="tep_pcap").set_value(None).run()
 
     assert not app.exception
     assert app.button(key="chay_phan_tich").disabled
-    assert len(app.dataframe) == 0 and len(app.get("download_button")) == 0
+    assert len(app.tabs[0].dataframe) == 0 and len(app.get("download_button")) == 0
     # Nút đang khóa nên KHÔNG được bảo "hãy bấm Chạy phân tích" vì kết quả cũ; chỉ nhắc tải tệp.
     assert not any("không còn khớp" in w.value for w in app.warning)
     assert any("Hãy tải lên một tệp PCAP" in i.value for i in app.info)
@@ -914,7 +912,7 @@ def public_pcap_bytes() -> bytes:
 def test_result_page_states_alert_is_not_a_label_and_trw_is_late(app) -> None:
     run_with_file(app, public_pcap_bytes())
 
-    assert not app.exception and not app.error and len(app.dataframe) == 5
+    assert not app.exception and not app.error and len(app.tabs[0].dataframe) == 5
     assert any(NOT_A_LABEL in m.value for m in app.markdown)
     assert any(TRW_LATE_NOTE in c.value for c in app.caption)
 
@@ -923,7 +921,7 @@ def test_trw_late_note_only_when_trw_ran(app) -> None:
     app.checkbox(key="trw_on").uncheck()
     run_with_file(app, public_pcap_bytes())
 
-    assert not app.exception and len(app.dataframe) == 4      # 2 bảng thống kê + SW + CUSUM
+    assert not app.exception and len(app.tabs[0].dataframe) == 4      # 2 bảng thống kê + SW + CUSUM
     assert not any(TRW_LATE_NOTE in c.value for c in app.caption)
     assert any(NOT_A_LABEL in m.value for m in app.markdown)   # câu "không phải nhãn thật" luôn có
 
@@ -994,9 +992,9 @@ def test_stray_english_scanner_catches_english_and_allows_tech_terms() -> None:
 
 def test_analysis_tables_have_no_stray_english_with_public_pcap(app) -> None:
     run_with_file(app, public_pcap_bytes())
-    assert not app.exception and len(app.dataframe) == 5
+    assert not app.exception and len(app.tabs[0].dataframe) == 5
 
-    texts = [text for table in app.dataframe for text in frame_texts(table.value)]
+    texts = [text for table in app.tabs[0].dataframe for text in frame_texts(table.value)]
     assert len(texts) > 40
     assert stray_english(texts) == set()
     # Mọi dòng đếm kết quả lượt xét phải kèm giải thích tiếng Việt trong ngoặc (không để mã trần).
@@ -1016,29 +1014,11 @@ EXPECTED_SUMMARY_TITLES = {
 }
 
 
-def test_benchmark_table_has_no_stray_english_with_real_benchmark_output(monkeypatch, tmp_path: Path) -> None:
-    """Chạy benchmark THẬT (nhỏ) vào tmp_path rồi quét bảng tóm tắt hiển thị."""
-    pytest.importorskip("streamlit")      # thiếu streamlit thì bỏ qua trước khi tốn công chạy benchmark
-    spec = importlib.util.spec_from_file_location("benchmark_for_web_test", PROJECT_ROOT / "experiments" / "benchmark.py")
-    benchmark = importlib.util.module_from_spec(spec)
-    monkeypatch.setitem(sys.modules, "benchmark_for_web_test", benchmark)   # dataclass cần module có trong sys.modules
-    # Không để __pycache__ trong experiments/: tiến trình con đo bộ nhớ (chạy sys.executable, không có -B) thừa kế
-    # biến môi trường này; còn sys.dont_write_bytecode chỉ có tác dụng trong tiến trình hiện tại.
-    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
-    monkeypatch.setattr(sys, "dont_write_bytecode", True)
-    spec.loader.exec_module(benchmark)
-    pcap = tmp_path / "mau_cong_khai.pcap"
-    pcap.write_bytes(public_pcap_bytes())
-    results = tmp_path / "ket_qua"
-    config = benchmark.BenchmarkConfig(
-        synthetic_packet_counts=(100,), public_pcaps=(pcap,), warmup_runs=0, measured_runs=1,
-        results_root=results, tmp_dir=tmp_path / "tam", measure_memory=True, run_id="20261025T000000Z")
-    pycache = PROJECT_ROOT / "experiments" / "__pycache__"
-    had_pycache = pycache.exists()
-    outcome = benchmark.run_benchmark(config)
-    assert had_pycache or not pycache.exists()     # benchmark thật không được để __pycache__ mới trong experiments/
-    with (outcome.run_dir / "summary.csv").open(encoding="utf-8", newline="") as handle:
-        csv_header = next(csv.reader(handle))      # tiêu đề cột THẬT do run_benchmark ghi
+def test_benchmark_table_has_no_stray_english_with_saved_report_results(monkeypatch) -> None:
+    """Đọc kết quả từng dùng cho báo cáo và kiểm tra bảng hiển thị."""
+    results = web.BENCHMARK_DIR
+    with (results / "20261111T162301Z" / "summary.csv").open(encoding="utf-8", newline="") as handle:
+        csv_header = next(csv.reader(handle))
 
     app = benchmark_app(monkeypatch, results)
 
@@ -1050,13 +1030,13 @@ def test_benchmark_table_has_no_stray_english_with_real_benchmark_output(monkeyp
     assert "peak_rss_note" in csv_header
     assert list(frame.columns) == [EXPECTED_SUMMARY_TITLES[key] for key in csv_header]
     assert list(frame.columns) == [web.SUMMARY_HEADERS[key] for key in csv_header]
-    assert "Công đoạn" in frame.columns and len(frame) == 2 * len(benchmark.stage_names(config.detector_configs))
+    assert "Công đoạn" in frame.columns and len(frame) == 42
     # Cột "Đầu vào" là tên tệp/mã đầu vào lấy từ dữ liệu nên không quét; các cột còn lại phải sạch.
     assert stray_english(frame_texts(frame, skip_columns=["Đầu vào"])) == set()
     stages = set(frame["Công đoạn"])
     assert all("(" in stage and stage.endswith(")") for stage in stages) and len(stages) == 7
     sources = set(frame["Nguồn dữ liệu"])
-    assert sources == {web.SOURCE_TITLES["synthetic"], web.SOURCE_TITLES["public"]}
+    assert sources == {web.SOURCE_TITLES["synthetic"], web.SOURCE_TITLES["lab"]}
     # Không còn cột nào mang tên mã máy đọc trần (có gạch dưới) trong bảng hiển thị.
     assert not [column for column in frame.columns if "_" in column]
     assert not [w for w in app.warning if any(f in w.value for f in RAW_PYTHON_FRAGMENTS)]
@@ -1113,6 +1093,6 @@ def test_result_page_groups_blocks_in_bordered_containers_and_keeps_download_row
 
     assert not app.exception
     # Mỗi thuật toán một khối riêng có tiêu đề rõ; thứ tự tiêu đề khớp thứ tự bảng.
-    assert [s.value for s in app.subheader] == ["Thống kê tệp", "Thống kê sau chuẩn hóa", "SW (cửa sổ trượt)",
+    assert [s.value for s in app.tabs[0].subheader] == ["Thống kê tệp", "Thống kê sau chuẩn hóa", "SW (cửa sổ trượt)",
                                                   "CUSUM (cộng dồn)", "TRW (kiểm định tuần tự)", "Tải kết quả"]
     assert [b.key for b in app.get("download_button")] == ["tai_json", "tai_csv"]

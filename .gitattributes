@@ -9,4 +9,4 @@
 data/labels/** -text
 data/raw/lab/** -text
 data/fixtures/** -text
-experiments/results/** -text
+data/results/** -text

@@ -1,5 +1,7 @@
 # Nguồn gốc các PCAP công khai (data/raw/public)
 
+**Danh mục hiện tại.** Chỉ giữ `vertical_scan/portscan_29ports_one-way_short__titaniumorca.pcap` vì các test hiển thị Web còn đọc tệp này. Danh sách bên dưới lưu nguồn gốc của các mẫu đã tải thử trước đây để tra cứu.
+
 **Cập nhật:** 25/10/2026. File này giữ lại thông tin từ Readme/log của nguồn trước khi các thư mục giải nén bị xóa.
 **Quan trọng:** đây là dữ liệu công khai để thử parser và chuỗi xử lý. Không phải PCAP lab, **không có nhãn độc lập**: mọi thông tin "ai quét ai" dưới đây chỉ lấy từ chữ của nguồn, chưa đối chiếu bằng Wireshark. Không dùng làm dữ liệu đánh giá.
 

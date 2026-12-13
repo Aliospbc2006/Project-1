@@ -143,15 +143,9 @@ RSS & Resident Set Size -- bộ nhớ vật lý của tiến trình\\
 \section*{Lời nói đầu}
 \addcontentsline{toc}{section}{Lời nói đầu}
 
-Đề tài gốc của môn học là \emph{Network traffic monitoring and basic threat detection system}.
-Trong phạm vi một dự án cá nhân, báo cáo này \textbf{thu hẹp} đề tài vào một bài toán cụ thể:
-phát hiện \textbf{quét cổng dọc bằng TCP SYN} (một máy nguồn thăm dò nhiều cổng của một máy đích) từ
-\textbf{tệp PCAP ngoại tuyến}, và so sánh ba thuật toán SW, CUSUM và TRW.
-Hệ thống không bắt gói trực tiếp, không dùng học máy, không có cơ sở dữ liệu hay dịch vụ đám mây;
-giao diện duy nhất là một ứng dụng Streamlit chạy cục bộ.
+Từ đề tài \emph{Network traffic monitoring and basic threat detection system}, em chọn tìm hiểu một dấu hiệu có thể quan sát trực tiếp trong dữ liệu mạng: một máy gửi TCP SYN đến nhiều cổng trên cùng một máy đích. Mục tiêu là xây dựng một chương trình đọc tệp PCAP đã ghi và xem ba phương pháp SW, CUSUM và TRW phản ứng thế nào trước cùng một chuỗi gói tin.
 
-Kết quả thực nghiệm chỉ đúng với một phòng lab nhỏ gồm hai máy ảo trên mạng host-only
-và với bộ dữ liệu 45 lần chạy kiểm tra; báo cáo nêu rõ các giới hạn này ở mục~\ref{sec:limits}.
+Em thực hiện phần phân tích bằng Python và dùng Streamlit để xem kết quả trên máy cá nhân. Báo cáo trình bày quá trình chuyển gói tin thành dữ liệu cho từng thuật toán, cách gán nhãn và kết quả đo trong một phòng lab gồm hai máy ảo. Phạm vi đánh giá được nêu ở mục~\ref{sec:limits}.
 
 % ==============================
 % 1. NỘI DUNG CHÍNH
@@ -160,166 +154,85 @@ và với bộ dữ liệu 45 lần chạy kiểm tra; báo cáo nêu rõ các g
 
 \subsection{Bài toán và phạm vi}
 
-Quét cổng dọc là hành vi một địa chỉ nguồn gửi gói SYN tới nhiều cổng đích khác nhau của cùng một máy đích
-để tìm dịch vụ đang mở~\cite{rfc9293,nmapsyn}. Đầu vào của hệ thống là một tệp PCAP cổ điển
-chứa khung Ethernet/IPv4/TCP~\cite{pcapsavefile}; đầu ra là, với mỗi cặp (địa chỉ nguồn, địa chỉ đích),
-cảnh báo đầu tiên của từng thuật toán (nếu có), điểm cao nhất và các số thống kê kèm theo.
-Dự án không xử lý IPv6, PCAPNG, bắt gói trực tiếp, các loại quét khác và không dùng học máy.
+Ở bài toán quét cổng dọc, đối tượng theo dõi là một cặp địa chỉ nguồn và đích. Một nguồn gửi SYN đến nhiều cổng của đích để thăm dò dịch vụ~\cite{rfc9293,nmapsyn}. Tuy nhiên, một máy khách hợp lệ cũng có thể liên hệ nhiều dịch vụ trong một khoảng ngắn. Đây là lý do báo cáo xét cả số lượt phát hiện đúng và số lượt báo nhầm.
+
+Đầu vào là PCAP cổ điển với khung Ethernet chứa lưu lượng IPv4/TCP~\cite{pcapsavefile}. Với từng cặp địa chỉ, chương trình trả về điểm cao nhất và cảnh báo đầu tiên nếu thuật toán đạt ngưỡng. Phạm vi triển khai giới hạn ở phân tích ngoại tuyến và quét SYN dọc.
 
 \subsection{Quy trình xử lý}
 
-Mã nguồn Python 3.12 (quản lý bằng \texttt{uv}~\cite{uvdocs}, kiểm thử bằng \texttt{pytest}) chia thành các
-bước tuần tự, mỗi bước chỉ phụ thuộc bước trước:
+Các bước từ đọc tệp đến xuất kết quả được nối trong \texttt{analysis.py}. Mã chạy trên Python 3.12 và môi trường dự án được quản lý bằng \texttt{uv}~\cite{uvdocs}.
 \begin{enumerate}
-    \item \textbf{Đọc PCAP} (\texttt{pcap.py}): đọc tuần tự các gói, tách \emph{lần thử} (gói SYN không kèm ACK)
-          và \emph{phản hồi} (SYN-ACK hoặc RST-ACK; gói RST không kèm ACK bị bỏ qua), đồng thời thống kê tệp.
-    \item \textbf{Chuẩn hóa} (\texttt{normalize.py}): sắp xếp theo thời gian, loại SYN gửi lại, ghép
-          phản hồi với lần thử để tạo các \emph{lượt xét} (trial).
-    \item \textbf{Phát hiện} (\texttt{detectors.py}): chạy SW, CUSUM, TRW độc lập cho từng cặp (nguồn, đích).
-    \item \textbf{Đánh giá và xuất} (\texttt{evaluate.py}, \texttt{export.py}): so với nhãn, xuất JSON/CSV.
-    \item \textbf{Giao diện Web} (\texttt{web\_app.py}): tải PCAP, chỉnh tham số, xem kết quả.
+    \item \texttt{pcap.py} đọc lần lượt các gói. SYN không kèm ACK được ghi nhận là một lần thử. SYN-ACK và RST-ACK được giữ để ghép phản hồi.
+    \item \texttt{normalize.py} sắp xếp sự kiện theo thời gian, lọc SYN lặp và ghép phản hồi với lần thử tương ứng.
+    \item \texttt{detectors.py} chạy các thuật toán theo từng cặp nguồn và đích. SW và CUSUM dùng các lần thử đã lọc, còn TRW dùng kết quả sau khi ghép.
+    \item Streamlit trình bày kết quả trên Web. \texttt{export.py} xuất JSON hoặc CSV. Khi có nhãn độc lập, \texttt{evaluate.py} đối chiếu cảnh báo với nhãn để tính chỉ số.
 \end{enumerate}
 
-Hai quy tắc chuẩn hóa ảnh hưởng trực tiếp đến mọi kết quả:
-\begin{itemize}
-    \item \textbf{Loại SYN lặp:} SYN cùng khóa (nguồn, đích, cổng nguồn, cổng đích, số thứ tự TCP) và cách
-          SYN được giữ gần nhất \emph{dưới} 2~giây bị coi là gửi lại và bị loại; đúng bằng 2~giây thì được giữ.
-    \item \textbf{Ghép phản hồi:} phản hồi của một SYN là gói theo chiều ngược lại với
-          $\mathrm{ack} = \mathrm{seq}+1 \pmod{2^{32}}$ (RFC~9293~\cite{rfc9293}); nhiều SYN cùng khóa được ghép
-          theo thứ tự vào trước ra trước. SYN-ACK cho kết quả \texttt{SUCCESS}, RST-ACK cho \texttt{FAILURE};
-          không có phản hồi đến hết thời gian chờ thì \texttt{TIMEOUT}; nếu hạn chờ nằm sau gói cuối của tệp
-          thì \texttt{CENSORED} (chưa kết luận được, bị TRW bỏ qua).
-\end{itemize}
+Để nhận biết SYN gửi lại, chương trình so địa chỉ, cổng ở hai đầu và số thứ tự TCP. Nếu cùng khóa với SYN được giữ gần nhất và cách nhau dưới 2 giây, gói sau bị loại. Gói đến đúng mốc 2 giây vẫn được giữ. Phản hồi phải đi theo chiều ngược lại và có $\mathrm{ack} = \mathrm{seq}+1 \pmod{2^{32}}$~\cite{rfc9293}. Khi có nhiều lần thử cùng khóa, lần cũ nhất được ghép trước.
 
-\textbf{Kiểm thử.} Bộ \texttt{pytest} của dự án có 1168 test đạt và 2 test bị bỏ qua (hai test cần quyền tạo liên kết tượng trưng
-nên bị bỏ qua trên Windows), chạy trên Windows với Python 3.12.14. Các nhóm test gồm:
-(i)~đọc PCAP, chuẩn hóa và ba detector, đối chiếu với 17 ca oracle tổng hợp tính tay trong
-\texttt{data/fixtures/algorithm\_oracles\_v2.json};
-(ii)~so khớp đầu ra (JSON, CSV, danh sách lượt xét) của 7 kịch bản PCAP tổng hợp với \emph{golden} sinh từ mã cũ trong
-\texttt{tests/golden/};
-(iii)~các công cụ thực nghiệm (tìm và khóa tham số, đánh giá cuối gồm kiểm tra rò rỉ dev/test, benchmark, thu dữ liệu và
-lập manifest lab, script lab ở chế độ chạy khô);
-(iv)~giao diện Web (các hàm thuần Python và trang Streamlit bằng \texttt{AppTest}).
-Các test thuật toán, chuẩn hóa và golden dùng PCAP và fixture \textbf{tổng hợp} dựng bằng mã, không phải PCAP lab. Có hai ngoại lệ đã
-được xác định. Thứ nhất, nhóm benchmark cuối có test đọc tệp khóa tham số thật, và một test đọc manifest test cùng 3 PCAP lab thật để
-kiểm tra mã băm. Thứ hai, nhóm giao diện Web có 4 test dùng một PCAP công khai nhỏ lấy từ bên ngoài (không phải dữ liệu tổng hợp, cũng
-không phải PCAP lab) để kiểm tra chữ hiển thị trên trang kết quả, việc không còn chữ tiếng Anh lạc trong bảng và bảng tóm tắt benchmark;
-PCAP này không dùng cho đánh giá độ chính xác. PCAP lab và PCAP công khai không nằm trong Git nên các test đó tự bỏ qua khi thiếu tệp.
-Số liệu 1168 test đạt và 2 bỏ qua nêu trên là kết quả trên máy có đủ PCAP lab và PCAP công khai; trên bản sao không có các tệp này, các
-test đọc PCAP lab hoặc PCAP công khai bị bỏ qua (chưa chạy riêng trường hợp này nên không nêu số cụ thể). Test chỉ kiểm tra cài đặt
-đúng với đặc tả và \emph{không} chứng minh các kết quả thực nghiệm ở mục~\ref{sec:accuracy}.
+SYN-ACK cho kết quả \texttt{SUCCESS}, còn RST-ACK cho \texttt{FAILURE}. Nếu PCAP ghi đủ thời gian chờ mà vẫn chưa có phản hồi, lượt xét là \texttt{TIMEOUT}. Nếu tệp kết thúc trước hạn chờ, lượt xét là \texttt{CENSORED} và TRW bỏ qua kết quả đó.
+
+\textbf{Kiểm thử.} Theo README, lần chạy đầy đủ trên Windows với Python 3.12.14 có 1168 test đạt và 2 test bỏ qua do thiếu quyền tạo liên kết tượng trưng. Các nhóm kiểm tra bộ đọc, chuẩn hóa và detector dùng ca tính tay hoặc PCAP tổng hợp. Bảy ca trong \texttt{tests/golden/} đối chiếu JSON, CSV và danh sách lượt xét với đầu ra tham chiếu. Các nhóm khác kiểm tra công cụ thực nghiệm và giao diện Streamlit. Một số test benchmark và giao diện cần PCAP lab hoặc PCAP công khai. Các test này tự bỏ qua khi thiếu tệp, vì vậy số test đạt trên một bản sao có thể khác kết quả được ghi trong README.
 
 \subsection{Dữ liệu lab và nhãn}
 \label{sec:lab}
 
-Dữ liệu thật được thu trong một lab gồm hai máy ảo Linux trên mạng host-only
-$192.168.56.0/24$: máy quét \texttt{ps-scanner} ($192.168.56.10$) và máy đích \texttt{ps-target}
-($192.168.56.20$). Lưu lượng quét do \texttt{nmap -sS}~\cite{nmapsyn} sinh ra, lưu lượng bình thường là các kết nối TCP
-hợp lệ do \texttt{curl} (các cổng http) và \texttt{bash} qua \texttt{/dev/tcp} (cổng 22 và cổng đóng của kịch bản thử lại) sinh ra,
-và gói được bắt bằng \texttt{tcpdump} trên giao diện \texttt{eth1} của máy đích.
-Script thu dữ liệu cố định đích vào đúng địa chỉ $192.168.56.20$ và chỉ chạy các kịch bản trong danh mục.
+Dữ liệu được thu trên mạng host-only của hai máy ảo Linux. Máy đích ghi lại gói tin từ các phiên quét TCP SYN bằng Nmap~\cite{nmapsyn} và từ các phiên sử dụng dịch vụ TCP bình thường. Nhóm bình thường còn có một kịch bản thử lại kết nối tới cổng đóng. Nhãn của từng phiên được xác định từ kịch bản và nhật ký thu, gồm \texttt{scanner.json}, \texttt{target.json} và \texttt{command.log}. Vì vậy, quá trình gán nhãn độc lập với điểm và cảnh báo của ba thuật toán.
 
-\textbf{Nhãn độc lập với detector}: nhãn lấy từ kịch bản chạy và nhật ký phiên do script ghi lại
-(\texttt{scanner.json}, \texttt{target.json}, \texttt{command.log}), không bao giờ lấy từ đầu ra của SW, CUSUM hay TRW.
-Tập dữ liệu gồm hai phần tách biệt theo thời gian:
-\begin{itemize}
-    \item \textbf{Tập dev (14 run):} chỉ dùng để chọn tham số ở bước khóa tham số.
-    \item \textbf{Tập test (45 run):} thu sau khi tham số đã được khóa
-          (mốc khóa 03/11/2026 02:15:21 UTC, commit mã nguồn \texttt{3c29386}; các run test thu từ
-          11/11/2026 14:00 đến 15:01 UTC). Gồm 27 run quét (lưới $3$ số cổng $\times$ $3$ tốc độ $\times$ $3$ trạng thái cổng,
-          mỗi ô một run) và 18 run bình thường (6 kịch bản $\times$ 3 lần thu).
-\end{itemize}
-Số cổng quét là 8, 32, 128; tốc độ là 0,5, 5, 50 gói/s; trạng thái cổng đích là \texttt{closed}
-(đích trả RST-ACK), \texttt{filtered} (gói bị bỏ, không phản hồi) và \texttt{mixed}. Ở trạng thái \texttt{mixed},
-quét gồm 3 cổng mở (22, 80, 8080); $R=N-3$ cổng còn lại chia thành $\lceil R/2\rceil$ cổng đóng và phần còn lại là cổng lọc
-(ví dụ $N=8$: 3 cổng mở, 3 cổng đóng, 2 cổng lọc).
+Tập dev có 14 phiên dùng để chọn tham số. Sau khi khóa tham số ngày 03/11/2026 theo giờ UTC, 45 phiên test được thu ngày 11/11/2026. Trong đó, 18 phiên bình thường đến từ sáu kịch bản, mỗi kịch bản thu ba lần. 27 phiên quét tạo thành lưới với ba mức số cổng (8, 32, 128), ba tốc độ (0,5, 5, 50 gói/s) và ba trạng thái cổng, mỗi tổ hợp thu một lần.
+
+Ở nhóm \texttt{closed}, đích trả RST-ACK. Ở nhóm \texttt{filtered}, gói bị lọc và nguồn không nhận phản hồi. Nhóm \texttt{mixed} có ba cổng mở. Các cổng còn lại được chia gần đều giữa đóng và lọc. Chẳng hạn, phiên quét tám cổng có ba cổng mở, ba cổng đóng và hai cổng lọc.
 
 \subsection{Cách đánh giá}
 \label{sec:method}
 
-Đơn vị đánh giá là \emph{một cặp (nguồn, đích) trong một run}, không phải một gói tin. Với run quét, cặp có
-nhãn dương; với run bình thường, cặp có nhãn âm. Detector chỉ giữ cảnh báo đầu tiên của mỗi cặp, và cảnh báo
-nằm ngoài cửa sổ nhãn của run bị coi là không có cảnh báo. Các chỉ số: Recall $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$,
-FPR $=\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$, Precision $=\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$ và F1.
-Mẫu số bằng 0 được báo là N/A, khác với giá trị 0.
+Mỗi cặp nguồn và đích có nhãn trong một phiên được tính là một đơn vị đánh giá. Với cặp mang nhãn quét, cảnh báo đầu tiên trong khoảng thời gian gán nhãn là TP, còn thiếu cảnh báo hợp lệ là FN. Với cặp bình thường, cảnh báo là FP và không có cảnh báo hợp lệ là TN. Recall cho biết phần lượt quét được phát hiện, FPR là phần lượt bình thường bị báo nhầm, Precision là phần cảnh báo đúng, còn F1 là trung bình điều hòa của Precision và Recall. Chỉ số có mẫu số bằng 0 được ghi là N/A.
 
-\textbf{Quy trình chống rò rỉ:} tham số được tìm trên tập dev, khóa vào tệp \texttt{frozen\_params.json}
-(kèm mã băm), rồi thu tập test mới và chạy đánh giá cuối \textbf{đúng một lần}. Công cụ đánh giá từ chối chạy nếu có run test trùng mã định danh (\texttt{run\_id})
-hoặc mã băm SHA-256 của PCAP với một run trong tập dev (danh sách này nằm trong tệp khóa). Mã trong \texttt{src/}
-không đổi giữa mốc khóa (\texttt{3c29386}) và lần đánh giá cuối (\texttt{6170ffe}): \texttt{git diff} giữa hai commit này
-cho thư mục \texttt{src/} là rỗng.
+Chương trình chọn tham số trên tập dev rồi lưu vào \texttt{frozen\_params.json} kèm mã băm. Công cụ đánh giá kiểm tra trùng mã phiên hoặc mã băm SHA-256 của PCAP giữa dev và test. Báo cáo sử dụng lần đánh giá cuối đã lưu trong repo. Kết quả lần này ghi commit \texttt{6170ffe}, còn bản khóa tham số ghi \texttt{3c29386}. Hai commit có cùng nội dung thư mục \texttt{src/}.
 
 % ==============================
 % 2. THUẬT TOÁN
 % ==============================
 \section{Các thuật toán sử dụng}
 
-Cả ba thuật toán xử lý riêng từng cặp (nguồn, đích), tính một \emph{điểm} và báo động khi điểm đạt ngưỡng.
-Tham số \textbf{đã khóa} ở bước tìm tham số trên tập dev (lưới tham số mang tính minh họa, không được chứng minh là
-tối ưu): SW $K=4$, $W=10$~s; CUSUM $\Delta=1$~s, $\kappa=1$, $h=4$;
-TRW $\theta_0=0{,}7$, $\theta_1=0{,}2$, $P_D=0{,}99$, $P_F=0{,}01$, thời gian chờ 1~s.
+Ba thuật toán cùng theo dõi từng cặp nguồn và đích, nhưng dùng các loại bằng chứng khác nhau. Để chọn tham số, em dùng 14 phiên dev (8 quét và 6 bình thường) và so sánh 37 cấu hình trong lưới: 12 của SW, 9 của CUSUM và 16 của TRW. Mỗi thuật toán chọn cấu hình có F1 gộp cao nhất. Nếu hòa, ưu tiên FPR thấp hơn, rồi chọn theo thứ tự trong lưới.
 
-\textbf{Cách chọn tham số.} Lưới gồm 37 ứng viên (SW 12, CUSUM 9, TRW 16), là các giá trị minh họa chưa được tinh chỉnh
-trước khi chạy tìm kiếm. Mỗi ứng viên được chạy trên 14 run dev (8 run quét, 6 run bình thường); F1 được gộp (micro) trên mọi run.
-Với mỗi thuật toán, ứng viên có F1 lớn nhất được chọn; nếu hòa thì chọn FPR nhỏ nhất; nếu vẫn hòa thì chọn ứng viên đứng trước trong lưới.
-Kết quả trên tập dev: SW có F1 $=0{,}889$, FPR $=0{,}333$ (3 ứng viên hòa cả hai chỉ số); CUSUM có F1 $=0{,}800$, FPR $=0{,}167$
-(không hòa); TRW có F1 $=0{,}933$, FPR $=0$ (14 ứng viên hòa cả hai chỉ số). Vì tập dev nhỏ và SW, TRW có nhiều ứng viên hòa,
-dữ liệu dev không xác định duy nhất bộ tham số của hai thuật toán này; việc chọn ứng viên đứng trước trong lưới chỉ là một quy ước
-phá hòa, không phải bằng chứng rằng bộ đó tốt hơn các ứng viên hòa còn lại.
+Trên dev, F1 của SW, CUSUM và TRW lần lượt là $0{,}889$, $0{,}800$ và $0{,}933$. SW có ba cấu hình hòa cả F1 và FPR, còn TRW có 14. Do đó, thứ tự trong lưới có ảnh hưởng tới lựa chọn cuối của hai thuật toán này.
+
+Tham số được khóa để dùng chung cho đánh giá và benchmark. SW dùng $K=4$ và $W=10$~s. CUSUM dùng $\Delta=1$~s, $\kappa=1$ và $h=4$. TRW dùng $\theta_0=0{,}7$, $\theta_1=0{,}2$, $P_D=0{,}99$, $P_F=0{,}01$ và thời gian chờ 1~s.
 
 \subsection{SW -- cửa sổ trượt (baseline)}
 
-Ý tưởng đếm số cổng đích khác nhau trong một cửa sổ thời gian là cách tiếp cận cổ điển để phát hiện quét
-cổng~\cite{staniford2002}; bản cài đặt ở đây là phiên bản đơn giản hóa theo đúng định nghĩa sau.
-Tại thời điểm $t$, điểm của cặp là số cổng đích khác nhau mà cặp đã gửi SYN tới trong cửa sổ nửa mở $(t-W,\,t]$:
+SW dùng số cổng đích khác nhau xuất hiện gần đây làm tín hiệu phát hiện~\cite{staniford2002}. Tại thời điểm $t$, thuật toán xét các SYN của cặp trong cửa sổ $(t-W,\,t]$. Nếu một cổng xuất hiện nhiều lần, cổng đó vẫn chỉ đóng góp một đơn vị vào điểm.
 \[
   s_{\mathrm{SW}}(t)=\bigl|\{\,p : \exists\ \text{SYN tới cổng } p \text{ tại } \tau \in (t-W,t]\,\}\bigr| ,
   \qquad \text{báo động khi } s_{\mathrm{SW}}(t)\ge K .
 \]
-Cài đặt dùng một hàng đợi \texttt{deque} các SYN theo thời gian và bộ đếm số SYN còn lại của từng
-(cặp, cổng); khi SYN trượt khỏi cửa sổ, bộ đếm giảm, và số cổng khác nhau của cặp giảm khi bộ đếm về 0.
-Mỗi SYN vào và ra hàng đợi đúng một lần nên chi phí khấu hao là $O(1)$ cho mỗi lần thử.
-Điểm yếu: bỏ sót quét chậm và báo nhầm máy bình thường
-chạm nhiều dịch vụ trong thời gian ngắn. Giả sử mỗi SYN tới một cổng mới với tốc độ đều $r$ cổng/giây: $K$ cổng khác nhau cùng nằm trong
-cửa sổ $(t-W,\,t]$ khi $(K-1)/r<W$, tức $r>(K-1)/W$; với $K=4$, $W=10$~s thì SW bỏ sót nếu $r\le 0{,}3$ cổng/giây.
+Khi nhận SYN, chương trình đưa sự kiện vào hàng đợi \texttt{deque} và loại các sự kiện đã hết hạn. Một cổng chỉ mất khỏi cửa sổ khi SYN cuối cùng tới cổng đó hết hạn. Mỗi lần thử vào và ra hàng đợi một lần, nên chi phí trung bình theo chuỗi thao tác là $O(1)$ mỗi lần thử.
+
+Với $K=4$ và $W=10$~s, cặp sẽ bị đánh dấu khi chạm đủ bốn cổng khác nhau trong cửa sổ 10 giây. Một máy khách bình thường cũng có thể vượt ngưỡng nếu truy cập nhiều dịch vụ liên tiếp. Ở chiều ngược lại, nếu mỗi SYN tới một cổng mới với tốc độ đều $r$, bốn cổng chỉ cùng nằm trong cửa sổ khi $3/r < 10$. Trong mô hình này, tốc độ từ $0{,}3$ cổng/giây trở xuống sẽ không tạo cảnh báo.
 
 \subsection{CUSUM -- tổng tích lũy}
 
-CUSUM là phương pháp phát hiện thay đổi tuần tự của Page~\cite{page1954}; Wang và cộng sự dùng nó để phát hiện
-tấn công SYN flood~\cite{wang2002}. Ở đây thời gian chia thành các bin rộng $\Delta$ (gốc là SYN đầu tiên của tệp);
-$x_k$ là số cổng \emph{lần đầu} cặp chạm tới trong bin $k$ (một cổng chỉ ``mới'' một lần trong cả lượt chạy):
+CUSUM theo dõi sự thay đổi qua nhiều khoảng thời gian liên tiếp~\cite{page1954,wang2002}. Dự án chia trục thời gian thành các khoảng có độ rộng $\Delta$, lấy lần thử SYN đầu tiên sau chuẩn hóa làm mốc. Trong khoảng thứ $k$, $x_k$ là số cổng mà cặp chạm tới lần đầu trong toàn bộ lần phân tích.
 \[
   S_k=\max\bigl(0,\;S_{k-1}+x_k-\kappa\bigr),\qquad \text{báo động khi } S_k\ge h .
 \]
-Với bin rỗng thì $x_k=0$ nên $S$ giảm $\kappa$. Thay vì dựng bộ đếm giờ cho từng bin, cài đặt \emph{cập nhật lười}:
-khi cặp có SYN mới ở bin $j$ và bin trước đó là $i$, bin $i$ được chốt rồi trừ $\kappa$ cho $j-i-1$ bin rỗng ở giữa
-trong một bước. Chi phí là $O(1)$ cho mỗi lần thử; bộ nhớ gồm tập cổng đã thấy của từng cặp.
-Điểm được tính ``tạm thời'' ngay trong bin hiện tại để báo động sớm. Vì $\kappa=1$ là mức cho phép, CUSUM
-\emph{không tích lũy} khi quét chậm tới mức mỗi bin chỉ có không quá một cổng mới (xem mục~\ref{sec:accuracy}).
+Nếu một khoảng có nhiều cổng mới hơn mức $\kappa$, phần vượt mức được cộng vào điểm. Một khoảng rỗng làm điểm giảm $\kappa$ đến khi về 0. Chương trình gộp phép trừ cho các khoảng rỗng liên tiếp vào một bước và cập nhật điểm ngay khi có sự kiện trong khoảng hiện tại. Chi phí là $O(1)$ cho mỗi lần thử, với bộ nhớ bổ sung để giữ tập cổng đã thấy của từng cặp. Khi $\kappa=1$, nếu mỗi khoảng có nhiều nhất một cổng mới thì điểm giữ nguyên ở 0.
 
 \subsection{TRW -- kiểm định tuần tự theo kết quả kết nối (biến thể quét dọc)}
 \label{sec:trw}
 
-TRW dựa trên kiểm định tỉ số xác suất tuần tự của Wald~\cite{wald1945}; Jung và cộng sự áp dụng cho
-phát hiện quét cổng \emph{ngang} theo máy nguồn~\cite{jung2004}. Biến thể trong dự án quét \emph{dọc}:
-mỗi \emph{cổng đích mới} của một cặp là một quan sát. Kết nối thành công xảy ra với xác suất $\theta_0$ ở máy bình thường
-và chỉ $\theta_1<\theta_0$ ở máy quét. Điểm $L$ là logarit tỉ số khả dĩ cộng dồn:
+TRW dùng kiểm định tỉ số xác suất tuần tự của Wald~\cite{wald1945}. Công trình của Jung và cộng sự áp dụng cách này cho quét ngang theo máy nguồn~\cite{jung2004}. Trong biến thể quét dọc của dự án, một quan sát tương ứng với lần thử đầu tiên tới mỗi cổng của một cặp nguồn và đích. Thuật toán giả định xác suất thành công của lưu lượng bình thường là $\theta_0$, cao hơn xác suất $\theta_1$ của lưu lượng quét. Điểm $L$ tăng khi lượt thử thất bại và giảm khi lượt thử thành công.
 \[
   L \mathrel{+}= \begin{cases}
      \ln\dfrac{\theta_1}{\theta_0}, & \text{kết quả } \texttt{SUCCESS},\\[2mm]
      \ln\dfrac{1-\theta_1}{1-\theta_0}, & \text{kết quả } \texttt{FAILURE} \text{ hoặc } \texttt{TIMEOUT}.
   \end{cases}
 \]
-Báo động khi $L\ge\eta_1=\ln(P_D/P_F)$; khi $L\le\eta_0=\ln\bigl((1-P_D)/(1-P_F)\bigr)$ thì coi là bình thường và
-đặt lại $L=0$. Với tham số đã khóa, mỗi \texttt{SUCCESS} cộng $-1{,}253$, mỗi \texttt{FAILURE}/\texttt{TIMEOUT} cộng $+0{,}981$,
-$\eta_1=4{,}595$ nên cần ít nhất \textbf{5 thất bại liên tiếp} từ $L=0$ để báo động. Các lượt \texttt{CENSORED} bị bỏ qua; chỉ quan sát đầu tiên của mỗi
-cổng được tính. Các lượt xét được xử lý theo thời điểm \emph{biết kết quả} (phản hồi hoặc hạn timeout) nên cảnh báo của
-TRW thường muộn hơn SW/CUSUM, nhất là khi phải chờ timeout. Sau khi chuẩn hóa, TRW sắp xếp các quan sát một lần ($O(T\log T)$ với $T$ lượt xét)
-rồi duyệt tuyến tính.
+TRW báo động khi $L\ge\eta_1=\ln(P_D/P_F)$. Nếu $L$ giảm tới $\eta_0=\ln((1-P_D)/(1-P_F))$ hoặc thấp hơn, thuật toán đưa điểm về 0 để tiếp tục theo dõi. Với cấu hình đã khóa, một lượt thành công làm điểm giảm khoảng $1{,}253$ và một lượt thất bại hoặc timeout làm điểm tăng khoảng $0{,}981$. Từ 0, năm lượt thất bại liên tiếp đưa điểm lên khoảng $4{,}904$, vượt ngưỡng $4{,}595$.
 
-\textbf{Giới hạn cấu trúc:} do $\ln(\theta_1/\theta_0)<0$, một chuỗi toàn kết nối thành công chỉ kéo $L$ xuống nên TRW
-\emph{không thể} báo nhầm trên chuỗi như vậy; ngược lại, quét mà tỉ lệ cổng mở cao sẽ làm $L$ thấp và có thể bị bỏ sót.
-TRW cũng cần bắt được phản hồi hai chiều, còn SW và CUSUM chỉ cần SYN.
+TRW bỏ qua lượt \texttt{CENSORED} và xét các quan sát còn lại theo thời điểm biết kết quả, tức lúc có phản hồi hoặc hết hạn chờ. Bước sắp xếp có chi phí $O(T\log T)$ với $T$ là số lượt xét, sau đó chương trình duyệt tuyến tính. Do phải đợi phản hồi hoặc timeout, cảnh báo có thể đến muộn hơn các phương pháp dựa trên SYN. Trên một chuỗi toàn kết nối thành công, điểm luôn giảm hoặc trở về 0. Ngược lại, nhiều kết nối thành công trong một phiên quét có thể giữ điểm dưới ngưỡng.
 
 \subsection{Tổng hợp so sánh}
 
@@ -346,11 +259,7 @@ Thời gian & $O(1)$ khấu hao/SYN & $O(1)$/SYN (cập nhật lười) & $O(T\l
 % ==============================
 \section{Ảnh minh họa giao diện Web}
 
-Giao diện Streamlit chạy cục bộ (\texttt{127.0.0.1})~\cite{streamlit}: tệp PCAP tải lên chỉ nằm trong bộ nhớ,
-thanh bên trái chỉnh tham số, vùng chính hiển thị thống kê tệp, thống kê sau chuẩn hóa và kết quả từng thuật toán,
-cuối trang có nút tải JSON/CSV. Hình~\ref{fig:web} là ảnh chụp thật của hai run trong tập test;
-\textbf{tham số trong thanh bên trái do người chụp nhập tay bằng giá trị đã khóa} (mặc định của giao diện là
-các giá trị minh họa khác).
+Em dùng giao diện Streamlit~\cite{streamlit} để kiểm tra những gì chương trình ghi nhận từ một tệp. Sau khi chọn PCAP và tham số, người dùng có thể xem số gói đọc được, kết quả ghép phản hồi, điểm và cảnh báo của từng thuật toán. Hai ảnh ở hình~\ref{fig:web} được chụp khi phân tích các phiên test bằng tham số đã khóa, nhập thủ công trên thanh bên. Kết quả trên giao diện có thể tải về ở dạng JSON hoặc CSV.
 
 \begin{figure}[H]
 \centering
@@ -370,14 +279,9 @@ $P_D=0{,}99$, $P_F=0{,}01$, timeout 1 s).}
 \label{fig:web}
 \end{figure}
 
-\begin{itemize}
-    \item \textbf{(a) Quét cổng đóng:} 264 gói, 128 lượt thử đều \texttt{FAILURE} (RST-ACK). Cả ba thuật toán báo động
-          cho cặp $192.168.56.10 \to 192.168.56.20$ (SW lúc 6,328~s, CUSUM 6,347~s, TRW 6,347~s tính từ gói đầu).
-    \item \textbf{(b) Lưu lượng bình thường nhiều dịch vụ, nhanh:} 124 gói, 12 lượt thử đều \texttt{SUCCESS}. SW và CUSUM
-          báo động (báo nhầm), còn TRW không báo (điểm cao nhất 0). Giao diện cũng cho thấy một phản hồi không ghép được với
-          SYN nào.
-\end{itemize}
-Các số trong chú thích được đọc từ chính ảnh chụp; kết quả đầy đủ trên toàn tập test ở mục~\ref{sec:accuracy}.
+Ở hình~\ref{fig:web}(a), tệp có 264 gói và cả 128 lượt thử đều được ghép với RST-ACK. Cả ba thuật toán phát cảnh báo. Tính từ gói đầu tiên của tệp, SW báo ở 6,328~s, còn CUSUM và TRW cùng báo ở khoảng 6,347~s. Mốc thời gian này dùng để đọc giao diện. Mục độ trễ bên dưới dùng mốc bắt đầu quét của nhãn.
+
+Ở hình~\ref{fig:web}(b), máy khách dùng 12 dịch vụ và cả 12 lượt thử đều thành công. SW và CUSUM vẫn báo động vì thấy nhiều cổng mới trong thời gian ngắn. TRW giữ điểm cao nhất bằng 0. Giao diện cũng ghi nhận một phản hồi không ghép được.
 
 % ==============================
 % 4. BENCHMARK VÀ ĐÁNH GIÁ
@@ -387,9 +291,7 @@ Các số trong chú thích được đọc từ chính ảnh chụp; kết qu�
 \subsection{Độ chính xác trên tập test}
 \label{sec:accuracy}
 
-Kết quả lấy từ lần chạy đánh giá cuối duy nhất trên 45 run test
-(\texttt{experiments/results/final/20261111T152934Z}, mã Git \texttt{6170ffe}, Python 3.12.14 trên Windows).
-Bảng~\ref{tab:overall} tổng hợp 27 đơn vị quét và 18 đơn vị bình thường.
+Bảng~\ref{tab:overall} lấy số liệu từ kết quả đánh giá cuối lưu tại \texttt{data/results/final/20261111T152934Z}. Lần chạy dùng Python 3.12.14 trên Windows, với mã nguồn ở commit \texttt{6170ffe}. Lượt đối chiếu qua Web được lưu riêng tại \path{data/results/web_review_45.csv}. Tập test gồm 27 đơn vị mang nhãn quét và 18 đơn vị bình thường.
 
 \begin{table}[H]
 \centering
@@ -399,14 +301,9 @@ Bảng~\ref{tab:overall} tổng hợp 27 đơn vị quét và 18 đơn vị bìn
 \input{tables/overall.tex}
 \end{table}
 
-TRW đạt F1 cao nhất (0,941) và không báo nhầm lần nào; SW bắt hết 27 lần quét nhưng báo nhầm 6/18 run bình thường;
-CUSUM có Recall thấp nhất (0,667). \textbf{Điều kiện đọc kết quả này:} (i)~hai kịch bản \texttt{normal-multi-*} (một client hợp lệ chạm 12 cổng mở, mỗi cổng
-một lần) do người thiết kế dựng như hai ca bình thường ``khó'', dự kiến có thể làm SW và CUSUM báo nhầm vì 12 cổng khác nhau
-vượt các ngưỡng $K=4$ và $h=4$. Đó là giả thuyết thiết kế; nhãn \emph{bình thường} chỉ xuất phát từ ý định của kịch bản (client
-dùng dịch vụ hợp lệ) và không được tinh chỉnh theo kết quả detector. Chính hai kịch bản này tạo ra mọi báo nhầm của SW và CUSUM,
-nên các báo nhầm đó cũng một phần do cách thiết kế bài kiểm tra, không chỉ do chất lượng thuật toán, đối xứng với điều nêu ở~(ii);
-(ii)~TRW \emph{về cấu trúc} không thể báo nhầm trên chuỗi toàn kết nối thành công
-(mục~\ref{sec:trw}), nên FPR bằng 0 của TRW một phần do thiết kế bài kiểm tra, không chỉ do chất lượng thuật toán; (iii)~mẫu rất nhỏ.
+SW phát hiện đủ 27 phiên quét và báo nhầm 6 trong 18 phiên bình thường. TRW phát hiện 24 phiên quét, không có báo nhầm trong mẫu này và đạt F1 cao nhất ($0{,}941$). CUSUM phát hiện 18 phiên quét và báo nhầm 3 phiên bình thường.
+
+Hai kịch bản \texttt{normal-multi-*} mô phỏng máy khách hợp lệ lần lượt dùng 12 dịch vụ mở. Cả sáu báo nhầm của SW và ba báo nhầm của CUSUM đều rơi vào nhóm này. Đây là nhóm được đưa vào để xem bộ đếm cổng phản ứng thế nào với lưu lượng bình thường chạm nhiều dịch vụ. Cùng lúc đó, các kết nối thành công đều kéo điểm TRW xuống. Vì vậy, khi so sánh FPR cần xét cả đặc điểm của thuật toán lẫn thành phần của tập test.
 
 \subsection{Ảnh hưởng của tốc độ, số cổng và trạng thái cổng}
 
@@ -418,30 +315,9 @@ nên các báo nhầm đó cũng một phần do cách thiết kế bài kiểm 
 \input{tables/recall_dims.tex}
 \end{table}
 
-Bảng~\ref{tab:dims} cho thấy:
-\begin{itemize}
-    \item \textbf{CUSUM bỏ sót toàn bộ quét 0,5 gói/s} (0/9): với $\Delta=1$~s và $\kappa=1$, mỗi bin có tối đa một cổng
-          mới nên $S$ không bao giờ tăng. Đây là hệ quả trực tiếp của tham số đã khóa, không phải lỗi cài đặt; CUSUM đạt 9/9
-          ở 5 và 50 gói/s. Vì vậy CUSUM bỏ sót đúng 3 run ở mỗi mức số cổng và mỗi trạng thái cổng.
-    \item \textbf{TRW bỏ sót đúng 3 run, cả ba là quét 8 cổng ở trạng thái \texttt{mixed}} (một run mỗi mức tốc độ).
-          Ở 32 và 128 cổng, \texttt{mixed} vẫn chỉ có 3 cổng mở nhưng có 29 và 125 lượt thất bại; TRW phát hiện cả 6 run
-          \texttt{mixed} ở hai mức cổng này (và 9/9 ở mỗi mức 32 và 128 cổng, gộp mọi trạng thái cổng).
-          Với 8 cổng, tỉ lệ cổng mở cao nên chỉ còn 5 lượt thất bại:
-          \begin{itemize}
-              \item Quét 8 cổng \texttt{mixed} có 3 cổng mở (\texttt{SUCCESS}, mỗi lượt cộng $-1{,}253$) và 5 cổng đóng hoặc lọc
-                    (\texttt{FAILURE}/\texttt{TIMEOUT}, mỗi lượt cộng $+0{,}981$). Tổng 5 lượt thất bại là $4{,}904$, chỉ hơn
-                    ngưỡng $4{,}595$ một chút.
-              \item Vì vậy $L$ chỉ chạm ngưỡng nếu cả 5 lượt thất bại được xử lý trước mọi lượt \texttt{SUCCESS}; một \texttt{SUCCESS}
-                    xen vào trước lượt thất bại thứ năm là đủ để hụt. Điểm phụ thuộc \emph{thứ tự biết kết quả} (gồm thứ tự thăm dò
-                    và thời điểm có phản hồi hoặc hết timeout), không chỉ tổng số lượt.
-              \item Trong cả ba run này, ba cổng mở được thăm dò đầu tiên (thứ tự 80, 8080, 22 ở 0,5 gói/s; 22, 8080, 80 ở 5 gói/s;
-                    80, 22, 8080 ở 50 gói/s). Do đó $L$ giảm xuống $-3{,}758$ (chưa chạm ngưỡng đặt lại $-4{,}595$) rồi chỉ tăng
-                    lại tới điểm cao nhất $1{,}146$ sau cả 5 lượt thất bại. Đây là kiểm tra trên ba run này; báo cáo không khẳng định
-                    điều đó đúng cho mọi lần quét, và chưa kiểm chứng riêng cách \texttt{nmap} sắp thứ tự cổng (lệnh \texttt{nmap}
-                    không dùng cờ \texttt{-r}).
-          \end{itemize}
-    \item SW phát hiện 27/27 ở mọi chiều; bù lại FPR cao nhất (bảng~\ref{tab:fpr}).
-\end{itemize}
+CUSUM phát hiện đủ 9/9 phiên ở mỗi mức 5 và 50 gói/s, nhưng bỏ sót cả 9 phiên ở 0,5 gói/s. Với khoảng 1 giây và $\kappa=1$, trong các phiên chậm mỗi khoảng chỉ có tối đa một cổng mới, nên điểm không tích lũy. SW phát hiện đủ cả 27 phiên trong lưới.
+
+Ba phiên TRW bỏ sót đều thuộc nhóm quét tám cổng \texttt{mixed}. Mỗi phiên có ba lượt thành công và năm lượt thất bại hoặc timeout. Năm lượt thất bại cộng khoảng $4{,}904$ điểm, chỉ vừa đủ vượt ngưỡng $4{,}595$ nếu điểm ban đầu bằng 0. Trong các phiên đã ghi, ba lượt thành công xuất hiện trước, kéo điểm xuống khoảng $-3{,}758$. Điểm sau đó chỉ tăng lên tối đa $1{,}146$. Ở nhóm \texttt{mixed} 32 và 128 cổng, số cổng mở vẫn là ba và TRW phát hiện cả sáu phiên. Các ca này cho thấy kết quả phụ thuộc cả tỷ lệ thành công lẫn thứ tự biết kết quả.
 
 \begin{table}[H]
 \centering
@@ -451,19 +327,13 @@ Bảng~\ref{tab:dims} cho thấy:
 \input{tables/fpr_cells.tex}
 \end{table}
 
-Báo nhầm tập trung ở hai kịch bản chạm 12 cổng: SW báo nhầm cả hai (6/6 run), CUSUM chỉ ở kịch bản nhanh (3/3 run;
-0/3 ở kịch bản chậm 1 gói/s), TRW không báo nhầm run nào. Bốn kịch bản còn lại (2--3 cổng) không có báo nhầm với cả ba thuật toán.
+Trong hai kịch bản chạm 12 dịch vụ, SW báo nhầm ở cả sáu phiên. CUSUM báo nhầm ba phiên của kịch bản nhanh và không báo nhầm ở kịch bản chậm 1 gói/s. Bốn kịch bản bình thường còn lại, mỗi kịch bản chỉ chạm 2--3 cổng, đều không có báo nhầm với ba thuật toán.
 
 \subsection{Độ trễ phát hiện}
 
-Độ trễ là thời gian \emph{trong PCAP} từ lúc quét bắt đầu đến cảnh báo đầu tiên, chỉ tính cho các lần phát hiện đúng
-(ô ``bỏ sót'' là FN, không có độ trễ).
-Bảng~\ref{tab:latency} lấy 9 run quét 128 cổng, gồm cả ba trạng thái cổng \texttt{closed}, \texttt{filtered}, \texttt{mixed}
-ở ba mức tốc độ. Độ trễ của TRW gồm cả thời gian chờ phản hồi/timeout nên không so sánh
-trực tiếp với SW và CUSUM; với cổng \texttt{filtered}, TRW phải chờ timeout nên trễ hơn SW từ 1~s trở lên (từ 1,00 đến 5,01~s
-trong bảng). TRW trễ nhất ở \texttt{mixed} 0,5~gói/s: 32,12~s so với 6,12~s của SW; ở \texttt{mixed} 5~gói/s là 3,29~s so với 0,69~s.
-Ở các ô cả SW và CUSUM cùng phát hiện được, độ trễ của CUSUM lớn hơn của SW không quá khoảng 0,2~s (0,20~s ở \texttt{closed} 5~gói/s
-và \texttt{mixed} 5~gói/s, các ô còn lại không quá 0,02~s).
+Độ trễ phát hiện được tính theo dấu thời gian trong PCAP, từ lúc bắt đầu quét đến cảnh báo đúng đầu tiên. Những phiên bỏ sót không có giá trị độ trễ. Bảng~\ref{tab:latency} trình bày chín phiên quét 128 cổng, trải đều theo ba tốc độ và ba trạng thái cổng.
+
+Ở các phiên \texttt{filtered}, TRW phải chờ hết hạn để ghi nhận một lần không phản hồi. Trong bảng, độ trễ của TRW lớn hơn SW từ 1,00 đến 5,01~s ở nhóm này. Chênh lệch rõ nhất trong chín phiên là ca \texttt{mixed} ở 0,5 gói/s, khi TRW báo sau 32,12~s còn SW báo sau 6,12~s. Với các phiên mà cả SW và CUSUM cùng phát hiện, hai mốc cảnh báo cách nhau khoảng 0,20~s trở xuống.
 
 \begin{table}[H]
 \centering
@@ -476,19 +346,11 @@ và \texttt{mixed} 5~gói/s, các ô còn lại không quá 0,02~s).
 \subsection{Benchmark hiệu năng}
 \label{sec:bench}
 
-\textbf{Môi trường.} Benchmark cuối chạy một lần trên Ubuntu 24.04 trong WSL2 (nhân Linux
-6.6.87.2-microsoft-standard-WSL2, CPU Intel Core i7-10870H, 16 luồng, RAM khoảng 7,6~GiB, Python 3.12.14, mã Git
-\texttt{e158cc9}, cây làm việc sạch). Đây là Linux thật nhưng được ảo hóa Hyper-V và \textbf{dùng chung CPU với máy chủ Windows};
-script không đo chế độ CPU governor hay tải nền, nên số đo phản ánh môi trường này chứ không phải máy Linux riêng.
-Giữa hai mã Git \texttt{6170ffe} (đánh giá độ chính xác) và \texttt{e158cc9} (benchmark) không có thay đổi nào trong \texttt{src/}.
-Sau \texttt{6170ffe}, thư mục \texttt{src/} chỉ có các thay đổi không làm đổi logic phát hiện: chỉnh bình luận trong
-\texttt{detectors.py}, bỏ các lệnh \texttt{import} thừa ở \texttt{normalize.py} và \texttt{web\_app.py}, và chỉnh giao diện Web
-(CSS, bố cục thanh bên và các khối kết quả). Các số đo độ chính xác và hiệu năng ở trên không phụ thuộc vào giao diện Web.
+Benchmark đo thời gian máy tính xử lý PCAP đã nạp vào bộ nhớ. Đại lượng này khác với độ trễ phát hiện ở mục trước, vốn được tính theo dấu thời gian của gói. Ví dụ, TRW có thể cần đợi một giây theo thời gian trong PCAP để ghi nhận timeout, nhưng khi phân tích ngoại tuyến chương trình tính mốc đó trực tiếp từ dữ liệu đã ghi.
 
-\textbf{Phương pháp.} Mỗi đầu vào được chạy 1 lần khởi động và 10 lần đo; đồng hồ \texttt{perf\_counter\_ns}, tắt bộ gom rác
-trong vùng đo; báo cáo median và IQR. Thời gian \emph{không} gồm đọc tệp từ đĩa (PCAP đã nằm trong bộ nhớ). Tham số detector là
-tham số đã khóa. Đầu vào gồm PCAP \textbf{tổng hợp} 1\,000, 10\,000, 100\,000 gói (không phải PCAP lab, không có nhãn, chỉ đo tốc độ)
-và 3 PCAP lab của tập test. Peak RSS đo trên tiến trình con mới, một lần cho mỗi đầu vào.
+Mỗi công đoạn được chạy một lần để khởi động và đo lại mười lần. Báo cáo dùng trung vị (\emph{median}) làm thời gian đại diện. IQR là độ rộng của nửa giữa các số đo, giúp đọc mức dao động giữa các lần chạy. Trong phép đo toàn bộ chuỗi, đồng hồ tính từ lúc bắt đầu đọc các byte PCAP trong bộ nhớ đến lúc có kết quả và metadata. Thời gian mở tệp từ đĩa, hiển thị Web và xuất JSON/CSV nằm ngoài phép đo. Khi đo từng thuật toán, dữ liệu đã được chuẩn hóa sẵn. Phần ghép phản hồi của TRW vì thế nằm ở dòng chuẩn hóa.
+
+Lần đo được lưu tại \path{data/results/benchmark_final/20261111T162301Z}. Script chạy trên Ubuntu 24.04 trong WSL2, với CPU Intel Core i7-10870H (16 luồng), khoảng 7,6~GiB RAM và Python 3.12.14. Commit đo là \texttt{e158cc9}, có cùng nội dung \texttt{src/} với commit đánh giá độ chính xác \texttt{6170ffe}. Tham số của ba thuật toán được lấy từ tệp đã khóa. Dữ liệu gồm ba PCAP tổng hợp với 1\,000, 10\,000 và 100\,000 gói để khảo sát theo kích thước, cùng ba PCAP lab để xem thời gian trên các phiên test cụ thể.
 
 \begin{table}[H]
 \centering
@@ -514,33 +376,23 @@ và 3 PCAP lab của tập test. Peak RSS đo trên tiến trình con mới, m�
 \input{tables/bench_lab.tex}
 \end{table}
 
-\textbf{Nhận xét.}
-\begin{itemize}
-    \item Thời gian đầu-cuối tăng gần tuyến tính theo số gói: 10,01~ms, 88,45~ms, 952,13~ms cho 1\,000, 10\,000, 100\,000 gói;
-          throughput quanh $10^5$ gói/s (99\,860 đến 113\,055). Benchmark này \textbf{không suy ra} Big-O; nó chỉ cho thấy xu hướng
-          trên ba kích thước.
-    \item Công đoạn đọc PCAP chiếm phần lớn thời gian (khoảng 63--68\% đầu-cuối trên dữ liệu tổng hợp; xấp xỉ 4,9--6,5~$\mu$s mỗi gói
-          ở các đầu vào đã đo). Ba detector cộng lại chỉ bằng khoảng 32--34\% thời gian đọc.
-    \item Ở 100\,000 gói, SW chậm nhất (100,06~ms), CUSUM 56,89~ms, TRW 53,91~ms. Thời gian của TRW chỉ tính phần phát hiện
-          trên các lượt xét \emph{đã ghép}; chi phí ghép phản hồi nằm ở công đoạn chuẩn hóa chung.
-    \item Peak RSS tăng từ 21,0 lên 125,2~MiB; phần tăng thêm xấp xỉ 1,1~KiB mỗi gói ở 100\,000 gói (gồm bản sao byte PCAP,
-          danh sách gói và kết quả).
-\end{itemize}
+\textbf{Thời gian và tốc độ xử lý.} Với 1\,000 gói tổng hợp, cả chuỗi mất khoảng 10~ms. Tăng lên 10\,000 gói thì mất khoảng 88~ms, còn 100\,000 gói mất khoảng 952~ms, tức gần một giây. Tốc độ xử lý ở cả ba kích thước xoay quanh 100 nghìn gói/s. Ba điểm đo cho thấy thời gian tăng gần theo số gói đối với dữ liệu tổng hợp này.
+
+\textbf{Công đoạn tốn thời gian nhất.} Ở mức 100\,000 gói, riêng việc đọc và giải mã PCAP mất khoảng 649~ms, tương đương 68\% trung vị của cả chuỗi. Chuẩn hóa mất khoảng 144~ms. Khi đo riêng phần phát hiện, SW mất khoảng 100~ms, CUSUM 57~ms và TRW 54~ms. Đây là các trung vị tính riêng cho từng công đoạn, nên cộng chúng lại có thể cho kết quả khác với trung vị toàn chuỗi. Thứ tự thời gian của ba thuật toán ở đây áp dụng cho đầu vào tổng hợp đã đo.
+
+\textbf{Bộ nhớ và dữ liệu lab.} Peak RSS là mức bộ nhớ vật lý cao nhất ghi nhận ở tiến trình con trong lần đo riêng. Chỉ số này tăng từ 21,0~MiB ở đầu vào 1\,000 gói lên 125,2~MiB ở 100\,000 gói. Mức tăng so với đỉnh bộ nhớ trước phân tích ở đầu vào lớn nhất là 106,1~MiB. Trên ba PCAP lab, thời gian toàn chuỗi lần lượt khoảng 2,10~ms, 2,66~ms và 11,25~ms theo thứ tự trong bảng~\ref{tab:benchlab}. Phiên bình thường có nhiều gói nhất trong ba tệp và mất nhiều thời gian giải mã nhất. Tuy vậy, thời gian chạy detector còn phụ thuộc vào số lần thử và lượt xét sau chuẩn hóa.
+
+Kết quả mô tả một lần benchmark trên WSL2, nơi tài nguyên CPU được chia sẻ với Windows. Tải nền và chế độ điều chỉnh tần số CPU chưa được đo. Ba kích thước tổng hợp và ba tệp lab cho biết chương trình hoạt động ra sao với các đầu vào này, còn độ phức tạp thuật toán được phân tích riêng ở mục 2.
 
 \subsection{Giới hạn và những gì chưa kết luận được}
 \label{sec:limits}
 
 \begin{itemize}
-    \item Tập test chỉ có 45 run (27 quét, 18 bình thường) của \textbf{một lab duy nhất}; mỗi ô lưới quét chỉ có một run
-          nên tỉ lệ theo nhóm rất không ổn định và không nên suy diễn rộng.
-    \item Tham số lấy từ lưới tìm kiếm trên tập dev, không được chứng minh là tối ưu; kết quả kém (như CUSUM ở 0,5 gói/s) vẫn là kết quả hợp lệ.
-    \item Kiểm tra ``khóa trước khi thu'' dựa vào thời điểm thu do người chạy tự ghi và mã băm tệp khóa; công cụ không thể chứng minh các
-          giá trị đó trung thực, và không phát hiện PCAP gần trùng giữa dev và test.
-    \item FPR của TRW một phần do cấu trúc (mục~\ref{sec:trw}). Hai kịch bản \texttt{normal-multi-*} do người thiết kế dựng có chủ đích
-          để làm SW và CUSUM dễ báo nhầm (12 cổng vượt $K=4$ và $h=4$), nên báo nhầm của SW và CUSUM cũng một phần do thiết kế bài kiểm tra
-          (mục~\ref{sec:accuracy}).
-    \item Đánh giá độ chính xác chạy trên Windows; benchmark chạy trên WSL2 ảo hóa. Số đo hiệu năng chỉ có giá trị cho môi trường đã ghi.
-    \item Hệ thống chỉ hỗ trợ PCAP cổ điển Ethernet/IPv4/TCP, chỉ phát hiện quét SYN dọc; không bao phủ các kiểu quét khác hay lưu lượng IPv6.
+    \item Tập test đến từ một lab với 45 phiên. Mỗi tổ hợp quét chỉ có một phiên, nên tỷ lệ theo từng nhóm dễ thay đổi nếu thu thêm dữ liệu.
+    \item Lưới tìm tham số chỉ bao phủ một số cấu hình. Kết quả của CUSUM ở 0,5 gói/s phản ánh cấu hình đã khóa trong báo cáo.
+    \item Việc xác định thứ tự thu dựa vào thời điểm ghi trong nhật ký. Kiểm tra mã băm phát hiện tệp trùng hệt giữa dev và test, còn các tệp gần trùng cần cách kiểm tra khác.
+    \item Hai kịch bản truy cập nhiều dịch vụ được thiết kế để thử giới hạn của các thuật toán đếm cổng. Chuỗi kết nối thành công cũng thuận lợi cho TRW. Cần xét đặc điểm này khi đọc FPR của cả ba thuật toán.
+    \item Đánh giá độ chính xác chạy trên Windows, còn benchmark chạy trên WSL2. Phạm vi dữ liệu phân tích là PCAP cổ điển Ethernet/IPv4/TCP và quét SYN dọc.
 \end{itemize}
 
 % ==============================
@@ -548,12 +400,11 @@ và 3 PCAP lab của tập test. Peak RSS đo trên tiến trình con mới, m�
 % ==============================
 \section{Kết luận}
 
-Dự án đã xây dựng chuỗi xử lý PCAP ngoại tuyến (đọc, chuẩn hóa, ghép phản hồi), ba thuật toán SW, CUSUM, TRW dọc, bộ đánh giá với nhãn
-độc lập, benchmark và giao diện Web cục bộ. Trên bộ test nhỏ của lab này, SW nhạy nhất nhưng báo nhầm nhiều nhất, CUSUM với tham số đã khóa
-bỏ sót quét chậm, còn TRW cho F1 cao nhất. Kết quả này một phần nhờ TRW dùng kết quả kết nối, một phần do thiết kế bài kiểm tra
-(về cấu trúc TRW không thể báo nhầm trên chuỗi toàn kết nối thành công, mục~\ref{sec:trw} và mục~\ref{sec:limits}); cái giá là độ trễ lớn hơn
-và bỏ sót khi tỉ lệ cổng mở trong lượt quét cao (ở đây là quét 8 cổng \texttt{mixed}).
-Hướng phát triển (chưa thực hiện): thu thêm nhiều run cho mỗi ô lưới, lab thứ hai hoặc dữ liệu công khai, và đo benchmark trên máy Linux không ảo hóa.
+Trong đồ án này, em đã triển khai chuỗi đọc, chuẩn hóa và phân tích PCAP bằng SW, CUSUM và TRW. Giao diện Streamlit cho phép kiểm tra kết quả từng cặp nguồn và đích, còn bộ đánh giá dùng nhãn từ kịch bản để so sánh ba phương pháp trên cùng tập test.
+
+SW phát hiện đủ các phiên quét trong lab nhưng cũng báo nhầm nhiều nhất. CUSUM với cấu hình đã chọn bỏ sót các phiên quét chậm. TRW đạt F1 cao nhất trên tập này, với ba ca bỏ sót đều là quét tám cổng có cả cổng mở, đóng và lọc. Kết quả cho thấy dấu hiệu từ số cổng và dấu hiệu từ phản hồi TCP có giá trị khác nhau tùy tình huống. Về thời gian xử lý, benchmark cho thấy giải mã PCAP là công đoạn chiếm nhiều thời gian nhất trên các tệp đã đo.
+
+Các bước tiếp theo là thu thêm phiên cho mỗi tổ hợp, kiểm tra trên một nguồn dữ liệu khác và đo lại hiệu năng trên một máy Linux với tải nền được ghi nhận.
 
 % ==============================
 % TÀI LIỆU THAM KHẢO

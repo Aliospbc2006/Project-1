@@ -10,18 +10,19 @@ Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/portscan_lab/` | Lõi: `pcap.py` (đọc PCAP cổ điển), `normalize.py` (loại SYN lặp, ghép phản hồi), `detectors.py` (SW/CUSUM/TRW), `analysis.py` (chạy cả chuỗi + metadata truy nguyên), `evaluate.py` (chỉ số theo nhãn), `export.py` (JSON/CSV), `web_app.py` (giao diện Web)                             |
 | `tests/`            | Bộ kiểm thử pytest (PCAP và oracle tổng hợp, kiểm tra vàng, kiểm tra công cụ thực nghiệm)                                                                                                                                                                                                                    |
-| `experiments/`      | Công cụ thực nghiệm: `lab/*.sh` (chạy trong VM Kali), `lab_drive.py`, `lab_collect.py`, `lab_manifest.py`, `param_search.py` (khóa tham số trên tập dev), `final_experiment.py` (đánh giá cuối), `benchmark.py`, `benchmark_final.py`; kết quả đã chạy nằm ở `experiments/results/` |
+| `data/results/` | Bảng ghi lại 45 lượt phân tích qua Web và các kết quả lịch sử dùng trong báo cáo. |
 | `data/labels/`      | Manifest nhãn (dev, test), báo cáo thu dữ liệu, tham số đã khóa `frozen_params.json`                                                                                                                                                                                                                           |
 | `data/raw/lab/`     | Khai báo phạm vi lab, nhật ký điều phối và metadata từng phiên (`sessions/`); **tệp PCAP không nằm trong Git**                                                                                                                                                                                       |
 | `data/fixtures/`    | Oracle tính tay cho các thuật toán                                                                                                                                                                                                                                                                                    |
+| `data/raw/public/` | PCAP lấy từ Internet dùng cho kiểm thử giao diện. Xem [phân loại dữ liệu](data/README.md). |
 | `report/`           | Báo cáo LaTeX của môn học (`main.tex`, `figures/`, `tables/`)                                                                                                                                                                                                                                                  |
-| `docs/`             | Tài liệu cục bộ (không nằm trong Git): xem mục [Tài liệu](#tài-liệu)                                                                                                                                                                                                                                            |
+| `docs/`             | Hướng dẫn đánh giá và tài liệu học cục bộ. Xem mục [Tài liệu](#tài-liệu). |
 
 ## Kết quả chính (tập test, 45 run)
 
 Đã thu và đóng gói 14 run dev và 45 run test (27 quét + 18 bình thường) trong lab hai máy ảo
 `192.168.56.10` → `192.168.56.20` trên mạng host-only. Tham số được khóa trên tập dev (commit mã nguồn `3c29386`,
-cây làm việc sạch), rồi đánh giá cuối chạy đúng một lần trên tập test (`experiments/results/final/20261111T152934Z`):
+cây làm việc sạch), rồi đánh giá cuối chạy đúng một lần trên tập test (`data/results/final/20261111T152934Z`):
 
 | Thuật toán                                      | Recall | FPR   | Precision | F1    |
 | ------------------------------------------------- | ------ | ----- | --------- | ----- |
@@ -34,9 +35,11 @@ hai kịch bản `normal-multi-*` được thêm từ phân tích ngưỡng ch�
 TRW về cấu trúc không thể báo nhầm trên chuỗi toàn kết nối thành công nên ưu thế FPR của TRW một phần do thiết kế
 bài kiểm tra. Nhãn lấy từ kịch bản và nhật ký phiên, không lấy từ đầu ra detector.
 
-**Benchmark cuối** (`experiments/results/benchmark_final/20261111T162301Z`) chạy trên WSL2 Ubuntu 24.04: Linux thật
+**Benchmark cuối** (`data/results/benchmark_final/20261111T162301Z`) chạy trên WSL2 Ubuntu 24.04: Linux thật
 nhưng ảo hóa Hyper-V và dùng chung CPU với máy chủ Windows, nên chỉ có giá trị cho môi trường đó. Số liệu đánh giá
 độ chính xác chạy trên Windows/Python 3.12.14.
+
+[Bảng ghi kết quả từng PCAP qua Web](data/results/web_review_45.csv) và [quy trình đánh giá](docs/BENCHMARK.md).
 
 ## Tái lập và dữ liệu
 
@@ -44,7 +47,7 @@ nhưng ảo hóa Hyper-V và dùng chung CPU với máy chủ Windows, nên ch�
   dung lượng và quyền sử dụng. Repo giữ manifest, mã băm sha256, metadata phiên và toàn bộ kết quả đã chạy, nên có thể
   kiểm tra toàn vẹn nhưng **không chạy lại đánh giá cuối nếu thiếu các tệp PCAP**. Bản sao lưu PCAP do tác giả giữ riêng.
 - Các PCAP dùng trong test là **tổng hợp**, không phải PCAP lab.
-- `AGENTS.md` và thư mục `docs/` là tài liệu cục bộ của tác giả, được `.gitignore` loại khỏi Git.
+- `docs/BENCHMARK.md` là hướng dẫn chính. Các tài liệu nội bộ khác trong `docs/` và `AGENTS.md` được giữ cục bộ.
 
 ## Yêu cầu
 
@@ -71,10 +74,10 @@ uv run --locked --offline --all-extras --dev pytest
 
 `--no-bin` và `--no-registry` giữ lệnh cài interpreter khỏi tạo shim trong user bin hoặc đăng ký interpreter trong Windows Registry.
 Các biến môi trường chỉ có hiệu lực trong cửa sổ PowerShell hiện tại. Có thể dùng `uv sync --locked --dev` để cài phần lõi và
-công cụ phát triển mà không cần extras cho web, plots hoặc benchmark. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
+công cụ phát triển mà không cần extras cho web và plots. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
 thêm `--basetemp=<thư mục có quyền ghi>`.
 
-Kiểm thử: **1168 test đạt, 2 bỏ qua** (Windows, Python 3.12.14; hai test bị bỏ qua cần quyền tạo symlink).
+Lượt kiểm thử được trích trong báo cáo ghi **1168 test đạt, 2 bỏ qua** trên Windows với Python 3.12.14. Hai ca bỏ qua cần quyền tạo symlink. Con số này thuộc bộ test trước khi dọn công cụ benchmark.
 
 ## Linux
 
@@ -106,20 +109,19 @@ nhưng lệnh vẫn nên giữ các cờ tường minh. Chữ có sẵn của ô
 Streamlit; phần còn lại là tiếng Việt. Giao diện đã được chạy và chụp ảnh trên trình duyệt thật (11/11/2026, hai ảnh trong `report/figures/`).
 
 **Lưu ý:** giá trị mặc định ở thanh bên là tham số minh họa, **không phải** tham số đã khóa; muốn tái hiện kết quả cuối
-cần nhập tay các giá trị trong `data/labels/frozen_params.json`. Tab "Kết quả benchmark đã lưu" đọc
-`experiments/results/benchmark/`, không phải `benchmark_final/`; thư mục đó chưa có trong repo nên trên bản clone tab này
-hiện "Chưa có kết quả benchmark đã lưu" (không phải lỗi). Kết quả benchmark cuối nằm ở `experiments/results/benchmark_final/`.
+cần nhập tay các giá trị trong `data/labels/frozen_params.json`. Tab "Kết quả benchmark đã lưu" hiển thị số đo lịch sử từ
+`data/results/benchmark_final/`.
 
 ## Báo cáo LaTeX
 
 `report/main.tex` dựa trên mẫu của giảng viên; cần biên dịch bằng XeLaTeX hoặc LuaLaTeX (fontspec + TeX Gyre Termes), ví dụ
 upload thư mục `report/` lên Overleaf với Compiler = XeLaTeX. Các bảng trong `report/tables/` được sinh từ CSV trong
-`experiments/results/` bằng một script tạm (không nằm trong repo) và đã đối chiếu số liệu với CSV; không sửa tay.
+`data/results/` bằng một script tạm (không nằm trong repo) và đã đối chiếu số liệu với CSV; không sửa tay.
 Trạng thái: bản nháp, chưa biên dịch và chưa kiểm tra giới hạn 20 trang.
 
 ## Tài liệu
 
-Thư mục `docs/` (cục bộ, không nằm trong Git) gồm ba tài liệu:
+[Hướng dẫn đánh giá từng PCAP](docs/BENCHMARK.md) đi cùng repo. Bảng dưới ghi các tài liệu học cục bộ:
 
 | Tài liệu                   | Nội dung                                                                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
