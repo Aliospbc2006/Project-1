@@ -131,8 +131,7 @@ def input_key(data: bytes, configs) -> str:
     return f"{hashlib.sha256(data).hexdigest()}:{config_digest}"
 
 # Tạo tên tệp và nội dung JSON/CSV để người dùng tải xuống.
-def download_files(run: AnalysisRun) -> tuple[str, str, str, str]:
-    stem = f"portscan_{run.metadata.input_sha256[:12]}"
+def download_files(run: AnalysisRun, stem: str = "portscan_result") -> tuple[str, str, str, str]:
     return f"{stem}.json", export_json(run), f"{stem}.csv", export_csv(run)
 
 # Tạo cấu hình cho 2 nút tải JSON và CSV trên giao diện.
@@ -160,7 +159,7 @@ def compute_result(data: bytes, configs, **options) -> StoredResult:
         run = run_analysis(data, configs, **options)
     except (InputError, ConfigError) as error:
         return StoredResult(key, None, str(error), None)
-    return StoredResult(key, run, None, download_files(run))
+    return StoredResult(key, run, None, download_files(run, stem=f"portscan_{key[:12]}"))
 
 # So khóa để quyết định hiển thị kết quả khớp hay ẩn kết quả cũ.
 def select_current_result(stored: StoredResult | None, current_key: str | None):

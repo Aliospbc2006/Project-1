@@ -1,13 +1,12 @@
 """So khớp đầu ra mới với golden sinh từ MÃ CŨ (commit fcaa963); xem ``tests/golden/README.md``.
 
-Golden là fixture TỔNG HỢP, không phải PCAP lab thật. Hai khóa phụ thuộc môi trường
-(``metadata.runtime`` và ``metadata.dependencies``) được bỏ khi so. Số thực so bằng
+Golden là fixture TỔNG HỢP, không phải PCAP lab thật. Khóa ``metadata`` của bản mã cũ
+được bỏ khỏi golden khi so vì dự án đã gỡ ``RunMetadata``. Số thực so bằng
 ``pytest.approx`` (dung sai nhỏ cho số thực; công thức TRW hiện dùng lại log1p y hệt mã cũ nên
 thực tế khớp từng bit); phần còn lại phải bằng nhau chính xác.
 """
 
 import csv
-from datetime import datetime, timezone
 import io
 import json
 from pathlib import Path
@@ -20,7 +19,6 @@ from portscan_lab.models import Algorithm, DetectorConfig
 
 GOLDEN = Path(__file__).parent / "golden"
 SCENARIOS = sorted(p.stem for p in GOLDEN.glob("*.pcap"))
-NOW = datetime(2026, 10, 21, 12, 0, 0, tzinfo=timezone.utc)
 CONFIGS = [
     DetectorConfig(Algorithm.SW, threshold=5, window_ns=10_000_000_000),
     DetectorConfig(Algorithm.CUSUM, threshold=4, bin_width_ns=1_000_000_000, kappa=0.5),
@@ -29,10 +27,9 @@ CONFIGS = [
 ]
 
 
-def without_environment(doc: dict) -> dict:
-    """Bỏ hai khóa của metadata thay đổi theo máy/môi trường."""
-    doc["metadata"].pop("runtime")
-    doc["metadata"].pop("dependencies")
+def without_legacy_metadata(doc: dict) -> dict:
+    """Bỏ khóa ``metadata`` lịch sử của file golden cũ khi so khớp."""
+    doc.pop("metadata", None)
     return doc
 
 
@@ -56,7 +53,7 @@ def assert_same(actual, expected, where="$") -> None:
 def scenario(request):
     """Chạy một kịch bản golden; trả ``(tên, run)``."""
     name = request.param
-    run = analyze_pcap((GOLDEN / f"{name}.pcap").read_bytes(), CONFIGS, now=NOW, commit="0" * 40)
+    run = analyze_pcap((GOLDEN / f"{name}.pcap").read_bytes(), CONFIGS)
     return name, run
 
 
@@ -66,9 +63,11 @@ def test_there_are_seven_scenarios() -> None:
 
 def test_json_matches_golden(scenario) -> None:
     name, run = scenario
+    actual = json.loads(export_json(run))
     expected = json.loads((GOLDEN / f"{name}.json").read_text("utf-8"))
 
-    assert_same(without_environment(json.loads(export_json(run))), without_environment(expected))
+    assert "metadata" not in actual
+    assert_same(actual, without_legacy_metadata(expected))
 
 
 def test_csv_matches_golden(scenario) -> None:
@@ -81,7 +80,8 @@ def test_csv_matches_golden(scenario) -> None:
         assert got[:4] == want[:4]                      # record_type, thuật toán, cặp
         got_json, want_json = json.loads(got[4]), json.loads(want[4])
         if got[0] == "metadata":
-            got_json, want_json = without_environment(got_json), without_environment(want_json)
+            assert "metadata" not in got_json
+            want_json = without_legacy_metadata(want_json)
         assert_same(got_json, want_json)
 
 

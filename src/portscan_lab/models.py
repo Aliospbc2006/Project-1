@@ -155,18 +155,8 @@ class PairResult(_Exportable):
     algorithm_id: Algorithm
 
 # --------------------------------------------------------------------------
-# Metadata chạy và kết quả chuẩn hóa
+# Kết quả chuẩn hóa
 # --------------------------------------------------------------------------
-# Thông tin truy xuất nguồn gốc để tái lập một lần chạy (hash, commit, cấu hình, môi trường).
-@dataclass(frozen=True)
-class RunMetadata(_Exportable):
-    input_sha256: str
-    commit: str | None
-    configs: tuple[DetectorConfig, ...]
-    runtime: str
-    dependencies: tuple[tuple[str, str], ...]
-    created_at: str
-
 # Kết quả của một Attempt sau khi ghép phản hồi (thành công, thất bại, timeout hay censored).
 @dataclass(frozen=True)
 class Trial:

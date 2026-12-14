@@ -110,8 +110,8 @@
 
     \begin{center}
         \vspace*{0.3cm}
-        {\large \tenTruong}\\[0.25cm]
-        {\large \tenKhoa}\\[1.8cm]
+        {\large \textbf{\tenTruong}}\\[0.25cm]
+        {\large \textbf{\tenKhoa}}\\[1.8cm]
 
         \includegraphics[width=3.2cm]{figures/logo_hust.png}\\[1.8cm]
 
@@ -189,7 +189,7 @@ Trong bài toán quét cổng dọc (\emph{vertical port scan}), đối tượng
 
 \subsection{Quy trình xử lý}
 
-Các bước từ đọc tệp PCAP đến xuất kết quả được liên kết trong \texttt{analysis.py} (hình~\ref{fig:pipeline}). Mã nguồn chạy trên Python 3.12 và môi trường phụ thuộc được quản lý bằng \texttt{uv}~\cite{uvdocs}.
+Các bước từ đọc tệp PCAP đến xuất kết quả được liên kết trong \texttt{analysis.py} (hình~\ref{fig:pipeline}). Mã nguồn chạy trên Python 3.12 trong môi trường dự án tách biệt.
 
 \begin{figure}[H]
 \centering
@@ -506,10 +506,6 @@ Nmap Project, ``TCP SYN (stealth) scan (\texttt{-sS}),'' \emph{Nmap Network Scan
 \bibitem{streamlit}
 Streamlit Inc., ``Streamlit documentation.''
 \url{https://docs.streamlit.io}
-
-\bibitem{uvdocs}
-Astral, ``uv documentation.''
-\url{https://docs.astral.sh/uv/}
 
 \end{thebibliography}
 

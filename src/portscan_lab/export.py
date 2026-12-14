@@ -20,7 +20,6 @@ def _bundle(run: AnalysisRun) -> dict:
     return {
         "bundle_version": EXPORT_BUNDLE_VERSION,
         "schema_version": EXPORT_SCHEMA_VERSION,
-        "metadata": run.metadata.to_dict(),
         "parse_summary": run.summary.to_dict(),
         "normalization": {
             "attempt_count": len(run.normalization.attempts),

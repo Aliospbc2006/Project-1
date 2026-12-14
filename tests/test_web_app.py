@@ -12,10 +12,10 @@ PCAP mẫu (``scan_and_normal_pcap``), mốc thời gian là giây từ epoch, 2
 """
 
 import csv
+import hashlib
 import json
 import math
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,6 @@ from portscan_lab.export import export_csv, export_json
 from portscan_lab.models import Alert, Algorithm, ConfigError, DetectorConfig, PairResult, TrialOutcome
 from portscan_lab.pcap import DEFAULT_MAX_BYTES
 
-NOW = datetime(2026, 10, 25, 12, 0, 0, tzinfo=timezone.utc)
 SCANNER, NORMAL, TARGET = "192.0.2.10", "192.0.2.77", "198.51.100.20"
 SW_CFG = DetectorConfig(Algorithm.SW, threshold=3, window_ns=10_000_000_000)
 CUSUM_CFG = DetectorConfig(Algorithm.CUSUM, threshold=3, bin_width_ns=1_000_000_000, kappa=1)
@@ -51,8 +50,8 @@ def scan_and_normal_pcap() -> bytes:
 
 
 def stored_for(configs=ALL_CFGS) -> web.StoredResult:
-    """Chạy giao diện-lõi trên PCAP mẫu với giờ và commit cố định (kết quả xác định)."""
-    return web.compute_result(scan_and_normal_pcap(), configs, now=NOW, commit="c")
+    """Chạy giao diện-lõi trên PCAP mẫu."""
+    return web.compute_result(scan_and_normal_pcap(), configs)
 
 
 # --------------------------------------------------------------------------
@@ -138,7 +137,7 @@ def test_disabled_algorithm_parameters_are_not_checked() -> None:
 # --------------------------------------------------------------------------
 def test_results_match_direct_core_call() -> None:
     stored = stored_for()
-    direct = analyze_pcap(scan_and_normal_pcap(), ALL_CFGS, now=NOW, commit="c")
+    direct = analyze_pcap(scan_and_normal_pcap(), ALL_CFGS)
 
     assert stored.error is None
     assert export_json(stored.run) == export_json(direct)
@@ -152,17 +151,17 @@ def test_results_match_direct_core_call() -> None:
 def test_downloads_are_exactly_core_strings() -> None:
     stored = stored_for()
     json_name, json_text, csv_name, csv_text = stored.downloads
-    sha = stored.run.metadata.input_sha256
+    sha = hashlib.sha256(scan_and_normal_pcap()).hexdigest()
 
     assert json_text == export_json(stored.run) and csv_text == export_csv(stored.run)
     assert (json_name, csv_name) == (f"portscan_{sha[:12]}.json", f"portscan_{sha[:12]}.csv")
-    assert json.loads(json_text)["metadata"]["input_sha256"] == sha
+    assert "metadata" not in json.loads(json_text)
 
 
 def test_download_specs_wire_core_strings_to_the_right_buttons() -> None:
     stored = stored_for()
     json_spec, csv_spec = web.download_specs(stored.downloads)
-    sha = stored.run.metadata.input_sha256[:12]
+    sha = hashlib.sha256(scan_and_normal_pcap()).hexdigest()[:12]
 
     # Nút JSON mang đúng chuỗi export_json (không bị hoán với CSV), kiểu MIME và đuôi tệp tương ứng.
     assert (json_spec["label"], json_spec["mime"], json_spec["file_name"]) == (
@@ -355,7 +354,7 @@ LABEL_UNMATCHED = "Phản hồi không ghép được với SYN nào"
 
 def test_timeout_and_censored_labels_use_late_and_out_of_order_records() -> None:
     data = late_reply_and_out_of_order_pcap()
-    run = analyze_pcap(data, ALL_CFGS, now=NOW, commit="c")
+    run = analyze_pcap(data, ALL_CFGS)
 
     # Đối chiếu trực tiếp lõi trước (kỳ vọng tính tay ở docstring của hàm dựng PCAP).
     assert run.summary.end_ns == 104_000_000_000          # mốc lớn nhất, không phải gói cuối tệp (100,5 s)
@@ -380,7 +379,7 @@ def test_timeout_and_censored_labels_on_the_streamlit_page(app) -> None:
 
 
 def test_header_only_pcap_shows_statistics_without_crash() -> None:
-    stored = web.compute_result(make_pcap([]), ALL_CFGS, now=NOW, commit="c")
+    stored = web.compute_result(make_pcap([]), ALL_CFGS)
     stats = {row["Chỉ số"]: row["Giá trị"] for row in web.file_stat_rows(stored.run)}
 
     assert stored.error is None and stats["Trạng thái đọc"] == "Rỗng (không có gói nào)"
@@ -409,7 +408,7 @@ def test_time_formatting_is_integer_exact() -> None:
     (make_pcap([], link_type=113), "Chưa hỗ trợ Link type 113; chỉ nhận Ethernet (1)."),
 ])
 def test_input_errors_are_shown_as_vietnamese_messages(data, message) -> None:
-    stored = web.compute_result(data, ALL_CFGS, now=NOW, commit="c")
+    stored = web.compute_result(data, ALL_CFGS)
 
     assert stored.error == message
     assert stored.run is None and stored.downloads is None
@@ -451,7 +450,7 @@ def test_input_key_follows_integer_ns_not_float_seconds() -> None:
 
 def test_old_result_is_never_shown_for_different_input() -> None:
     data = scan_and_normal_pcap()
-    stored = web.compute_result(data, ALL_CFGS, now=NOW, commit="c")
+    stored = web.compute_result(data, ALL_CFGS)
     same_key = web.input_key(data, ALL_CFGS)
     other_params = web.input_key(data, ALL_CFGS[1:])
     other_file = web.input_key(data + b"\x00", ALL_CFGS)
