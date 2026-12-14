@@ -8,7 +8,7 @@ Giao diện duy nhất là ứng dụng Web Streamlit chạy cục bộ
 
 | Thư mục / tệp      | Nội dung                                                                                                                                                                                                                                                                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/portscan_lab/` | Lõi: `pcap.py` (đọc PCAP cổ điển), `normalize.py` (loại SYN lặp, ghép phản hồi), `detectors.py` (SW/CUSUM/TRW), `analysis.py` (chạy cả chuỗi + metadata truy nguyên), `evaluate.py` (chỉ số theo nhãn), `export.py` (JSON/CSV), `web_app.py` (giao diện Web)                             |
+| `src/portscan_lab/` | Lõi: `pcap.py` (đọc PCAP cổ điển), `normalize.py` (loại SYN lặp, ghép phản hồi), `detectors.py` (SW/CUSUM/TRW), `analysis.py` (chạy cả chuỗi + metadata truy nguyên), `export.py` (JSON/CSV), `web_app.py` (giao diện Web)                             |
 | `tests/`            | Bộ kiểm thử pytest (PCAP và oracle tổng hợp, kiểm tra vàng, kiểm tra công cụ thực nghiệm)                                                                                                                                                                                                                    |
 | `data/results/` | Bảng ghi lại 45 lượt phân tích qua Web và các kết quả lịch sử dùng trong báo cáo. |
 | `data/labels/`      | Manifest nhãn (dev, test), báo cáo thu dữ liệu, tham số đã khóa `frozen_params.json`                                                                                                                                                                                                                           |
@@ -39,7 +39,7 @@ bài kiểm tra. Nhãn lấy từ kịch bản và nhật ký phiên, không l�
 nhưng ảo hóa Hyper-V và dùng chung CPU với máy chủ Windows, nên chỉ có giá trị cho môi trường đó. Số liệu đánh giá
 độ chính xác chạy trên Windows/Python 3.12.14.
 
-[Bảng ghi kết quả từng PCAP qua Web](data/results/web_review_45.csv) và [quy trình đánh giá](docs/BENCHMARK.md).
+[Bảng ghi kết quả từng PCAP qua Web](data/results/web_review_45.csv) và [cách đối chiếu nhãn bằng bảng tính hoặc tính tay](docs/BENCHMARK.md).
 
 ## Tái lập và dữ liệu
 
@@ -74,7 +74,7 @@ uv run --locked --offline --all-extras --dev pytest
 
 `--no-bin` và `--no-registry` giữ lệnh cài interpreter khỏi tạo shim trong user bin hoặc đăng ký interpreter trong Windows Registry.
 Các biến môi trường chỉ có hiệu lực trong cửa sổ PowerShell hiện tại. Có thể dùng `uv sync --locked --dev` để cài phần lõi và
-công cụ phát triển mà không cần extras cho web và plots. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
+công cụ phát triển mà không cần extra `web`. Nếu pytest báo `PermissionError` ở bước `tmp_path`,
 thêm `--basetemp=<thư mục có quyền ghi>`.
 
 Lượt kiểm thử được trích trong báo cáo ghi **1168 test đạt, 2 bỏ qua** trên Windows với Python 3.12.14. Hai ca bỏ qua cần quyền tạo symlink. Con số này thuộc bộ test trước khi dọn công cụ benchmark.

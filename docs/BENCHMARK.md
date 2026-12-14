@@ -7,7 +7,7 @@ Dùng chương trình trong `src/portscan_lab`. Mỗi lượt phân tích một 
 1. Chọn một PCAP trong `data/raw/lab/test/` và tìm phiên tương ứng trong [manifest test](../data/labels/test_manifest.json). Manifest cho biết cặp IP, nhãn `normal` hoặc `scan`, khoảng gán nhãn và mốc bắt đầu quét nếu có.
 2. Mở tab **Phân tích PCAP** trên ứng dụng hiện có [theo README](../README.md#chạy-giao-diện-web-cục-bộ). Tải tệp, bật cả ba thuật toán và nhập [tham số đã khóa](../data/labels/frozen_params.json) theo bảng dưới. Web gọi [`analyze_pcap()`](../src/portscan_lab/analysis.py#L41), đọc PCAP và chuẩn hóa một lần rồi dùng kết quả đó cho cả ba thuật toán.
 3. Ghi một dòng cho tệp, gồm số gói, số SYN sau lọc lặp, cặp IP có nhãn và kết quả mỗi thuật toán. Trong JSON tải xuống, đọc `parse_summary.packet_count`, `normalization.attempt_count`, `results[].max_score` và `results[].first_alert`. Đối chiếu thời điểm `first_timestamp_ns` của cảnh báo đầu tiên với `[start_ns, end_ns)` của manifest.
-4. Gán kết quả như [`evaluate_runs()`](../src/portscan_lab/evaluate.py#L152). Ca quét báo trong khoảng nhãn là **TP**, bỏ sót là **FN**. Ca bình thường báo trong khoảng là **FP**, còn lại là **TN**. Với TP có mốc bắt đầu quét hợp lệ, lấy giờ cảnh báo trừ giờ bắt đầu quét để tính độ trễ trong PCAP.
+4. Ca quét báo trong khoảng nhãn là **TP**, bỏ sót là **FN**. Ca bình thường báo trong khoảng là **FP**, còn lại là **TN**. Với TP có mốc bắt đầu quét hợp lệ, lấy giờ cảnh báo trừ giờ bắt đầu quét để tính độ trễ trong PCAP.
 
 | Thuật toán | Tham số nhập trên Web |
 |---|---|
@@ -37,19 +37,60 @@ Khoảng lọc SYN lặp 2 giây được giữ cố định cho cả ba thuật
 
 Đã tải từng tệp trong **45 PCAP lab** lên Streamlit và bấm **Chạy phân tích** bằng AppTest. Đây là thao tác trên giao diện của repo được chạy tự động. Mỗi lần dùng đúng tham số khóa và đối chiếu SHA-256 của PCAP. Kết quả và điểm lấy từ nội dung JSON mà Web chuẩn bị cho nút tải xuống. Nhãn và cửa sổ đánh giá lấy từ manifest. **135 kết quả** khớp với bản đánh giá cũ về phân loại, thời điểm báo được tính và độ trễ. [Bảng ghi một dòng cho mỗi PCAP](../data/results/web_review_45.csv) · [Kết quả lịch sử](../data/results/final/20261111T152934Z/units.csv).
 
-| Thuật toán | Phát hiện đúng / 27 ca quét | Báo nhầm / 18 ca bình thường | Recall | FPR |
-|---|---:|---:|---:|---:|
-| SW | 27 | 6 | 100% | 33,3% |
-| CUSUM | 18 | 3 | 66,7% | 16,7% |
-| TRW | 24 | 0 | 88,9% | 0% |
+### 1. Tổng quan trên 45 phiên
 
-| Tình huống | SW | CUSUM | TRW |
+| Thuật toán | TP / FN | FP / TN | Recall | FPR | Precision | F1 | Độ trễ trung vị (nhỏ nhất–lớn nhất) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| SW | 27 / 0 | 6 / 12 | **100,0%** | 33,3% | 81,8% | 0,900 | **773,4 ms** (141,2 ms–12,14 s) |
+| CUSUM | 18 / 9 | 3 / 15 | 66,7% | 16,7% | 85,7% | 0,750 | **566,0 ms** (164,2 ms–1,34 s) |
+| TRW | 24 / 3 | 0 / 18 | 88,9% | **0,0%** | **100,0%** | **0,941** | **2.314,4 ms** (188,3 ms–35,23 s) |
+
+Trong Excel hoặc bảng tính khác, dùng `COUNTIF` trên từng cột `*_outcome` để đếm TP, FN, FP và TN. Sau đó tính Recall = TP/(TP+FN), FPR = FP/(FP+TN), Precision = TP/(TP+FP), F1 = 2TP/(2TP+FP+FN). Với độ trễ, lấy các giá trị `*_latency_ns` của ca TP và đổi sang ms hoặc s. Ví dụ, chia nano giây cho 1.000.000 để ra ms, rồi dùng `MEDIAN` trên những giá trị đã chọn. Ô trống khi bỏ sót được bỏ khỏi phép tính.
+
+SW phát hiện đủ 27 ca quét và báo nhầm nhiều nhất. TRW có F1 cao nhất trên tập này và không có báo nhầm trong 18 ca bình thường. CUSUM có trung vị thấp nhất trong bảng vì trung vị của nó chỉ tính trên 18 ca ở 5 và 50 gói/giây. Muốn so thuật toán nào báo trước, hãy so trên cùng tệp hoặc cùng tập tệp mà cả hai đều phát hiện.
+
+### 2. Báo nhầm trên 18 phiên bình thường
+
+| Nhóm phiên bình thường | SW | CUSUM | TRW |
 |---|---:|---:|---:|
-| Quét 0,5 gói/s, số ca phát hiện | 9/9 | 0/9 | 8/9 |
-| Quét 5 gói/s, số ca phát hiện | 9/9 | 9/9 | 8/9 |
-| Quét 50 gói/s, số ca phát hiện | 9/9 | 9/9 | 8/9 |
-| Bình thường, chạm nhiều cổng nhanh, số ca báo nhầm | 3/3 | 3/3 | 0/3 |
-| Bình thường, chạm nhiều cổng chậm, số ca báo nhầm | 3/3 | 0/3 | 0/3 |
+| `normal-multi-fast` (truy cập nhiều cổng nhanh) | 3/3 | 3/3 | 0/3 |
+| `normal-multi-slow` (truy cập nhiều cổng chậm) | 3/3 | 0/3 | 0/3 |
+| Các kịch bản bình thường còn lại | 0/12 | 0/12 | 0/12 |
+| **Tổng số ca báo nhầm** | **6/18** | **3/18** | **0/18** |
+
+- **SW** đếm số cổng khác nhau trong cửa sổ 10 giây. Điểm cao nhất là 12 ở nhóm nhanh và 10 ở nhóm chậm, đều vượt ngưỡng 4.
+- **CUSUM** đạt điểm 11 ở nhóm nhanh. Ở nhóm chậm, số cổng mới trong từng bin không vượt κ = 1, nên điểm cao nhất bằng 0.
+- **TRW** có điểm cao nhất bằng 0 ở cả sáu phiên. Khi kiểm tra thêm PCAP gốc, cả 12 lượt thử đầu theo cổng trong mỗi phiên đều có SYN-ACK hợp lệ. Các lượt thành công kéo điểm TRW xuống.
+
+### 3. Theo tốc độ quét
+
+Mỗi ô ghi **số ca phát hiện / số ca quét** của nhóm, kèm trung vị độ trễ trên các ca phát hiện.
+
+| Tốc độ | SW | CUSUM | TRW |
+|---|---:|---:|---:|
+| 0,5 gói/giây | 9/9 (6,23 s) | 0/9 (không có độ trễ) | 8/9 (17,13 s) |
+| 5 gói/giây | 9/9 (773 ms) | 9/9 (972 ms) | 8/9 (2,31 s) |
+| 50 gói/giây | 9/9 (208 ms) | 9/9 (229 ms) | 8/9 (1,21 s) |
+
+CUSUM bỏ sót cả 9 ca ở 0,5 gói/giây và có `max_score = 0` trong cả nhóm. Với bin 1 giây, khi có tối đa một cổng mới trong bin, sau khi trừ κ = 1 thì điểm không tăng. Với 5 và 50 gói/giây, SW và CUSUM đều phát hiện đủ 9 ca ở mỗi tốc độ.
+
+### 4. Theo trạng thái và số cổng đích
+
+| Trạng thái cổng | SW | CUSUM | TRW |
+|---|---:|---:|---:|
+| `closed` (cổng đóng, trả RST-ACK) | 9/9 (773 ms) | 6/9 (557 ms) | 9/9 (972 ms) |
+| `filtered` (cổng lọc, không có phản hồi) | 9/9 (1,32 s) | 6/9 (793 ms) | 9/9 (2,32 s) |
+| `mixed` (cổng mở xen cổng đóng hoặc lọc) | 9/9 (712 ms) | 6/9 (562 ms) | 6/9 (3,20 s) |
+
+| Số cổng đích trong kịch bản | SW | CUSUM | TRW |
+|---|---:|---:|---:|
+| 8 cổng | 9/9 (773 ms) | 6/9 (569 ms) | 6/9 (1,76 s) |
+| 32 cổng | 9/9 (777 ms) | 6/9 (581 ms) | 9/9 (2,34 s) |
+| 128 cổng | 9/9 (691 ms) | 6/9 (566 ms) | 9/9 (2,31 s) |
+
+- **Cổng lọc.** TRW đợi đến hạn 1 giây để tính một lượt im lặng là TIMEOUT. Ở 50 gói/giây, cùng số cổng đích, độ trễ TRW của các ca `filtered` cao hơn các ca `closed` khoảng 0,98–1,02 s. Đây là chênh lệch quan sát được ở ba cặp ca so sánh đó.
+- **Quét 8 cổng hỗn hợp.** Cả ba ca TRW bỏ sót thuộc nhóm này. Khi đối chiếu PCAP gốc, TRW nhận ba lượt thành công trước, sau đó mới có ba lượt thất bại và hai lượt hết hạn trên các cổng khác. Điểm cao nhất ở cả ba ca chỉ khoảng 1,15, dưới ngưỡng 4,60.
+- **Cỡ mẫu.** Mỗi tổ hợp tốc độ, trạng thái và số cổng chỉ có một phiên. Các số trên phản ánh 45 phiên với bộ tham số đã khóa.
 
 Đọc vài dòng cụ thể trong CSV trước khi nhìn tỷ lệ tổng:
 
@@ -63,7 +104,7 @@ Nhận xét giới hạn trong 45 phiên lab và bộ tham số đã khóa. Đ�
 
 ## Giải thích độ phức tạp từ mã nguồn
 
-Đặt **n** là số lần thử SYN sau chuẩn hóa. Mã tạo một lượt xét cho mỗi lần thử. **p** là số cặp IP nguồn–đích, **d** là số bộ ba nguồn–đích–cổng đích khác nhau và **q** là số quan sát TRW thực sự chấm điểm. TRW lấy lượt đầu của mỗi bộ ba rồi bỏ lượt chưa đủ dữ liệu, nên q ≤ d ≤ n. Xem các cột `attempts`, `ip_pairs`, `pair_ports` và `trw_observations` trong CSV.
+Đặt **n** là số lần thử SYN sau chuẩn hóa. Mã tạo một lượt xét cho mỗi lần thử. **p** là số cặp IP nguồn–đích, **d** là số bộ ba nguồn–đích–cổng đích khác nhau và **q** là số quan sát TRW thực sự chấm điểm. TRW lấy lượt đầu của mỗi bộ ba rồi bỏ lượt chưa đủ dữ liệu, nên q ≤ d ≤ n. CSV ghi `attempts` và `trials`. Các giá trị p, d và q được xác định từ dữ liệu đã chuẩn hóa của PCAP.
 
 | Thuật toán | Nhìn vào đoạn nào của code | Chi phí thời gian của detector |
 |---|---|---|

@@ -1,0 +1,709 @@
+% Slide thuyết trình đồ án Project 1 (IT3150) -- theo mẫu beamerthemeHUST (16:9, blue).
+% Hỗ trợ cả pdfLaTeX (khuyên dùng trên Overleaf Free vì biên dịch rất nhanh, ~2-3s)
+% và XeLaTeX (Menu -> Compiler -> pdfLaTeX hoặc XeLaTeX).
+\documentclass[10pt, t, aspectratio=169]{beamer}
+
+% --- Font tiếng Việt tự thích ứng pdfLaTeX và XeLaTeX ---
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage[scaled=0.94]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Liberation Sans}}
+  \IfFontExistsTF{Consolas}{\setmonofont{Consolas}[Scale=0.88]}{\setmonofont{DejaVu Sans Mono}[Scale=0.85]}
+\fi
+
+% --- Gói toán học, bảng biểu và đồ họa ---
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,tabularx,colortbl}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing}
+
+% --- Lề nội dung chuẩn mẫu HUST (vùng nội dung an toàn: rộng 14.6cm, cao <= 5.8cm) ---
+\def\slideContentLeftMargin{0.6cm}
+\def\slideContentRightMargin{0.8cm}
+\def\hustHeaderHeight{0.95cm}
+
+\usepackage[blue, 169]{beamerthemeHUST}
+\graphicspath{{images/}{figures/}}
+
+% --- Căn lề trang bìa (nằm gọn vùng trắng bên trái, không chạm họa tiết chấm tròn) ---
+\renewcommand{\titlePageTitleX}{-0.55cm}
+\renewcommand{\titlePageTitleY}{-0.20cm}
+\renewcommand{\hustTitleAlign}{\alignLeft}
+\renewcommand{\hustSubtitleAlign}{\alignLeft}
+\renewcommand{\hustAuthorAlign}{\alignLeft}
+\renewcommand{\hustInstAlign}{\alignLeft}
+
+% --- Bảng màu đồng bộ theo mẫu HUST Blue ---
+\definecolor{hustnavy}{HTML}{003366}
+\definecolor{hustred}{HTML}{ce1628}
+\definecolor{hustgreen}{HTML}{1e6e3c}
+\definecolor{hustamber}{HTML}{d97706}
+\definecolor{hustslate}{HTML}{475569}
+\definecolor{softblue}{HTML}{edf4f8}
+\definecolor{softred}{HTML}{fef2f2}
+\definecolor{softgreen}{HTML}{f0fdf4}
+\definecolor{softamber}{HTML}{fffbeb}
+
+\setbeamercolor{structure}{fg=hustprimary}
+\setbeamercolor{block title}{bg=hustprimary,fg=white}
+\setbeamercolor{block body}{bg=softblue}
+\setbeamercolor{block title alerted}{bg=hustred,fg=white}
+\setbeamercolor{block body alerted}{bg=softred}
+\setbeamercolor{block title example}{bg=hustgreen,fg=white}
+\setbeamercolor{block body example}{bg=softgreen}
+
+\setbeamertemplate{itemize items}{\color{hustprimary}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{hustred}$\bullet$}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamertemplate{bibliography item}[text]
+\hypersetup{colorlinks=true, urlcolor=hustprimary, linkcolor=black}
+
+% Thu gọn lề và khoảng cách danh sách để mọi slide thoáng, không tràn chân trang
+\setlength{\leftmargini}{1.2em}
+\setlength{\leftmarginii}{1.1em}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Trang chuyển mục căn giữa dọc chuẩn tâm vòng tròn xanh (khắc phục option [t] của beamer)
+\newcommand{\hustsec}[1]{%
+  {%
+    \setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{section}}}%
+    \begin{frame}[plain,c]%
+      \centering \Huge \textcolor{white}{\textbf{#1}}%
+    \end{frame}%
+  }%
+}
+
+% Hộp thông điệp nhấn gọn đẹp ở chân slide
+\newcommand{\takeaway}[1]{%
+  \vspace{3pt}%
+  \begin{tikzpicture}
+    \node[
+      draw=hustprimary!50, fill=softblue, rounded corners=3pt,
+      inner xsep=7pt, inner ysep=3.5pt, text width=\dimexpr\textwidth-16pt\relax,
+      font=\scriptsize
+    ]{\textcolor{hustprimary}{\textbf{Điểm chính:}} #1};
+  \end{tikzpicture}%
+}
+
+% --- Thông tin trang bìa (chỉ dùng tên đề tài tiếng Anh làm tiêu đề chính) ---
+\title[Network Traffic Monitoring \& Threat Detection]{%
+  {\fontsize{19}{24}\selectfont Network Traffic Monitoring\\and Basic Threat Detection System}}
+\subtitle[Đồ án Project 1 (IT3150)]{Đồ án Project 1 (IT3150) -- Mã lớp 767766}
+\author[Nguyễn Cảnh Châu Tuấn]{Nguyễn Cảnh Châu Tuấn -- MSSV: 202416634}
+\institute[HUST]{Giảng viên hướng dẫn: Trần Đức Thắng\\
+Trường Công nghệ Thông tin và Truyền thông -- Đại học Bách khoa Hà Nội\\
+Hà Nội, tháng 12 năm 2026}
+
+\begin{document}
+
+% =================================================================
+% SLIDE 1: TRANG BÌA
+% =================================================================
+\husttitlepage
+
+% =================================================================
+% SLIDE 2: NỘI DUNG TRÌNH BÀY
+% =================================================================
+\begin{frame}{Nội dung trình bày}
+\vspace{0.15cm}
+\begin{columns}[T]
+\begin{column}{0.61\textwidth}
+\tableofcontents
+\end{column}
+\begin{column}{0.36\textwidth}
+\begin{block}{Tóm tắt đồ án}
+\footnotesize
+\begin{itemize}\tightlist
+  \item Phân tích ngoại tuyến tệp \textbf{PCAP} (Ethernet/IPv4/TCP).
+  \item So sánh 3 thuật toán quét dọc: \textbf{SW}, \textbf{CUSUM}, \textbf{TRW}.
+  \item Giao diện \textbf{Streamlit} cục bộ + xuất JSON/CSV.
+  \item Đánh giá trên \textbf{45 PCAP lab} (nhãn độc lập), phân tích độ phức tạp và tổng hợp so sánh ba thuật toán.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\resetPageCount
+\showPageNumber
+\useStyleHustFull
+\useThinBar
+
+% =================================================================
+% MỤC 1
+% =================================================================
+\section{Bài toán, phạm vi và quy trình xử lý}
+\hustsec{1. Bài toán, phạm vi\\và quy trình xử lý}
+
+% SLIDE 4: BÀI TOÁN VÀ PHẠM VI (tách 3 nhánh song song riêng, không đè chữ, thoáng chân trang)
+\begin{frame}{Bài toán quét cổng dọc TCP SYN và phạm vi}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+{\footnotesize \textbf{Quét cổng dọc:} một máy nguồn gửi \code{TCP SYN} tới nhiều cổng trên \textbf{cùng một máy đích} để thăm dò dịch vụ.}
+\vspace{6pt}
+
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=hustprimary, fill=softblue, rounded corners=3pt, thick, align=center,
+              font=\scriptsize\bfseries, minimum height=2.2cm, minimum width=1.85cm},
+  port/.style={draw, rounded corners=3pt, font=\scriptsize\bfseries, minimum width=2.15cm,
+               minimum height=0.46cm, align=center},
+  arr/.style={-{Latex[length=1.9mm]}, thick}
+]
+  \node[box] (src) at (0, 0) {Máy nguồn\\(\code{src\_ip})};
+  \node[port, draw=hustgreen, fill=softgreen, text=hustgreen] (p1) at (5.0, 0.90) {Cổng mở (\code{open})};
+  \node[port, draw=hustred, fill=softred, text=hustred] (p2) at (5.0, 0.00) {Cổng đóng (\code{closed})};
+  \node[port, draw=hustamber, fill=softamber, text=hustamber] (p3) at (5.0, -0.90) {Cổng lọc (\code{filtered})};
+  \node[draw=hustnavy!55, dashed, rounded corners=4pt, inner sep=4pt, fit=(p1)(p2)(p3),
+        label={[font=\tiny\bfseries, text=hustnavy]above:Cùng 1 máy đích (\code{dst\_ip})}] (dst) {};
+
+  % Nhánh 1: cổng mở (2 mũi tên song song tách hẳn)
+  \draw[arr, hustprimary] ([yshift=26pt]src.east) -- node[above, font=\tiny\bfseries, inner sep=1.2pt] {SYN} ([yshift=3.5pt]p1.west);
+  \draw[arr, hustgreen, dashed] ([yshift=-3.5pt]p1.west) -- node[below, font=\tiny\bfseries, inner sep=1.2pt] {SYN-ACK} ([yshift=19pt]src.east);
+
+  % Nhánh 2: cổng đóng (2 mũi tên song song tách hẳn)
+  \draw[arr, hustprimary] ([yshift=3.5pt]src.east) -- node[above, font=\tiny\bfseries, inner sep=1.2pt] {SYN} ([yshift=3.5pt]p2.west);
+  \draw[arr, hustred, dashed] ([yshift=-3.5pt]p2.west) -- node[below, font=\tiny\bfseries, inner sep=1.2pt] {RST-ACK} ([yshift=-3.5pt]src.east);
+
+  % Nhánh 3: cổng lọc (1 mũi tên + chú thích phía dưới)
+  \draw[arr, hustprimary] ([yshift=-24pt]src.east) -- node[above, font=\tiny\bfseries, inner sep=1.2pt] {SYN}
+        node[below, font=\tiny\itshape, text=hustslate, inner sep=1.5pt] {(không phản hồi)} (p3.west);
+\end{tikzpicture}
+
+\vspace{5pt}
+\raggedright
+{\footnotesize \textbf{Thách thức:} Máy khách hợp lệ cũng có thể kết nối tới nhiều dịch vụ trong thời gian ngắn $\Rightarrow$ cần cân bằng giữa \textbf{phát hiện đủ (Recall)} và \textbf{không báo nhầm (FPR)}.}
+\end{column}
+
+\begin{column}{0.42\textwidth}
+\begin{block}{Phạm vi triển khai}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{Đầu vào:} PCAP cổ điển (\code{libpcap}), Ethernet / IPv4 / TCP.
+  \item \textbf{Chế độ:} Phân tích \textbf{ngoại tuyến}, chạy cục bộ.
+  \item \textbf{Đơn vị theo dõi:} Cặp \code{(src\_ip, dst\_ip)}, xuất điểm cực đại và cảnh báo đầu tiên.
+  \item \textbf{Thuật toán:} \textcolor{hustprimary}{\textbf{SW}}, \textcolor{hustamber}{\textbf{CUSUM}} và \textcolor{hustgreen}{\textbf{TRW}} quét dọc (không dùng ML).
+  \item \textbf{Giao diện:} Web \textbf{Streamlit} cục bộ, xuất JSON/CSV; Python 3.12 (\code{uv}).
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 5: QUY TRÌNH XỬ LÝ
+\begin{frame}{Chuỗi xử lý dữ liệu PCAP (\code{analysis.py})}
+\centering
+\begin{tikzpicture}[
+  node distance=0.36cm,
+  pstep/.style={draw=hustprimary, fill=softblue, rounded corners=3pt, thick,
+                text width=2.55cm, minimum height=1.42cm, align=center, font=\scriptsize},
+  io/.style={draw=hustnavy, fill=hustnavy, text=white, rounded corners=3pt,
+             text width=1.30cm, minimum height=1.0cm, align=center, font=\scriptsize\bfseries},
+  arr/.style={-{Latex[length=1.9mm]}, thick, color=hustnavy}
+]
+  \node[io] (pcap) {Tệp\\PCAP};
+  \node[pstep, right=of pcap] (s1) {\textcolor{hustprimary}{\textbf{1. \code{pcap.py}}}\\[2pt]Đọc gói, trích \code{SYN} (không ACK), \code{SYN-ACK}, \code{RST-ACK}};
+  \node[pstep, right=of s1] (s2) {\textcolor{hustprimary}{\textbf{2. \code{normalize.py}}}\\[2pt]Sắp thời gian, lọc SYN lặp ($<2\text{ s}$), ghép phản hồi};
+  \node[pstep, right=of s2] (s3) {\textcolor{hustprimary}{\textbf{3. \code{detectors.py}}}\\[2pt]Chạy \textbf{SW}, \textbf{CUSUM} (attempts) và \textbf{TRW} (trials)};
+  \node[pstep, draw=hustgreen, fill=softgreen, right=of s3] (s4) {\textcolor{hustgreen}{\textbf{4. Web \& Export}}\\[2pt]Hiển thị Streamlit, xuất \textbf{JSON / CSV}};
+
+  \draw[arr] (pcap) -- (s1);
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3) -- (s4);
+\end{tikzpicture}
+
+\vspace{6pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Lọc SYN gửi lại \& Ghép phản hồi}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{Loại SYN lặp:} cùng 5-tuple \code{(src, dst, sport, dport, seq)} và cách SYN gần nhất $< 2\text{ s}$ $\Rightarrow$ bỏ; đúng mốc $2\text{ s}$ vẫn giữ.
+  \item \textbf{Ghép phản hồi:} đi ngược chiều và thỏa $\mathrm{ack} \equiv \mathrm{seq}+1 \pmod{2^{32}}$ (RFC 9293).
+  \item Nhiều lần thử cùng khóa: ghép \textbf{lần cũ nhất trước} (FIFO).
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{4 trạng thái lượt xét (\code{trial}) cho TRW}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textcolor{hustgreen}{\textbf{\code{SUCCESS}}}: nhận \code{SYN-ACK} đúng hạn chờ.
+  \item \textcolor{hustred}{\textbf{\code{FAILURE}}}: nhận \code{RST-ACK} đúng hạn chờ.
+  \item \textcolor{hustamber}{\textbf{\code{TIMEOUT}}}: hết hạn chờ (1 s ở cấu hình khóa) không có phản hồi.
+  \item \textcolor{hustslate}{\textbf{\code{CENSORED}}}: tệp PCAP kết thúc trước hạn chờ $\Rightarrow$ TRW bỏ qua.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% MỤC 2
+% =================================================================
+\section{Ba thuật toán phát hiện: SW, CUSUM và TRW}
+\hustsec{2. Ba thuật toán phát hiện:\\SW, CUSUM và TRW}
+
+% SLIDE 7: SW VÀ CUSUM (tối ưu chiều cao gọn <= 5.4cm)
+\begin{frame}{SW (Cửa sổ trượt) và CUSUM (Tổng tích lũy)}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{SW -- Sliding Window (Baseline)}
+\scriptsize
+Đếm số cổng đích khác nhau có \code{SYN} trong cửa sổ $(t-W,\, t]$:
+\vspace{-4pt}
+\[
+  s_{\mathrm{SW}}(t)=\bigl|\{p : \exists\text{ SYN tới } p \in (t-W, t]\}\bigr| \ge K
+\]
+\vspace{-6pt}
+\centering
+\begin{tikzpicture}[scale=0.82]
+  \draw[-Latex, thick, hustslate] (0,0) -- (6.2,0) node[right, font=\scriptsize] {$t$};
+  \fill[hustprimary!15] (1.6,0.04) rectangle (5.2,0.95);
+  \draw[hustprimary, thick, dashed] (1.6,0) -- (1.6,1.02);
+  \draw[hustprimary, thick] (5.2,0) -- (5.2,1.02);
+  \draw[decorate, decoration={brace, amplitude=3.5pt}, hustprimary, thick] (1.6,1.02) -- (5.2,1.02)
+    node[midway, above=2pt, font=\scriptsize\bfseries] {Cửa sổ $W = 10\text{ s}$};
+  \foreach \x/\lbl/\col in {0.7/p_0/gray, 2.2/p_1/hustprimary, 3.0/p_2/hustprimary, 3.8/p_3/hustprimary, 4.8/p_4/hustred} {
+    \draw[\col, thick] (\x,0) -- (\x,0.56);
+    \fill[\col] (\x,0.56) circle (2pt) node[above=1pt, font=\tiny\bfseries] {$\lbl$};
+  }
+  \node[font=\tiny\bfseries, text=hustred] at (4.65, -0.28) {Đủ $K=4 \Rightarrow$ Báo động};
+\end{tikzpicture}
+\raggedright
+\begin{itemize}\tightlist
+  \item Khóa: $K=4,\ W=10\text{ s}$. Dùng \code{deque}, chi phí $O(n)$ (khấu hao $O(1)$/SYN).
+  \item \textcolor{hustred}{\textbf{Hạn chế:}} Chỉ đếm cổng $\Rightarrow$ dễ báo nhầm khi mở nhiều dịch vụ nhanh.
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.49\textwidth}
+\begin{block}{CUSUM -- Cumulative Sum}
+\scriptsize
+Chia trục thời gian thành bin $\Delta$; $x_k$ là số cổng \textbf{chạm lần đầu} ở bin $k$:
+\vspace{-4pt}
+\[
+  S_k = \max\bigl(0,\ S_{k-1} + x_k - \kappa\bigr) \ge h
+\]
+\vspace{-6pt}
+\centering
+\begin{tikzpicture}[scale=0.80]
+  \draw[-Latex, thick, hustslate] (0,0) -- (6.5,0) node[right, font=\scriptsize] {bin $k$};
+  \foreach \x in {0.35, 1.50, 2.65, 3.80, 4.95} \draw[gray!50] (\x,0) -- (\x,1.05);
+  % Chiều cao cột tỉ lệ theo điểm S_k (1 điểm = 0.25cm; nhãn 2 dòng tách thoáng không đè nhau)
+  \foreach \x/\h/\txt/\col in {
+    0.92/0.06/{$x{=}1$\\$S{=}0$}/hustslate,
+    2.07/0.50/{$x{=}3$\\$S{=}2$}/hustamber,
+    3.22/0.25/{$x{=}0$\\$S{=}1$}/hustslate,
+    4.37/1.00/{$x{=}4$\\$S{=}4$}/hustred
+  } {
+    \fill[\col!25] ({\x-0.38}, 0.02) rectangle ({\x+0.38}, \h);
+    \draw[\col, thick] ({\x-0.38}, 0.02) rectangle ({\x+0.38}, \h);
+    \node[font=\tiny\bfseries, text=\col, align=center, inner sep=1pt] at (\x, 1.38) {\txt};
+  }
+  \draw[hustred, dotted, thick] (0.25, 1.00) -- (5.05, 1.00);
+  \node[font=\tiny\bfseries, text=hustred, align=center] at (5.80, 0.92) {Ngưỡng\\$h=4$};
+  \node[font=\tiny, text=hustslate] at (2.85, -0.28) {Chiều cao cột theo điểm $S_k$ ($\Delta=1\text{ s},\ \kappa=1$)};
+\end{tikzpicture}
+\raggedright
+\begin{itemize}\tightlist
+  \item Khóa: $\Delta=1\text{ s},\ \kappa=1,\ h=4$. Trừ gộp bin rỗng, chi phí $O(n)$.
+  \item \textcolor{hustred}{\textbf{Hạn chế:}} Quét chậm ($x_k \le 1$/s) bị $\kappa=1$ bù hết $\Rightarrow S_k = 0$.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 8: TRW VÀ ĐỒ THỊ DIỄN BIẾN ĐIỂM THỰC TẾ
+\begin{frame}{TRW -- Kiểm định tuần tự theo phản hồi TCP (biến thể quét dọc)}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\scriptsize
+Kiểm định SPRT của Wald trên \textbf{lần thử đầu tiên tới mỗi cổng} của cặp \code{(src, dst)}: giả thiết bình thường $\theta_0 = 0{,}7 >$ quét $\theta_1 = 0{,}2$.
+\vspace{-3pt}
+\[
+L \mathrel{+}=
+\begin{cases}
+  \ln\dfrac{\theta_1}{\theta_0} \approx \mathbf{-1{,}253} & (\texttt{SUCCESS}) \\[3pt]
+  \ln\dfrac{1-\theta_1}{1-\theta_0} \approx \mathbf{+0{,}981} & (\texttt{FAILURE / TIMEOUT})
+\end{cases}
+\]
+\vspace{-4pt}
+\begin{block}{Ngưỡng khóa ($P_D=0{,}99,\ P_F=0{,}01$, chờ 1 s)}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{Báo động:} $L \ge \eta_1 = \ln(P_D/P_F) \approx \mathbf{4{,}595}$ (5 thất bại liên tiếp từ 0 $\Rightarrow 4{,}904$).
+  \item \textbf{Đặt lại:} $L \le \eta_0 = -4{,}595 \Rightarrow L \leftarrow 0$.
+  \item \textbf{Lưu ý:} $P_D, P_F$ là tham số đặt ngưỡng mô hình, \emph{không phải} tỷ lệ đo trên tập test.
+  \item \textbf{Chi phí:} $O(n + q\log q)$ với $q \le n$ quan sát; bỏ \code{CENSORED}.
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.3cm,keepaspectratio]{fig_trw_walk_demo.jpg}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 9: CHỌN VÀ KHÓA THAM SỐ TRÊN TẬP DEV
+\begin{frame}{Chọn và khóa tham số trên tập Dev (\code{frozen\_params.json})}
+{\scriptsize Khảo sát \textbf{37 cấu hình} trên \textbf{14 phiên Dev} (8 quét, 6 bình thường); chọn theo \textbf{F1 cao nhất} $\to$ \textbf{FPR thấp nhất} $\to$ \textbf{thứ tự lưới}. Khoảng lọc SYN lặp 2 s cố định chung.}
+\vspace{4pt}
+
+\renewcommand{\arraystretch}{1.16}
+{\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{1.6cm}p{4.8cm}Yp{2.4cm}@{}}
+\toprule
+\textbf{Thuật toán} & \textbf{Lưới cấu hình đã thử (37 ứng viên)} & \textbf{Tham số được khóa} & \textbf{Kết quả Dev} \\
+\midrule
+\textcolor{hustprimary}{\textbf{SW}} & 12 cấu hình: $K \in \{4, 8, 16, 32\} \times W \in \{5, 10, 30\}\text{ s}$. & $K=4,\ W=10\text{ s}$ (3 cấu hình hòa F1 \& FPR). & TP 8/8, FP 2/6 \newline F1 = \textbf{0,889} \\
+\textcolor{hustamber}{\textbf{CUSUM}} & 9 cấu hình: $\Delta=1\text{ s}$, $\kappa \in \{0{,}5, 1, 2\} \times h \in \{4, 8, 16\}$. & $\Delta=1\text{ s},\ \kappa=1,\ h=4$ (cao nhất duy nhất). & TP 6/8, FP 1/6 \newline F1 = \textbf{0,800} \\
+\textcolor{hustgreen}{\textbf{TRW}} & 16 cấu hình: $\theta_0 \in \{0{,}7, 0{,}8\},\ \theta_1 \in \{0{,}2, 0{,}3\},\ P_F \in \{10^{-2}, 10^{-3}\},\ \text{TO} \in \{1, 3\}\text{ s}$. & $\theta_0=0{,}7,\ \theta_1=0{,}2,\ P_D=0{,}99,\ P_F=0{,}01,\ \text{TO}=1\text{ s}$ (14 cấu hình hòa). & TP 7/8, FP 0/6 \newline F1 = \textbf{0,933} \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{6pt}
+\begin{block}{Đảm bảo tính khách quan khi đánh giá}
+\scriptsize
+\begin{itemize}\tightlist
+  \item Tham số được khóa ngày \textbf{03/11/2026 (UTC)} trong \code{frozen\_params.json}, \textbf{trước khi} thu 45 phiên Test ngày \textbf{11/11/2026}.
+  \item Vì SW có 3 cấu hình và TRW có 14 cấu hình hòa cả F1 lẫn FPR trên tập Dev, thứ tự liệt kê trong lưới ảnh hưởng tới lựa chọn cuối.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% =================================================================
+% MỤC 3
+% =================================================================
+\section{Dữ liệu phòng lab và giao diện Web Streamlit}
+\hustsec{3. Dữ liệu phòng lab\\và giao diện Web Streamlit}
+
+% SLIDE 11: THIẾT LẬP PHÒNG LAB VÀ CÁCH ĐÁNH GIÁ QUA WEB
+\begin{frame}{Thiết lập phòng lab và quy trình đánh giá}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+{\footnotesize \textbf{Chạy thủ công trên 2 máy ảo Linux (Host-only):}}
+\vspace{5pt}
+
+\centering
+\begin{tikzpicture}[
+  vm/.style={draw=hustprimary, fill=softblue, rounded corners=3pt, thick,
+             text width=2.20cm, minimum height=1.65cm, align=center, font=\scriptsize},
+  arr/.style={-{Latex[length=1.9mm]}, thick}
+]
+  \node[vm] (sc) at (0,0) {\textcolor{hustnavy}{\textbf{VM Scanner}}\\\code{192.168.56.10}\\[2pt]
+    $\bullet$ Chạy tay Nmap \code{-sS}\\
+    $\bullet$ Chạy client dịch vụ};
+  \node[vm, draw=hustgreen, fill=softgreen] (tg) at (4.55,0) {\textcolor{hustgreen}{\textbf{VM Target}}\\\code{192.168.56.20}\\[2pt]
+    $\bullet$ Mở / đóng / lọc cổng\\
+    $\bullet$ Bắt lưu 45 \code{PCAP}};
+
+  \draw[arr, hustred] ([yshift=9pt]sc.east) -- node[above, font=\tiny\bfseries, text=hustred, inner sep=1.5pt] {TCP SYN} ([yshift=9pt]tg.west);
+  \draw[arr, hustgreen, dashed] ([yshift=-7pt]tg.west) -- node[below, font=\tiny\bfseries, text=hustgreen, align=center, inner sep=1.5pt] {SYN-ACK /\\RST-ACK} ([yshift=-7pt]sc.east);
+\end{tikzpicture}
+
+\vspace{5pt}
+\begin{alertblock}{Đánh giá qua Web (\code{web\_review\_45.csv})}
+\scriptsize
+Tải lần lượt 45 tệp PCAP lên Web Streamlit (cùng tham số khóa), ghi kết quả báo động kèm nhãn \code{scan}/\code{normal} của từng tệp vào \code{web\_review\_45.csv} để tính trực tiếp \textbf{TP, FN, FP, TN} bằng bảng tính.
+\end{alertblock}
+\end{column}
+
+\begin{column}{0.50\textwidth}
+\begin{block}{Cơ cấu 45 phiên Test (thu 11/11/2026)}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{27 phiên quét (lưới $3 \times 3 \times 3$, mỗi tổ hợp 1 lần):}
+    số cổng (\code{8}, \code{32}, \code{128}) $\times$ tốc độ (\code{0,5}, \code{5}, \code{50} gói/s) $\times$ trạng thái cổng.
+  \item \textbf{3 trạng thái cổng:} \code{closed} (trả RST-ACK), \code{filtered} (lọc im lặng), \code{mixed} (3 cổng mở + còn lại chia đều đóng/lọc).
+  \item \textbf{18 phiên bình thường (6 kịch bản $\times$ 3 lượt):}
+    4 kịch bản cơ bản (\code{web}, \code{burst}, \code{services}, \code{retry-closed}) và 2 kịch bản 12 cổng mở (\code{multi-slow} 1 g/s, \code{multi-fast} 12 g/s).
+  \item \textbf{Chỉ số:} True/False Positive (\textbf{TP, FP}), True/False Negative (\textbf{TN, FN}) $\Rightarrow$ Recall, FPR, Precision, F1.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 12: GIAO DIỆN WEB STREAMLIT (gộp ý kiểm thử vào block, không tràn đáy)
+\begin{frame}{Giao diện Web Streamlit phân tích PCAP cục bộ}
+\begin{columns}[T]
+\begin{column}{0.57\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.25cm,keepaspectratio]{fig_web_overview.jpg}
+\end{column}
+\begin{column}{0.40\textwidth}
+\begin{block}{Chức năng chính \& kiểm thử}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{Ngoại tuyến, cục bộ:} tệp PCAP tải lên chỉ xử lý trong bộ nhớ, không ghi ra đĩa.
+  \item \textbf{Thanh bên cấu hình:} bật/tắt và nhập tham số trực tiếp cho SW, CUSUM, TRW.
+  \item \textbf{Minh bạch từng bước:} hiển thị thống kê tệp, \code{attempt}, phân loại \code{trial} và cảnh báo từng cặp IP.
+  \item \textbf{Xuất dữ liệu:} tải kết quả \textbf{JSON} hoặc \textbf{CSV}.
+  \item \textbf{Kiểm thử tự động:} test đơn vị bộ đọc, chuẩn hóa, detector và đối chiếu đầu ra chuẩn trong \code{tests/golden/}.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 13: MINH HỌA 2 CA ĐỐI LẬP TRÊN WEB (giảm chiều cao ảnh để takeaway không chạm đáy)
+\begin{frame}{Minh họa Web: Quét cổng (\code{closed}) vs Hợp lệ nhiều dịch vụ (\code{multi-fast})}
+\begin{columns}[T]
+\begin{column}{0.485\textwidth}
+\centering
+{\scriptsize \textcolor{hustred}{\textbf{(a) Quét 128 cổng đóng, 50 gói/s}} (\code{test\_scan-closed-128p-50pps\_a})}\\[2pt]
+\includegraphics[width=\linewidth,height=4.40cm,keepaspectratio]{fig_web_case_scan.jpg}
+\end{column}
+\begin{column}{0.485\textwidth}
+\centering
+{\scriptsize \textcolor{hustgreen}{\textbf{(b) Hợp lệ 12 dịch vụ mở, 12 gói/s}} (\code{test\_normal-multi-fast\_a})}\\[2pt]
+\includegraphics[width=\linewidth,height=4.40cm,keepaspectratio]{fig_web_case_normal.jpg}
+\end{column}
+\end{columns}
+
+\takeaway{Ca (a): 128 \code{FAILURE}, cả 3 báo động (mốc $\sim 6{,}33$--$6{,}35\text{ s}$ từ gói đầu; độ trễ từ mốc quét là $236{,}3\text{ ms}$ với SW và $\sim 256{,}2\text{ ms}$ với CUSUM/TRW). Ca (b): 12 \code{SUCCESS}, SW (12) và CUSUM (11) \textcolor{hustred}{\textbf{báo nhầm}}, riêng \textcolor{hustgreen}{\textbf{TRW giữ 0 (Không)}}.}
+\end{frame}
+
+% =================================================================
+% MỤC 4
+% =================================================================
+\section{Kết quả đánh giá và so sánh ba thuật toán}
+\hustsec{4. Kết quả đánh giá\\và so sánh ba thuật toán}
+
+% SLIDE 15: KẾT QUẢ TỔNG QUAN 45 PCAP
+\begin{frame}{Kết quả tổng quan trên 45 PCAP Test (Web, tham số đã khóa)}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.25cm,keepaspectratio]{fig_overall_metrics.jpg}
+\end{column}
+\begin{column}{0.42\textwidth}
+\renewcommand{\arraystretch}{1.15}
+{\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Thuật toán} & \textbf{TP} & \textbf{FN} & \textbf{FP} & \textbf{TN} & \textbf{F1} \\
+\midrule
+\textcolor{hustprimary}{\textbf{SW}}    & 27 & 0 & 6 & 12 & 0,900 \\
+\textcolor{hustamber}{\textbf{CUSUM}} & 18 & 9 & 3 & 15 & 0,750 \\
+\rowcolor{softgreen}
+\textcolor{hustgreen}{\textbf{TRW}} & \textbf{24} & \textbf{3} & \textbf{0} & \textbf{18} & \textbf{0,941} \\
+\bottomrule
+\end{tabular}}
+
+\vspace{5pt}
+\begin{block}{Nhận xét chính}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textcolor{hustgreen}{\textbf{TRW}} cân bằng tốt nhất: \textbf{F1 = 0,941}, \textbf{FPR = 0,0\%} (0/18 báo nhầm), phát hiện 24/27 phiên quét.
+  \item \textcolor{hustprimary}{\textbf{SW}} đạt \textbf{Recall = 100\%} (27/27) nhưng báo nhầm cao nhất (\textbf{FPR = 33,3\%}, 6/18).
+  \item \textcolor{hustamber}{\textbf{CUSUM}} báo nhầm ít hơn SW (3/18) nhưng bỏ sót 9/27 phiên (\textbf{Recall = 66,7\%}).
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 16: MA TRẬN CHI TIẾT 27 QUÉT + 18 BÌNH THƯỜNG
+\begin{frame}{Bản đồ phát hiện chi tiết trên toàn bộ 45 phiên Test}
+\centering
+\includegraphics[width=\textwidth,height=4.35cm,keepaspectratio]{fig_detection_matrix.jpg}
+
+\vspace{3pt}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+{\scriptsize \textcolor{hustprimary}{\textbf{SW:}} Phát hiện 27/27 (ca sát ngưỡng \code{filtered-32p-0.5pps} điểm = 4), nhưng FP cả 6/6 phiên \code{normal-multi-*}.}
+\end{column}
+\begin{column}{0.33\textwidth}
+{\scriptsize \textcolor{hustamber}{\textbf{CUSUM:}} Bỏ sót \textbf{9/9 ca 0,5 gói/s} vì $x_k \le 1$ bị $\kappa=1$ bù hết; chỉ FP ở 3/3 ca \code{multi-fast}.}
+\end{column}
+\begin{column}{0.32\textwidth}
+{\scriptsize \textcolor{hustgreen}{\textbf{TRW:}} \textbf{0/18 FP}; chỉ bỏ sót \textbf{3/3 ca \code{mixed} 8 cổng} (3 cổng mở đầu kéo điểm xuống, 5 lỗi sau chỉ đạt $1{,}146 < 4{,}595$).}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 17: ĐỘ TRỄ PHÁT HIỆN
+\begin{frame}{Độ trễ phát hiện theo dấu thời gian PCAP}
+\begin{columns}[T]
+\begin{column}{0.59\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=5.15cm,keepaspectratio]{fig_latency_compare.jpg}
+\end{column}
+\begin{column}{0.38\textwidth}
+\renewcommand{\arraystretch}{1.12}
+{\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{TT} & \textbf{TP} & \textbf{Trung vị} & \textbf{Min -- Max} \\
+\midrule
+\textcolor{hustprimary}{\textbf{SW}}    & 27 & 0,773 s & 0,141 -- 12,138 s \\
+\textcolor{hustamber}{\textbf{CUSUM}} & 18 & 0,566 s & 0,164 -- 1,339 s \\
+\textcolor{hustgreen}{\textbf{TRW}}   & 24 & 2,314 s & 0,188 -- 35,228 s \\
+\bottomrule
+\end{tabular}}
+
+\vspace{5pt}
+\begin{block}{Giải thích độ trễ}
+\scriptsize
+\begin{itemize}\tightlist
+  \item Trung vị chung của CUSUM thấp hơn SW do \textbf{bỏ sót 9 ca chậm} 0,5 gói/s; so cùng mức 5 và 50 gói/s, \textbf{SW luôn nhanh hơn CUSUM}.
+  \item Với \textbf{TRW} ở 50 gói/s: \code{closed} báo sau $0{,}19$--$0{,}26\text{ s}$ (thấy RST-ACK ngay), \code{filtered} phải chờ hạn \textbf{1 s} ($1{,}20$--$1{,}28\text{ s}$).
+  \item Nhóm \code{mixed} chậm nhất với TRW do phải bù 3 cổng mở đầu.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 18: ĐỘ PHỨC TẠP TỪ MÃ NGUỒN (BENCHMARK.md)
+\begin{frame}{Phân tích độ phức tạp từ mã nguồn (\code{detectors.py})}
+{\scriptsize Đặt $n$ = số SYN sau chuẩn hóa (\code{attempts}), $p$ = số cặp IP, $d$ = số bộ ba \code{(src, dst, dport)} khác nhau, $q$ = số quan sát TRW chấm điểm ($q \le d \le n$).}
+\vspace{3pt}
+
+\renewcommand{\arraystretch}{1.12}
+{\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{1.55cm}Yp{4.15cm}@{}}
+\toprule
+\textbf{Thuật toán} & \textbf{Cơ chế xử lý trong mã nguồn (\code{src/portscan\_lab/detectors.py})} & \textbf{Chi phí thời gian detector} \\
+\midrule
+\textcolor{hustprimary}{\textbf{SW}} & Mỗi SYN vào \code{deque} 1 lần và ra tối đa 1 lần; vòng \code{while} dọn SYN hết hạn (\code{detect\_sw}). & $O(n)$ duyệt \& cập nhật (bảng băm TB $O(1)$). \\
+\textcolor{hustamber}{\textbf{CUSUM}} & Duyệt 1 lượt qua SYN; gặp khoảng trống trừ gộp \code{empty\_bins * kappa} (\code{detect\_cusum}). & $O(n)$ duyệt \& cập nhật (bảng băm TB $O(1)$). \\
+\textcolor{hustgreen}{\textbf{TRW}} & Duyệt $n$ lượt xét, lọc lần đầu mỗi cổng (bỏ \code{CENSORED}), sắp $q$ quan sát (\code{detect\_trw}). & $O(n + q\log q)$ xấu nhất; tối đa $O(n\log n)$. \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{5pt}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{Bước chung \& phạm vi chi phí}
+\scriptsize
+\begin{itemize}\tightlist
+  \item Cả 3 thuật toán đều sắp $p$ cặp IP đầu ra: tối đa $O(p\log p)$.
+  \item Chi phí trên tính từ đầu detector, \textbf{sau khi} PCAP đã được đọc và chuẩn hóa xong.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.51\textwidth}
+\begin{exampleblock}{Đối chiếu ca tiêu biểu (\code{docs/BENCHMARK.md})}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \code{normal-burst\_c}: \textbf{2.086 gói}, $n=200$, $d=2$, $q=2$ $\Rightarrow$ TRW chỉ sắp 2 quan sát; cả 3 \textbf{không báo}.
+  \item \code{scan-closed-128p-50pps\_a}: \textbf{264 gói}, $n=128$ cổng đóng $\Rightarrow$ cả 3 \textbf{báo đúng} (nhận diện theo cấu trúc cổng \& phản hồi).
+\end{itemize}
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 19: TỔNG HỢP SO SÁNH BA THUẬT TOÁN (CUỐI MỤC ĐÁNH GIÁ)
+\begin{frame}{Tổng hợp so sánh ba thuật toán (lý thuyết \& thực nghiệm)}
+\renewcommand{\arraystretch}{1.14}
+{\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{2.15cm}YYY@{}}
+\toprule
+\textbf{Tiêu chí} & \textcolor{hustprimary}{\textbf{SW (Baseline)}} & \textcolor{hustamber}{\textbf{CUSUM}} & \textcolor{hustgreen}{\textbf{TRW (Quét dọc)}} \\
+\midrule
+\textbf{Dữ liệu dùng} & Chỉ gói SYN & Chỉ gói SYN & SYN + phản hồi (\code{SYN-ACK}/\code{RST-ACK}) \\
+\textbf{Điểm số} & Số cổng khác nhau trong $W$ & Tổng tích lũy cổng mới trừ $\kappa$ & Log tỉ số khả dĩ $L$ \\
+\textbf{Tham số khóa} & $K=4,\ W=10\text{ s}$ & $\Delta=1\text{ s},\ \kappa=1,\ h=4$ & $\theta_0=0{,}7,\ \theta_1=0{,}2,\ \eta_1=4{,}595,\ \text{TO}=1\text{ s}$ \\
+\textbf{Độ phức tạp} & $O(n)$ (khấu hao $O(1)$/SYN) & $O(n)$ (trừ gộp bin rỗng) & $O(n + q\log q)$ (tối đa $O(n\log n)$) \\
+\rowcolor{softblue}
+\textbf{45 PCAP Test} & Recall \textbf{100\%}, FPR 33,3\%, F1 0,900 & Recall 66,7\%, FPR 16,7\%, F1 0,750 & Recall 88,9\%, FPR \textbf{0,0\%}, F1 \textbf{0,941} \\
+\textbf{Độ trễ trung vị} & 0,773 s (27/27 TP) & 0,566 s (18/27 TP) & 2,314 s (24/27 TP) \\
+\textbf{Ưu / Nhược} & Phủ hết quét, nhanh; dễ FP nhiều dịch vụ & Giảm FP chậm; sót toàn bộ quét 0,5 g/s & F1 cao nhất, 0\% FP; trễ lọc, sót \code{mixed} 8p \\
+\bottomrule
+\end{tabularx}}
+
+\takeaway{Không có thuật toán nào vượt trội tuyệt đối mọi mặt: \textcolor{hustprimary}{\textbf{SW}} nhanh và không bỏ sót quét, \textcolor{hustamber}{\textbf{CUSUM}} cắt được FP tốc độ chậm, còn \textcolor{hustgreen}{\textbf{TRW}} cân bằng tốt nhất nhờ khai thác phản hồi TCP.}
+\end{frame}
+
+% =================================================================
+% MỤC 5
+% =================================================================
+\section{Giới hạn và kết luận}
+\hustsec{5. Giới hạn và kết luận}
+
+% SLIDE 21: GIỚI HẠN VÀ KẾT LUẬN
+\begin{frame}{Giới hạn nghiên cứu và kết luận}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Giới hạn và hướng phát triển}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{Cỡ mẫu:} 45 phiên test từ 1 phòng lab; mỗi tổ hợp quét chỉ thu 1 lần.
+  \item \textbf{Lưới tham số:} 37 cấu hình; kết quả bỏ sót của CUSUM ở 0,5 gói/s gắn với cấu hình khóa ($\kappa=1$).
+  \item \textbf{Đặc thù kịch bản:} 2 nhóm \code{normal-multi-*} thử biên đếm cổng và có 100\% cổng mở (thuận lợi cho TRW).
+  \item \textbf{Phạm vi \& tiếp theo:} chỉ gồm PCAP cổ điển Ethernet/IPv4/TCP và quét SYN dọc ngoại tuyến; cần thu lặp thêm và thử trên nguồn dữ liệu đa dạng hơn.
+\end{itemize}
+\end{alertblock}
+\end{column}
+
+\begin{column}{0.49\textwidth}
+\begin{exampleblock}{Kết luận chính}
+\scriptsize
+\begin{itemize}\tightlist
+  \item Hoàn thiện chuỗi ngoại tuyến \code{pcap} $\to$ \code{normalize} $\to$ \textbf{SW / CUSUM / TRW}, giao diện \textbf{Streamlit} cục bộ và xuất JSON/CSV.
+  \item Đánh giá minh bạch trên 45 PCAP lab với \textbf{nhãn độc lập} và \textbf{tham số khóa trước}.
+  \item \textbf{Đếm cổng (SW, CUSUM):} phản ứng nhanh ở tốc độ cao nhưng dễ báo nhầm khi mở nhiều dịch vụ (hoặc sót quét chậm ở CUSUM).
+  \item \textbf{Phản hồi TCP (TRW):} đạt \textbf{F1 cao nhất (0,941)} và \textbf{0\% FP}, đánh đổi độ trễ timeout cổng lọc và điểm yếu khi nhiều cổng mở trên quét ít cổng.
+\end{itemize}
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+% SLIDE 21: TÀI LIỆU THAM KHẢO (ĐẦY ĐỦ LINK THẬT BẤM ĐƯỢC)
+% =================================================================
+\begin{frame}{Tài liệu tham khảo}
+\scriptsize
+\begin{thebibliography}{9}
+\bibitem{staniford2002}
+S.~Staniford, J.~A.~Hoagland, J.~M.~McAlerney, ``Practical automated detection of stealthy portscans,'' \emph{J. Computer Security}, 2002 -- \href{https://doi.org/10.3233/JCS-2002-101-205}{\underline{DOI}} \;|\; \href{https://www.geeksforgeeks.org/window-sliding-technique/}{\underline{GeeksforGeeks: Sliding Window}}.
+
+\bibitem{page1954}
+E.~S.~Page, ``Continuous inspection schemes,'' \emph{Biometrika}, 1954 -- \href{https://doi.org/10.1093/biomet/41.1-2.100}{\underline{DOI}} \;|\; \href{https://en.wikipedia.org/wiki/CUSUM}{\underline{Wikipedia: CUSUM}}.
+
+\bibitem{wang2002}
+H.~Wang, D.~Zhang, K.~G.~Shin, ``Detecting SYN flooding attacks,'' \emph{Proc.\ IEEE INFOCOM}, 2002 -- \href{https://doi.org/10.1109/INFCOM.2002.1019404}{\underline{DOI}}.
+
+\bibitem{wald1945}
+A.~Wald, ``Sequential tests of statistical hypotheses,'' \emph{Ann. Math. Stat.}, 1945 -- \href{https://doi.org/10.1214/aoms/1177731118}{\underline{DOI}} \;|\; \href{https://en.wikipedia.org/wiki/Sequential_probability_ratio_test}{\underline{Wikipedia: SPRT}}.
+
+\bibitem{jung2004}
+J.~Jung, V.~Paxson, A.~W.~Berger, H.~Balakrishnan, ``Fast portscan detection using sequential hypothesis testing'' (TRW), \emph{Proc.\ IEEE S\&P}, 2004 -- \href{https://doi.org/10.1109/SECPRI.2004.1301316}{\underline{DOI}}.
+
+\bibitem{rfc9293}
+W.~Eddy (Ed.), ``Transmission Control Protocol (TCP),'' IETF, 2022 -- \href{https://www.rfc-editor.org/rfc/rfc9293}{\underline{RFC 9293}} \;|\; \href{https://www.geeksforgeeks.org/tcp-3-way-handshake-process/}{\underline{GeeksforGeeks: TCP 3-Way Handshake}}.
+
+\bibitem{nmapsyn}
+Nmap Project, \href{https://nmap.org/book/synscan.html}{\underline{TCP SYN Scan (\code{-sS})}} \;|\; The Tcpdump Group, \href{https://www.tcpdump.org/manpages/pcap-savefile.5.html}{\underline{\code{pcap-savefile(5)} (libpcap)}}.
+
+\bibitem{tools}
+Streamlit Inc., \href{https://docs.streamlit.io}{\underline{Streamlit Documentation}} \;|\; Astral, \href{https://docs.astral.sh/uv/}{\underline{\code{uv} Documentation}}.
+\end{thebibliography}
+\end{frame}
+
+% =================================================================
+% SLIDE 23: CẢM ƠN
+% =================================================================
+\hustthankyou
+
+\end{document}

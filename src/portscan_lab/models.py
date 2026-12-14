@@ -4,34 +4,35 @@ from dataclasses import dataclass, fields
 from enum import Enum
 from typing import Any
 
+# Lỗi dữ liệu đầu vào (tệp PCAP không hợp lệ hoặc không đọc được).
 class InputError(ValueError):
     pass
 
+# Lỗi cấu hình thuật toán (thiếu tham số, thừa tham số hoặc giá trị ngoài miền).
 class ConfigError(ValueError):
     pass
 
 # --------------------------------------------------------------------------
 # Các kiểu liệt kê (Enum). Kế thừa ``str`` để khi ghi JSON ra đúng chuỗi.
 # --------------------------------------------------------------------------
+# Ba thuật toán phát hiện quét cổng dọc của dự án.
 class Algorithm(str, Enum):
     SW = "SW"        # Sliding Window: đếm cổng khác nhau trong cửa sổ trượt
     CUSUM = "CUSUM"  # Cộng dồn cổng mới theo từng khoảng thời gian (bin)
     TRW = "TRW"      # Threshold Random Walk: kiểm định tuần tự theo kết quả kết nối
 
+# Hai loại gói phản hồi TCP mà TRW dùng để đánh giá cổng mở hay đóng.
 class ResponseKind(str, Enum):
     SYN_ACK = "SYN_ACK"  # cổng mở  -> kết nối "thành công"
     RST_ACK = "RST_ACK"  # cổng đóng -> kết nối "thất bại"
 
-class Label(str, Enum):
-    NORMAL = "normal"
-    SCAN = "scan"
-    UNKNOWN = "unknown"
-
+# Trạng thái sau khi đọc tệp PCAP (bình thường, rỗng, hoặc một phần).
 class ParseStatus(str, Enum):
     OK = "ok"
     EMPTY = "empty"
     PARTIAL = "partial"
 
+# Kết quả của một lần thử SYN sau khi ghép với phản hồi hoặc hết hạn chờ.
 class TrialOutcome(str, Enum):
     SUCCESS = "success"    # nhận SYN-ACK đúng hạn
     FAILURE = "failure"    # nhận RST-ACK đúng hạn
@@ -51,6 +52,7 @@ def _plain(value: Any) -> Any:
         return value.value
     return value
 
+# Lớp cha dùng chung hàm to_dict() cho các model cần xuất ra JSON/CSV.
 class _Exportable:
     # Chuyển đối tượng thành dict kèm schema_version = 2.
     def to_dict(self) -> dict[str, Any]:
@@ -59,6 +61,7 @@ class _Exportable:
 # --------------------------------------------------------------------------
 # Dữ liệu trích từ PCAP
 # --------------------------------------------------------------------------
+# Một gói SYN (một lần thử kết nối) trích từ tệp PCAP.
 @dataclass(frozen=True)
 class Attempt:
     timestamp_ns: int
@@ -74,6 +77,7 @@ class Attempt:
     def pair(self) -> tuple[str, str]:
         return self.src_ip, self.dst_ip
 
+# Một gói phản hồi SYN-ACK hoặc RST-ACK trích từ tệp PCAP, chưa ghép với SYN.
 @dataclass(frozen=True)
 class Response:
     timestamp_ns: int
@@ -85,6 +89,7 @@ class Response:
     kind: ResponseKind
     ack_number: int
 
+# Bảng thống kê tổng kết sau khi đọc tệp PCAP (số gói, byte, giao thức, gói bỏ qua).
 @dataclass(frozen=True)
 class ParseSummary(_Exportable):
     packet_count: int
@@ -105,6 +110,7 @@ fields_by_algorithm = {
     Algorithm.TRW: {"theta_normal", "theta_scan", "p_detect", "p_false_alarm", "response_timeout_ns"},
 }
 
+# Cấu hình tham số cho một thuật toán; tham số của thuật toán khác phải để None.
 @dataclass(frozen=True)
 class DetectorConfig(_Exportable):
     algorithm_id: Algorithm
@@ -129,6 +135,7 @@ class DetectorConfig(_Exportable):
             if name not in needed and has_value:
                 raise ConfigError(f"Thuật toán {self.algorithm_id.value} không dùng tham số {name}.")
 
+# Cảnh báo đầu tiên của một cặp (nguồn, đích) khi điểm đạt hoặc vượt ngưỡng.
 @dataclass(frozen=True)
 class Alert(_Exportable):
     alert_id: str
@@ -139,6 +146,7 @@ class Alert(_Exportable):
     evidence_index: int
     algorithm_id: Algorithm
 
+# Kết quả của một thuật toán cho một cặp: cảnh báo đầu tiên (nếu có) và điểm cao nhất.
 @dataclass(frozen=True)
 class PairResult(_Exportable):
     pair: tuple[str, str]
@@ -147,18 +155,9 @@ class PairResult(_Exportable):
     algorithm_id: Algorithm
 
 # --------------------------------------------------------------------------
-# Nhãn thật, metadata chạy, kết quả chuẩn hóa
+# Metadata chạy và kết quả chuẩn hóa
 # --------------------------------------------------------------------------
-@dataclass(frozen=True)
-class GroundTruth(_Exportable):
-    run_id: str
-    pair: tuple[str, str]
-    start_ns: int
-    end_ns: int
-    label: Label
-    scan_start_ns: int | None = None
-    evidence: tuple[str, ...] = ()
-
+# Thông tin truy xuất nguồn gốc để tái lập một lần chạy (hash, commit, cấu hình, môi trường).
 @dataclass(frozen=True)
 class RunMetadata(_Exportable):
     input_sha256: str
@@ -168,6 +167,7 @@ class RunMetadata(_Exportable):
     dependencies: tuple[tuple[str, str], ...]
     created_at: str
 
+# Kết quả của một Attempt sau khi ghép phản hồi (thành công, thất bại, timeout hay censored).
 @dataclass(frozen=True)
 class Trial:
     attempt: Attempt
@@ -175,6 +175,7 @@ class Trial:
     event_ns: int | None
     evidence_index: int | None
 
+# Đầu ra của bước chuẩn hóa: danh sách SYN sạch, danh sách Trial và số gói lặp/lạc.
 @dataclass(frozen=True)
 class NormalizationResult:
     attempts: tuple[Attempt, ...]

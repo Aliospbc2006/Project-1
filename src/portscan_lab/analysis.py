@@ -16,6 +16,7 @@ from .models import (
 from .normalize import DEFAULT_DEDUP_INTERVAL_NS, DEFAULT_RESPONSE_TIMEOUT_NS, normalize_events
 from .pcap import read_pcap
 
+# Gói toàn bộ kết quả của một lần phân tích PCAP để đưa sang xuất JSON/CSV hoặc hiển thị.
 @dataclass(frozen=True)
 class AnalysisRun:
     summary: ParseSummary

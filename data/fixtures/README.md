@@ -1,7 +1,7 @@
 # Synthetic correctness oracles
 
-`detector_oracles_v1.json` is the schema v1 fixture for the earlier A/B/C baseline. It is kept unchanged as a record of that specification. The schema v1 models it accompanied are no longer accepted by application deserialization, which now uses schema v2.
+The earlier A/B/C schema v1 fixture is preserved in Git history at commit `e53a767`.
 
 `algorithm_oracles_v2.json` is a separate, hand-calculated specification fixture for SW, one-sided binned CUSUM, and the vertical TRW-inspired sequential test. Its 17 cases cover thresholds and boundaries, pair isolation, first-seen ports, CUSUM empty-bin decay from a positive score, response matching and sequence wrap, deadline inclusion, duplicate/late responses, censoring, and SPRT bounds. The TRW same-timestamp case orders packet events by `packet_index` and processes a matching response before a timeout at the same deadline; a later-deadline trial at capture end is censored. SPRT boundary cases refer symbolically to `A` and `B` to avoid floating-point rounding ambiguity.
 
-Both files contain synthetic correctness expectations only. Neither fixture is a PCAP, lab capture, measured detector output, benchmark, or experimental result. The v2 fixture specifies expected state transitions; no detector implementation was run to produce its expected values.
+The v2 fixture contains synthetic correctness expectations. Its expected state transitions were calculated by hand.

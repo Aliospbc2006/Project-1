@@ -145,6 +145,7 @@ def download_specs(downloads: tuple[str, str, str, str]) -> list[dict]:
          "mime": "text/csv", "key": "tai_csv"},
     ]
 
+# Kết quả một lần bấm Chạy phân tích lưu trong session_state, gắn kèm khóa đầu vào.
 @dataclass(frozen=True)
 class StoredResult:
     key: str
@@ -206,6 +207,7 @@ def normalization_rows(run: AnalysisRun) -> list[dict]:
     rows += [(f"Số lượt xét (trial) {OUTCOME_TITLES[outcome]}", count) for outcome, count in outcomes.items()]
     return [{"Chỉ số": label, "Giá trị": str(value)} for label, value in rows]
 
+# Bảng kết quả theo cặp đã cắt tối đa 500 dòng, kèm tổng số cặp và số cặp có cảnh báo.
 @dataclass(frozen=True)
 class PairTable:
     rows: list[dict]
@@ -282,6 +284,7 @@ def summary_display_rows(rows: list[dict]) -> list[dict]:
     return [{SUMMARY_HEADERS.get(key, key): values.get(key, {}).get(value, value) for key, value in row.items()}
             for row in rows]
 
+# Kết quả đọc một thư mục benchmark đã lưu (trạng thái, lỗi nếu có, bảng số liệu và metadata).
 @dataclass(frozen=True)
 class BenchmarkView:
     status: str
