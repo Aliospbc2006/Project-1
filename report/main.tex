@@ -234,7 +234,7 @@ Sau bước ghép, mỗi lượt xét mang một trong bốn trạng thái: nh�
 
 Dữ liệu thực nghiệm được thu thủ công trên mạng \emph{host-only} gồm hai máy ảo Linux (\texttt{192.168.56.10} làm máy nguồn và \texttt{192.168.56.20} làm máy đích). Trên máy nguồn, em lần lượt chạy bằng tay các lệnh quét TCP SYN bằng Nmap (\texttt{-sS})~\cite{nmapsyn} và các kịch bản truy cập dịch vụ TCP bình thường (bao gồm cả kịch bản thử lại kết nối tới cổng đóng). Trên máy đích, các cổng được cấu hình mở, đóng hoặc lọc theo đúng từng kịch bản và toàn bộ gói tin được bắt lại thành từng tệp PCAP riêng biệt. Vì mỗi tệp PCAP gắn trực tiếp với kịch bản thao tác thủ công đã biết trước, nhãn của từng phiên hoàn toàn độc lập với điểm số và cảnh báo của ba thuật toán.
 
-Tập dev gồm 14 phiên (8 phiên quét và 6 phiên bình thường) dùng riêng cho việc chọn tham số. Sau khi khóa tham số vào ngày 03/11/2026 (UTC), 45 phiên test độc lập được thu vào ngày 11/11/2026:
+Tập dev gồm 14 phiên (8 phiên quét và 6 phiên bình thường) dùng riêng cho việc chọn tham số. Sau khi khóa bộ tham số trên tập dev, em thu độc lập 45 phiên test gồm:
 \begin{itemize}
     \item \textbf{18 phiên bình thường:} gồm 6 kịch bản (\texttt{normal-retry-closed}, \texttt{normal-web}, \texttt{normal-burst}, \texttt{normal-services}, \texttt{normal-multi-slow} và \texttt{normal-multi-fast}), mỗi kịch bản thu lặp 3 lần.
     \item \textbf{27 phiên quét:} tạo thành lưới đầy đủ $3 \times 3 \times 3$ gồm ba mức số cổng (8, 32, 128), ba tốc độ gửi (0,5; 5; 50 gói/s) và ba trạng thái cổng đích, mỗi tổ hợp thu 1 lần.
@@ -443,7 +443,6 @@ Kết quả 45 PCAP & Recall $100{,}0\%$, FPR $33{,}3\%$, F1 $0{,}900$ & Recall 
     \item Tập test gồm 45 phiên thu trong một phòng lab duy nhất; mỗi tổ hợp tham số quét chỉ có một phiên nên tỷ lệ theo từng nhóm nhỏ có thể biến động nếu thu lặp thêm dữ liệu.
     \item Lưới tìm kiếm chỉ khảo sát 37 cấu hình; kết quả bỏ sót của CUSUM ở tốc độ $0{,}5$ gói/s phản ánh trực tiếp cấu hình đã khóa ($\Delta=1$~s, $\kappa=1$).
     \item Tập dev (14 phiên) và tập test (45 phiên) đều được chạy thủ công trên cùng một phòng lab hai máy ảo; kiểm tra mã băm SHA-256 chỉ loại trừ khả năng trùng hệt tệp giữa hai tập, chưa đánh giá mức độ gần trùng về nội dung lưu lượng.
-    \item Hai kịch bản truy cập nhiều dịch vụ (\texttt{normal-multi-*}) được thiết kế để thử giới hạn của thuật toán đếm cổng và gồm toàn kết nối mở thành công (thuận lợi cho TRW); cần cân nhắc đặc điểm này khi diễn giải FPR.
     \item Phạm vi chương trình giới hạn ở PCAP cổ điển Ethernet/IPv4/TCP và phân tích ngoại tuyến cho quét TCP SYN dọc.
 \end{itemize}
 

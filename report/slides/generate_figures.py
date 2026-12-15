@@ -18,7 +18,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent / "figures"
@@ -599,27 +599,78 @@ def make_web_crops() -> None:
     norm_im = Image.open(REPO_ROOT / "report/figures/web_normal_multi_fast.png").convert("RGB")
 
     # 1. Ảnh tổng quan giao diện Web (thanh nhấn HUST Blue)
-    overview = scan_im.crop((0, 48, 1380, 998))
+    overview = scan_im.crop((0, 42, 1380, 972))
     save_pil_jpg(overview, "fig_web_overview", accent_color=HUST_BLUE, max_w=1200)
 
-    # 2. Ảnh kết quả ca quét (thanh nhấn HUST Red)
-    scan_norm_box = scan_im.crop((365, 1025, 1345, 1395))
-    scan_det_box = scan_im.crop((365, 1415, 1345, 2265))
-    gap = 12
-    w_c = scan_norm_box.width
-    h_c = scan_norm_box.height + gap + scan_det_box.height
-    scan_comp = Image.new("RGB", (w_c, h_c), "white")
-    scan_comp.paste(scan_norm_box, (0, 0))
-    scan_comp.paste(scan_det_box, (0, scan_norm_box.height + gap))
+    # 2. Ảnh kết quả ca quét (thanh nhấn HUST Red): giữ nguyên khoảng cách đều giữa 4 thẻ
+    scan_comp = scan_im.crop((365, 968, 1335, 2221))
     save_pil_jpg(scan_comp, "fig_web_case_scan", accent_color=HUST_RED, max_w=920)
 
     # 3. Ảnh kết quả ca bình thường (thanh nhấn HUST Green)
-    norm_norm_box = norm_im.crop((365, 1025, 1345, 1395))
-    norm_det_box = norm_im.crop((365, 1415, 1345, 2265))
-    norm_comp = Image.new("RGB", (w_c, h_c), "white")
-    norm_comp.paste(norm_norm_box, (0, 0))
-    norm_comp.paste(norm_det_box, (0, norm_norm_box.height + gap))
+    norm_comp = norm_im.crop((365, 968, 1335, 2221))
     save_pil_jpg(norm_comp, "fig_web_case_normal", accent_color=HUST_GREEN, max_w=920)
+
+
+def _load_font(candidates: list[str], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for path in candidates:
+        if Path(path).is_file():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def make_demo_video_poster() -> None:
+    """Tạo ảnh bìa bấm phát video demo từ ảnh tổng quan Web mới nhất."""
+    base = Image.open(OUT_DIR / "fig_web_overview.jpg").convert("RGBA")
+    w, h = base.size
+
+    # Lớp phủ tối màu xanh đậm giúp nút Play nổi bật
+    overlay = Image.new("RGBA", (w, h), (15, 42, 78, 135))
+    poster = Image.alpha_composite(base, overlay)
+
+    # Nút Play vẽ ở độ phân giải 2x để viền tròn và tam giác mượt
+    banner_h = 136
+    scale = 2
+    btn_layer = Image.new("RGBA", (w * scale, h * scale), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(btn_layer)
+    cx = (w * scale) // 2
+    cy = int((h - banner_h) * 0.54 * scale)
+    r_outer = 132 * scale
+    r_inner = 116 * scale
+    draw.ellipse((cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer), fill=(255, 255, 255, 255))
+    draw.ellipse((cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner), fill=(0, 82, 155, 255))
+    tri = [
+        (cx - 38 * scale, cy - 54 * scale),
+        (cx - 38 * scale, cy + 54 * scale),
+        (cx + 60 * scale, cy),
+    ]
+    draw.polygon(tri, fill=(255, 255, 255, 255))
+    btn_layer = btn_layer.resize((w, h), Image.Resampling.LANCZOS)
+    poster = Image.alpha_composite(poster, btn_layer)
+
+    # Dải tiêu đề dưới cùng
+    draw_final = ImageDraw.Draw(poster)
+    draw_final.rectangle((0, h - banner_h, w, h), fill=(9, 32, 66, 255))
+    font_bold = _load_font(
+        [r"C:\Windows\Fonts\arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"],
+        34,
+    )
+    font_reg = _load_font(
+        [r"C:\Windows\Fonts\arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
+        25,
+    )
+    draw_final.text(
+        (48, h - banner_h + 26),
+        "VIDEO DEMO: Thu PCAP trên 2 VM Linux & Phân tích Web Streamlit",
+        font=font_bold,
+        fill=(255, 255, 255, 255),
+    )
+    draw_final.text(
+        (48, h - banner_h + 80),
+        "Bấm vào khung để phát demo_pcap_web.mp4 (đặt cùng thư mục với tệp PDF)",
+        font=font_reg,
+        fill=(220, 230, 242, 255),
+    )
+    poster.convert("RGB").save(OUT_DIR / "fig_demo_video_poster.jpg", "JPEG", quality=92, optimize=True)
 
 
 def main() -> None:
@@ -633,6 +684,7 @@ def main() -> None:
     make_trw_walk_demo()
     make_benchmark_breakdown(bench_rows)
     make_web_crops()
+    make_demo_video_poster()
     print("Generated all figures successfully in", OUT_DIR)
 
 

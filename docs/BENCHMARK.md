@@ -5,7 +5,7 @@ Dùng chương trình trong `src/portscan_lab`. Mỗi lượt phân tích một 
 ## Cách làm với một tệp
 
 1. Chọn một PCAP trong `data/raw/lab/test/` và tìm phiên tương ứng trong [manifest test](../data/labels/test_manifest.json). Manifest cho biết cặp IP, nhãn `normal` hoặc `scan`, khoảng gán nhãn và mốc bắt đầu quét nếu có.
-2. Mở tab **Phân tích PCAP** trên ứng dụng hiện có [theo README](../README.md#chạy-giao-diện-web-cục-bộ). Tải tệp, bật cả ba thuật toán và nhập [tham số đã khóa](../data/labels/frozen_params.json) theo bảng dưới. Web gọi [`analyze_pcap()`](../src/portscan_lab/analysis.py#L41), đọc PCAP và chuẩn hóa một lần rồi dùng kết quả đó cho cả ba thuật toán.
+2. Mở ứng dụng Web hiện có [theo README](../README.md#chạy-giao-diện-web-cục-bộ). Tải tệp, bật cả ba thuật toán và nhập [tham số đã khóa](../data/labels/frozen_params.json) theo bảng dưới. Web gọi [`analyze_pcap()`](../src/portscan_lab/analysis.py#L41), đọc PCAP và chuẩn hóa một lần rồi dùng kết quả đó cho cả ba thuật toán.
 3. Ghi một dòng cho tệp, gồm số gói, số SYN sau lọc lặp, cặp IP có nhãn và kết quả mỗi thuật toán. Trong JSON tải xuống, đọc `parse_summary.packet_count`, `normalization.attempt_count`, `results[].max_score` và `results[].first_alert`. Đối chiếu thời điểm `first_timestamp_ns` của cảnh báo đầu tiên với `[start_ns, end_ns)` của manifest.
 4. Ca quét báo trong khoảng nhãn là **TP**, bỏ sót là **FN**. Ca bình thường báo trong khoảng là **FP**, còn lại là **TN**. Với TP có mốc bắt đầu quét hợp lệ, lấy giờ cảnh báo trừ giờ bắt đầu quét để tính độ trễ trong PCAP.
 
@@ -116,4 +116,4 @@ Cả ba còn có bước [sắp p cặp để trả kết quả](../src/portscan
 
 ## Nguồn số liệu hiệu năng trong báo cáo
 
-Ba bảng thời gian, thông lượng và bộ nhớ của LaTeX vẫn tham chiếu [lần đo WSL2 `20261111T162301Z`](../data/results/benchmark_final/20261111T162301Z/summary.csv) và [metadata môi trường](../data/results/benchmark_final/20261111T162301Z/metadata.json). Tab **Kết quả benchmark đã lưu** đọc số liệu này. Nếu cần truy lại mã đã tạo phép đo, mở `experiments/benchmark_final.py` và `experiments/benchmark.py` tại commit `e158cc9`.
+Ba bảng thời gian, thông lượng và bộ nhớ của LaTeX vẫn tham chiếu [lần đo WSL2 `20261111T162301Z`](../data/results/benchmark_final/20261111T162301Z/summary.csv) và [metadata môi trường](../data/results/benchmark_final/20261111T162301Z/metadata.json). Nếu cần truy lại mã đã tạo phép đo, mở `experiments/benchmark_final.py` và `experiments/benchmark.py` tại commit `e158cc9`.

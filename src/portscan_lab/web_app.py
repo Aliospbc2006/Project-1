@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-import csv
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
 from math import isfinite
-from pathlib import Path
 
 # Import tuyệt đối (không dùng ``from .x``) vì Streamlit chạy tệp này như một script.
 from portscan_lab.analysis import AnalysisRun, analyze_pcap
@@ -17,8 +15,6 @@ from portscan_lab.pcap import DEFAULT_MAX_BYTES
 NS_PER_SECOND = 1_000_000_000
 MAX_TABLE_ROWS = 500   # một bảng cặp chỉ hiển thị tối đa chừng này dòng
 SESSION_KEY = "ket_qua_phan_tich"   # chỗ cất kết quả trong st.session_state
-# Gốc dự án xác định từ vị trí tệp này, không phụ thuộc thư mục đang làm việc.
-BENCHMARK_DIR = Path(__file__).resolve().parents[2] / "data" / "results" / "benchmark_final"
 
 ALGORITHM_TITLES = {
     Algorithm.SW: "SW (cửa sổ trượt)",
@@ -256,95 +252,7 @@ def truncation_note(table: PairTable, limit: int = MAX_TABLE_ROWS) -> str | None
     return f"Đang hiển thị {limit}/{table.total} cặp; tải JSON/CSV để xem đầy đủ."
 
 # --------------------------------------------------------------------------
-# 4. Đọc kết quả benchmark đã lưu (chỉ đọc, không tạo thư mục, không chạy benchmark)
-# --------------------------------------------------------------------------
-SUMMARY_HEADERS = {   # tên cột trong summary.csv -> tiêu đề tiếng Việt (cột lạ giữ nguyên tên)
-    "input_id": "Đầu vào", "source": "Nguồn dữ liệu", "stage": "Công đoạn", "measured_runs": "Số lần đo",
-    "packet_count": "Số gói", "pcap_bytes": "Số byte PCAP", "median_ns": "Trung vị (ns)",
-    "q1_ns": "Q1 (ns)", "q3_ns": "Q3 (ns)", "iqr_ns": "IQR (ns)", "min_ns": "Nhỏ nhất (ns)",
-    "max_ns": "Lớn nhất (ns)", "packets_per_second": "Gói/giây", "mib_per_second": "MiB/giây",
-    "peak_rss_bytes": "RSS đỉnh (byte)", "baseline_rss_bytes": "RSS nền (byte)",
-    "baseline_peak_rss_bytes": "RSS đỉnh nền (byte)", "peak_rss_growth_bytes": "RSS đỉnh tăng thêm (byte)",
-    "peak_rss_note": "Ghi chú RSS",
-}
-# Giá trị của cột "source" và "stage" trong summary.csv -> nhãn HIỂN THỊ (mã máy đọc giữ ở đầu).
-SOURCE_TITLES = {"synthetic": "synthetic (tổng hợp)", "public": "public (PCAP công khai)",
-                 "lab": "lab (PCAP lab)"}
-STAGE_TITLES = {
-    "read_parse": "read_parse (đọc và phân tích PCAP)", "normalize": "normalize (chuẩn hóa)",
-    "detect_sw": "detect_sw (phát hiện bằng SW)", "detect_cusum": "detect_cusum (phát hiện bằng CUSUM)",
-    "detect_trw": "detect_trw (phát hiện bằng TRW)", "detect_total": "detect_total (tổng các bộ phát hiện)",
-    "end_to_end": "end_to_end (toàn bộ quy trình)",
-}
-
-# Dịch tiêu đề và giá trị bảng tóm tắt benchmark sang tiếng Việt.
-def summary_display_rows(rows: list[dict]) -> list[dict]:
-    values = {"source": SOURCE_TITLES, "stage": STAGE_TITLES}
-    return [{SUMMARY_HEADERS.get(key, key): values.get(key, {}).get(value, value) for key, value in row.items()}
-            for row in rows]
-
-# Kết quả đọc một thư mục benchmark đã lưu (trạng thái, lỗi nếu có, bảng số liệu và metadata).
-@dataclass(frozen=True)
-class BenchmarkView:
-    status: str
-    problems: tuple[str, ...]
-    summary_rows: list[dict]
-    metadata: dict | None
-
-# Liệt kê các thư mục benchmark đã lưu (mới nhất xếp trước).
-def list_benchmark_runs(root: Path | None = None) -> list[str]:
-    folder = BENCHMARK_DIR if root is None else Path(root)
-    try:
-        return sorted((p.name for p in folder.iterdir() if p.is_dir()), reverse=True)
-    except OSError:   # thư mục chưa tồn tại hoặc không đọc được
-        return []
-
-# Đọc summary.csv và metadata.json của một lần benchmark (chỉ đọc).
-def load_benchmark_run(run_dir: Path) -> BenchmarkView:
-    run_dir = Path(run_dir)
-    problems, rows, metadata = [], [], None
-    try:
-        with open(run_dir / "summary.csv", encoding="utf-8", newline="") as stream:
-            rows = [dict(row) for row in csv.DictReader(stream)]
-        if not rows:
-            problems.append("summary.csv không có dòng dữ liệu nào.")
-    except FileNotFoundError:
-        problems.append("Thiếu summary.csv.")
-    except UnicodeDecodeError:   # thông điệp cố định, không đưa nguyên văn lỗi Python lên giao diện
-        problems.append("summary.csv không đúng mã hóa UTF-8.")
-    except csv.Error:
-        problems.append("summary.csv không đúng cấu trúc CSV.")
-    except OSError:
-        problems.append("Không đọc được summary.csv (lỗi truy cập tệp).")
-    try:
-        loaded = json.loads((run_dir / "metadata.json").read_text(encoding="utf-8"))
-        if isinstance(loaded, dict):
-            metadata = loaded
-        else:
-            problems.append("metadata.json không phải một đối tượng JSON.")
-    except FileNotFoundError:
-        problems.append("Thiếu metadata.json.")
-    except UnicodeDecodeError:   # phải đứng trước ValueError vì nó là lớp con của ValueError
-        problems.append("metadata.json không đúng mã hóa UTF-8.")
-    except ValueError:   # JSON hỏng (json.JSONDecodeError là lớp con của ValueError)
-        problems.append("metadata.json không phải JSON hợp lệ.")
-    except OSError:
-        problems.append("Không đọc được metadata.json (lỗi truy cập tệp).")
-    status = "ok" if rows and metadata is not None else "partial" if rows or metadata is not None else "error"
-    return BenchmarkView(status, tuple(problems), rows, metadata)
-
-# Trích các ghi chú nền tảng, dữ liệu, phạm vi đo và trạng thái Git.
-def benchmark_notes(metadata: dict) -> dict:
-    timing, git = metadata.get("timing"), metadata.get("git")
-    return {
-        "platform_note": metadata.get("platform_note"),
-        "data_note": metadata.get("data_note"),
-        "scope_note": timing.get("scope_note") if isinstance(timing, dict) else None,
-        "working_tree_dirty": git.get("working_tree_dirty") if isinstance(git, dict) else None,
-    }
-
-# --------------------------------------------------------------------------
-# 5. Giao diện Streamlit (chỉ phần này mới import streamlit)
+# 4. Giao diện Streamlit (chỉ phần này mới import streamlit)
 # --------------------------------------------------------------------------
 # CSS TĨNH để làm đẹp trang. Đây là chuỗi do mã dự án viết sẵn: TUYỆT ĐỐI không ghép dữ liệu người dùng,
 # tên tệp hay địa chỉ IP vào đây (tránh chèn mã độc vào trang). Dữ liệu động chỉ đi qua widget gốc của Streamlit.
@@ -372,10 +280,6 @@ PAGE_CSS = """
     padding-top: 0.2rem;
     font-size: 1.3rem;
     font-weight: 650;
-}
-/* Nhãn tab đậm hơn một chút để dễ nhìn. */
-[data-testid="stTabs"] button[role="tab"] {
-    font-weight: 600;
 }
 /* Thẻ số liệu: bo góc, viền nhấn bên trái, nền trong suốt nhẹ (đọc tốt cả nền sáng lẫn tối). */
 [data-testid="stMetric"] {
@@ -519,7 +423,7 @@ def render_result(stored: StoredResult) -> None:
             column.download_button(spec["label"], spec["data"], file_name=spec["file_name"], mime=spec["mime"],
                                    key=spec["key"], width="stretch")
 
-# Vẽ tab phân tích PCAP: tải tệp, bấm chạy và hiển thị kết quả khớp khóa.
+# Vẽ vùng phân tích PCAP: tải tệp, bấm chạy và hiển thị kết quả khớp khóa.
 def render_analysis_tab(form: dict) -> None:
     import streamlit as st
     with st.expander("Cách đọc kết quả"):
@@ -559,54 +463,14 @@ def render_analysis_tab(form: dict) -> None:
     if stored is not None:
         render_result(stored)
 
-# Vẽ tab xem kết quả benchmark đã lưu (chỉ đọc).
-def render_benchmark_tab() -> None:
-    import streamlit as st
-    st.caption("Xem số đo benchmark đã lưu từ lần làm báo cáo.")
-    st.warning("Số đo trên hệ điều hành không phải Linux chỉ là sơ bộ; benchmark cuối cùng phải chạy trên Linux.")
-    runs = list_benchmark_runs()
-    if not runs:
-        st.info("Chưa có kết quả benchmark đã lưu.")
-        return
-    chosen = st.selectbox("Chọn lần benchmark (mới nhất trước)", runs, key="chon_benchmark")
-    view = load_benchmark_run(BENCHMARK_DIR / chosen)
-    for problem in view.problems:
-        (st.error if view.status == "error" else st.warning)(problem)
-    if view.metadata is not None:
-        notes = benchmark_notes(view.metadata)
-        if notes["platform_note"]:
-            st.warning(f"Ghi chú nền tảng: {notes['platform_note']}")
-        if notes["data_note"]:
-            st.info(f"Ghi chú dữ liệu: {notes['data_note']}")
-        if notes["scope_note"]:
-            st.info(f"Phạm vi đo thời gian: {notes['scope_note']}")
-        dirty = notes["working_tree_dirty"]
-        if dirty is True:
-            st.warning("Cây làm việc Git có thay đổi chưa commit lúc đo (working_tree_dirty = true).")
-        elif dirty is False:
-            st.caption("Cây làm việc Git sạch lúc đo (working_tree_dirty = false).")
-        else:
-            st.caption("Không xác định được trạng thái cây làm việc Git lúc đo.")
-    if view.summary_rows:
-        with st.container(border=True):
-            st.subheader("Tóm tắt thời gian")
-            st.dataframe(summary_display_rows(view.summary_rows), hide_index=True, width="stretch")
-    if view.metadata is not None:
-        with st.expander("Siêu dữ liệu đầy đủ (metadata.json)"):
-            st.json(view.metadata)
-
-# Điểm chạy chính: cấu hình trang, nạp CSS, vẽ thanh bên và hai tab.
+# Điểm chạy chính: cấu hình trang, nạp CSS, vẽ phần đầu, thanh bên và vùng phân tích PCAP.
 def main() -> None:
     import streamlit as st
     st.set_page_config(page_title="Phát hiện quét cổng dọc từ PCAP", layout="wide")
     inject_page_css()
     render_header()
     form = render_sidebar()
-    analysis_tab, benchmark_tab = st.tabs(["Phân tích PCAP", "Kết quả benchmark đã lưu"])
-    with analysis_tab:
-        render_analysis_tab(form)
-    with benchmark_tab:
-        render_benchmark_tab()
+    render_analysis_tab(form)
 
 if __name__ == "__main__":   # Streamlit chạy tệp này như script chính
     main()

@@ -109,8 +109,7 @@ nhưng lệnh vẫn nên giữ các cờ tường minh. Chữ có sẵn của ô
 Streamlit; phần còn lại là tiếng Việt. Giao diện đã được chạy và chụp ảnh trên trình duyệt thật (11/11/2026, hai ảnh trong `report/figures/`).
 
 **Lưu ý:** giá trị mặc định ở thanh bên là tham số minh họa, **không phải** tham số đã khóa; muốn tái hiện kết quả cuối
-cần nhập tay các giá trị trong `data/labels/frozen_params.json`. Tab "Kết quả benchmark đã lưu" hiển thị số đo lịch sử từ
-`data/results/benchmark_final/`.
+cần nhập tay các giá trị trong `data/labels/frozen_params.json`.
 
 ## Báo cáo LaTeX
 

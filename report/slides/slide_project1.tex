@@ -193,7 +193,7 @@ Hà Nội, tháng 12 năm 2026}
   \item \textbf{Chế độ:} Phân tích \textbf{ngoại tuyến}, chạy cục bộ.
   \item \textbf{Đơn vị theo dõi:} Cặp \code{(src\_ip, dst\_ip)}, xuất điểm cực đại và cảnh báo đầu tiên.
   \item \textbf{Thuật toán:} \textcolor{hustprimary}{\textbf{SW}}, \textcolor{hustamber}{\textbf{CUSUM}} và \textcolor{hustgreen}{\textbf{TRW}} quét dọc (không dùng ML).
-  \item \textbf{Giao diện:} Web \textbf{Streamlit} cục bộ, xuất JSON/CSV; Python 3.12 (\code{uv}).
+  \item \textbf{Giao diện:} Web \textbf{Streamlit} cục bộ, xuất JSON/CSV; Python 3.12.
 \end{itemize}
 \end{block}
 \end{column}
@@ -243,6 +243,55 @@ Hà Nội, tháng 12 năm 2026}
   \item \textcolor{hustred}{\textbf{\code{FAILURE}}}: nhận \code{RST-ACK} đúng hạn chờ.
   \item \textcolor{hustamber}{\textbf{\code{TIMEOUT}}}: hết hạn chờ (1 s ở cấu hình khóa) không có phản hồi.
   \item \textcolor{hustslate}{\textbf{\code{CENSORED}}}: tệp PCAP kết thúc trước hạn chờ $\Rightarrow$ TRW bỏ qua.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 6: CẤU TRÚC TỆP PCAP VÀ CÁC HEADER CẦN DÙNG TRONG PCAP.PY
+\begin{frame}{Cấu trúc tệp PCAP và các trường Header sử dụng (\code{pcap.py})}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+{\scriptsize \textbf{1. Cấu trúc tệp PCAP cổ điển (\code{libpcap} / Wireshark Wiki):}}\\[2pt]
+\centering
+\begin{tikzpicture}[
+  hdr/.style={draw=hustnavy, fill=softblue, rounded corners=2pt, thick,
+              minimum height=0.82cm, align=center, font=\tiny},
+  rec/.style={draw=hustprimary, fill=softblue, rounded corners=2pt, thick,
+              minimum height=0.82cm, align=center, font=\tiny},
+  dat/.style={draw=hustgreen, fill=softgreen, rounded corners=2pt, thick,
+              minimum height=0.82cm, align=center, font=\tiny}
+]
+  \node[hdr, text width=1.85cm] (g) at (0,0) {\textcolor{hustnavy}{\textbf{Global Header}}\\(24 B: magic, link=1)};
+  \node[rec, text width=1.65cm, right=2pt of g] (p1) {\textcolor{hustprimary}{\textbf{Packet Hdr 1}}\\(16 B: ts, len)};
+  \node[dat, text width=1.15cm, right=1pt of p1] (d1) {\textcolor{hustgreen}{\textbf{Data 1}}\\Eth/IP/TCP};
+  \node[rec, text width=1.40cm, right=2pt of d1] (p2) {\textcolor{hustprimary}{\textbf{Packet Hdr 2}}\\(16 B)};
+  \node[dat, text width=0.55cm, right=1pt of p2] (d2) {\textbf{\dots}};
+\end{tikzpicture}
+
+\vspace{3pt}
+\raggedright{\scriptsize \textbf{2. Ethernet II Frame (14 B)} {\tiny\textcolor{hustslate}{(Wikimedia Commons)}}:}\\[1pt]
+\centering\includegraphics[width=\linewidth,height=1.22cm,keepaspectratio]{fig_eth_frame.jpg}
+
+\vspace{3pt}
+\raggedright{\scriptsize \textbf{3. IPv4 Header ($\ge 20$ B)} {\tiny\textcolor{hustslate}{(Wikimedia Commons)}}:}\\[1pt]
+\centering\includegraphics[width=\linewidth,height=1.85cm,keepaspectratio]{fig_ipv4_header.jpg}
+\end{column}
+
+\begin{column}{0.49\textwidth}
+{\scriptsize \textbf{4. TCP Header ($\ge 20$ B, chuẩn RFC 9293)} {\tiny\textcolor{hustslate}{(Wikimedia Commons)}}:}\\[1pt]
+\centering\includegraphics[width=\linewidth,height=2.68cm,keepaspectratio]{fig_tcp_header.jpg}
+
+\vspace{3pt}
+\raggedright
+\begin{block}{Các trường trích xuất trong \code{pcap.py}}
+\scriptsize
+\begin{itemize}\tightlist
+  \item \textbf{PCAP (24B+16B):} \code{magic} (endian, $\mu\text{s}$/ns), \code{link\_type = 1} (Ethernet), \code{timestamp}, \code{caplen/wirelen}.
+  \item \textbf{Ethernet (14B):} \code{EtherType = 0x0800} (IPv4; nhảy qua thẻ VLAN 802.1Q nếu có).
+  \item \textbf{IPv4 ($\ge 20$B):} \code{Version=4}, \code{IHL}, không phân mảnh, \code{Protocol=6} (TCP), \code{src\_ip}, \code{dst\_ip}.
+  \item \textbf{TCP ($\ge 20$B):} \code{src\_port}, \code{dst\_port}, \code{seq}, \code{ack}, \code{Data Offset}, cờ \code{SYN / ACK / RST}.
 \end{itemize}
 \end{block}
 \end{column}
@@ -307,7 +356,7 @@ Chia trục thời gian thành bin $\Delta$; $x_k$ là số cổng \textbf{chạ
     0.92/0.06/{$x{=}1$\\$S{=}0$}/hustslate,
     2.07/0.50/{$x{=}3$\\$S{=}2$}/hustamber,
     3.22/0.25/{$x{=}0$\\$S{=}1$}/hustslate,
-    4.37/1.00/{$x{=}4$\\$S{=}4$}/hustred
+    4.37/1.00/{$x{=}4$\\$S{=}4$}/hustred%
   } {
     \fill[\col!25] ({\x-0.38}, 0.02) rectangle ({\x+0.38}, \h);
     \draw[\col, thick] ({\x-0.38}, 0.02) rectangle ({\x+0.38}, \h);
@@ -376,15 +425,6 @@ L \mathrel{+}=
 \textcolor{hustgreen}{\textbf{TRW}} & 16 cấu hình: $\theta_0 \in \{0{,}7, 0{,}8\},\ \theta_1 \in \{0{,}2, 0{,}3\},\ P_F \in \{10^{-2}, 10^{-3}\},\ \text{TO} \in \{1, 3\}\text{ s}$. & $\theta_0=0{,}7,\ \theta_1=0{,}2,\ P_D=0{,}99,\ P_F=0{,}01,\ \text{TO}=1\text{ s}$ (14 cấu hình hòa). & TP 7/8, FP 0/6 \newline F1 = \textbf{0,933} \\
 \bottomrule
 \end{tabularx}}
-
-\vspace{6pt}
-\begin{block}{Đảm bảo tính khách quan khi đánh giá}
-\scriptsize
-\begin{itemize}\tightlist
-  \item Tham số được khóa ngày \textbf{03/11/2026 (UTC)} trong \code{frozen\_params.json}, \textbf{trước khi} thu 45 phiên Test ngày \textbf{11/11/2026}.
-  \item Vì SW có 3 cấu hình và TRW có 14 cấu hình hòa cả F1 lẫn FPR trên tập Dev, thứ tự liệt kê trong lưới ảnh hưởng tới lựa chọn cuối.
-\end{itemize}
-\end{block}
 \end{frame}
 
 % =================================================================
@@ -425,7 +465,7 @@ Tải lần lượt 45 tệp PCAP lên Web Streamlit (cùng tham số khóa), gh
 \end{column}
 
 \begin{column}{0.50\textwidth}
-\begin{block}{Cơ cấu 45 phiên Test (thu 11/11/2026)}
+\begin{block}{Cơ cấu 45 phiên Test}
 \scriptsize
 \begin{itemize}\tightlist
   \item \textbf{27 phiên quét (lưới $3 \times 3 \times 3$, mỗi tổ hợp 1 lần):}
@@ -478,6 +518,14 @@ Tải lần lượt 45 tệp PCAP lên Web Streamlit (cùng tham số khóa), gh
 \end{columns}
 
 \takeaway{Ca (a): 128 \code{FAILURE}, cả 3 báo động (mốc $\sim 6{,}33$--$6{,}35\text{ s}$ từ gói đầu; độ trễ từ mốc quét là $236{,}3\text{ ms}$ với SW và $\sim 256{,}2\text{ ms}$ với CUSUM/TRW). Ca (b): 12 \code{SUCCESS}, SW (12) và CUSUM (11) \textcolor{hustred}{\textbf{báo nhầm}}, riêng \textcolor{hustgreen}{\textbf{TRW giữ 0 (Không)}}.}
+\end{frame}
+
+% SLIDE 14B: VIDEO DEMO THỰC TẾ
+\begin{frame}{Demo thực tế: Thu PCAP trên 2 máy ảo và phân tích trên Web}
+\centering
+\vfill
+\href{run:demo_pcap_web.mp4}{\includegraphics[width=0.88\textwidth,height=6.2cm,keepaspectratio]{fig_demo_video_poster.jpg}}
+\vfill
 \end{frame}
 
 % =================================================================
@@ -649,7 +697,6 @@ Tải lần lượt 45 tệp PCAP lên Web Streamlit (cùng tham số khóa), gh
 \begin{itemize}\tightlist
   \item \textbf{Cỡ mẫu:} 45 phiên test từ 1 phòng lab; mỗi tổ hợp quét chỉ thu 1 lần.
   \item \textbf{Lưới tham số:} 37 cấu hình; kết quả bỏ sót của CUSUM ở 0,5 gói/s gắn với cấu hình khóa ($\kappa=1$).
-  \item \textbf{Đặc thù kịch bản:} 2 nhóm \code{normal-multi-*} thử biên đếm cổng và có 100\% cổng mở (thuận lợi cho TRW).
   \item \textbf{Phạm vi \& tiếp theo:} chỉ gồm PCAP cổ điển Ethernet/IPv4/TCP và quét SYN dọc ngoại tuyến; cần thu lặp thêm và thử trên nguồn dữ liệu đa dạng hơn.
 \end{itemize}
 \end{alertblock}
