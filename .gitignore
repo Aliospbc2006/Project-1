@@ -62,3 +62,11 @@ desktop.ini
 
 # Bí mật cục bộ của Streamlit (không bao giờ commit)
 .streamlit/secrets.toml
+
+# Tệp video demo (dung lượng lớn, không đưa vào Git)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
